@@ -1,0 +1,12 @@
+.env*
+*.log
+*.dpapi
+*.pem
+*.key
+*.bundle
+*.zip
+node_modules/
+.DS_Store
+*.ps1
+*.local.*
+Thumbs.db

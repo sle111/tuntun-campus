@@ -1,0 +1,86 @@
+@font-face{font-family:N;src:url(/sans.woff2);font-display:swap}
+*{box-sizing:border-box}body{background:#eae6de;margin:0;color:#372d27;--sea:#27745e;--sub:#73685c;--line:#e8e0d3;--pale:#edf3ee;--paper:#fffaf0;--a:var(--sea);--accent:var(--sea);--green:var(--sea);font:15px/1.6 N,sans-serif}
+body .phone{display:block;width:min(100%,462px);max-width:462px;margin:auto;min-height:100dvh;background:#fffdf8;padding:12px 20px calc(102px + env(safe-area-inset-bottom));box-shadow:0 0 80px #654b3012;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+button,input,select,textarea{max-width:100%;min-width:0;border:1px solid var(--line);border-radius:13px;color:inherit;font-family:N,sans-serif}button{cursor:pointer}button:disabled{opacity:.55}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+small,label{color:var(--sub);font-size:12px}
+.phone h2{font-size:17px;line-height:1.6;margin:13px 0 9px}.phone .intro{margin:12px 0 14px;gap:2px}.phone .intro h2{margin:0}.phone button.bare{padding:5px 3px;color:var(--sea);font-size:14px;font-weight:600;border:0;background:none}
+.phone button.hot{color:white;background:var(--sea);border:1px solid transparent;padding:12px 14px;font-weight:600;box-shadow:0 5px 14px #27745e1f}
+.phone .write{border:1px solid #e5dac9;border-radius:18px;padding:11px 14px;background:white;box-shadow:0 5px 15px #56330c06}
+.phone .write textarea{width:100%;resize:none;padding:0;outline:none;border:0;border-radius:0;line-height:1.5;font-size:16px;background:white;box-shadow:none}
+.phone .write .hot{font-size:14px;padding:9px 15px}.phone .write:focus-within{border-color:var(--sea)}
+#petHead .petBar{display:flex;gap:6px;align-items:center;margin:0 0 12px;min-height:40px}
+#petHead .petBar strong{color:var(--sea);font-size:19px;letter-spacing:1px;font-weight:bold;line-height:1.6}
+#petHead .petBar strong:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 7px 2px 0;background:currentColor}
+#petHead .petBar small{margin-left:auto;font-size:11px;color:#7f766b}
+#petHead #petStage{text-align:center;padding:10px 12px 13px;background:radial-gradient(ellipse at 50% 40%,#fffbf1 3%,transparent 72%),#fff3e1;border:1px solid #f3e4cc;border-radius:24px}
+#petHead #petTouch{display:block;position:relative;border:0;background:none;padding:0;margin:0 auto;overflow:visible;width:min(43vw,20dvh,186px);aspect-ratio:1}
+.portrait{display:inline-grid;place-items:center;flex:none;position:relative;isolation:isolate;width:50px;aspect-ratio:1;vertical-align:middle}.portrait canvas,.portrait svg{display:block;width:100%;height:auto}.portrait canvas{mix-blend-mode:multiply}#petTouch .spark{width:14%;position:absolute;right:2%;top:8%;transform:rotate(12deg);animation:pop .5s ease both}@keyframes pop{0%{transform:scale(.1)}70%{transform:scale(1.25)}}@keyframes wave{50%{transform:translateY(-5px) rotate(2deg)}}@keyframes shy{50%{transform:rotate(-9deg) translateY(4px)}}@keyframes sigh{50%{transform:translateY(5px) rotate(6deg)}}@keyframes look{50%{transform:rotate(9deg)}}@keyframes sleep{50%{transform:scale(.97) translateY(4px)}}.large.move0{animation:wave 2.5s infinite}.large.move1{animation:shy 3s infinite}.large.move2{animation:sigh 3s infinite}.large.move3{animation:look 3.3s infinite}.large.move4{animation:sleep 4.4s infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}.portrait canvas{border-radius:16%}.large canvas{border-radius:40%}#petTouch .large{width:100%;height:100%;display:grid}#petChooser .petGrid .portrait{width:min(100%,10.7dvh,109px);display:grid;margin:auto}#petChooser .petGrid button{background:#fff6e7;border:2px solid transparent;border-radius:18px}#petChooser .petGrid button.sel{border-color:var(--sea)}#petChooser .switch{display:flex;gap:4px;margin:10px 0}#petChooser .switch button{flex:1}
+#petHead #petStage b{font:bold 21px/1.6 N;color:#372d27}#petHead #petStage b small{font:bold 12px/1.6 N;color:var(--sub)}
+#petHead .moods{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:8px}
+#petHead .moods button{padding:6px 0;font:600 12px/1.6 N;color:#635044;border:0;background:none;border-radius:13px}
+#petHead .moods button.sel{border:1px solid var(--sea);padding:5px 0;background:#fff;color:var(--sea)}
+#petNav :is(#nav,#bookBar){position:fixed;bottom:0;left:50%;right:auto;transform:translateX(-50%);width:min(100%,462px);display:flex;flex-wrap:nowrap;gap:0;z-index:4;background:#fffdf9fa;backdrop-filter:blur(14px);border:0;border-radius:0;border-top:1px solid #eee6da;padding:9px 10px calc(9px + env(safe-area-inset-bottom));margin:0;box-shadow:none}
+#petNav :is(#nav,#bookBar) button{flex:1;position:relative;background:none;color:var(--sub);font:400 12px/1.6 N;padding:3px;border:none;box-shadow:none;display:block;border-radius:0}
+#petNav :is(#nav,#bookBar) button:is(.active,[aria-pressed=true],[aria-selected=true]){color:var(--sea);font-weight:bold}
+#petNav svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin:0 auto 3px}
+#petNav button:is(.active,[aria-pressed=true],[aria-selected=true]) svg{fill:var(--pale);stroke-width:2}
+#petChooser{width:min(92vw,410px);border:0;border-radius:24px;padding:20px;background:#fffdf8;color:#372d27}
+#petChooser::backdrop{background:#39271255}#petChooser .petGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+#petChooser button{font:600 13px/1.6 N;background:white;color:var(--sea);padding:5px;border:1px solid var(--line)}
+#petChooser .sel{background:var(--pale);border-color:var(--sea)}
+@media(max-width:370px),(max-height:740px){body .phone{padding:8px 12px calc(96px + env(safe-area-inset-bottom))}#petHead .petBar{margin-bottom:6px}.phone .intro{margin:6px 0 10px}}
+
+
+
+.phone #app .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.phone #app .cols>*,.phone #app .stack{min-width:0;grid-template-columns:minmax(0,1fr)}
+.phone #app .card,.phone #app .bank,.phone #app .sum{padding:14px;border:1px solid var(--line);border-radius:18px;background:white;color:inherit;box-shadow:0 5px 15px #56330c06}
+.phone #app .bank{margin:0 0 12px}
+.phone #app .bank .row{display:flex;gap:8px;justify-content:space-between}
+.phone #app .bank .row+.row{margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.phone #app .bank .row+.row>div:last-child{display:flex;align-items:center;grid-column:1/-1;justify-content:space-between;border-top:1px solid var(--line);padding-top:6px}
+.phone #app .bank small,.phone #app small{color:var(--sub)}
+.phone #app .bank .metric{font-size:20px;color:var(--sea)}
+.phone #app .bank .row+.row>div:last-child .metric{font-size:14px}
+.phone #app h2:first-child{margin-top:0}
+.phone #app .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.phone #app label{min-width:0}
+.phone #app input,.phone #app select,.phone #app textarea{width:100%;min-width:0;font:15px/1.55 N;padding:9px 8px;color:#372d27;background:white}
+.phone #app .card .row{gap:6px}
+.phone #app .card .primary,.phone #app .primary{background:var(--sea);border-color:transparent;color:white;border-radius:13px}
+.phone #app .card h2{margin:0}.phone #app .card .person{gap:5px}
+.phone #app .stack,.phone #app .cols .stack{display:grid;gap:10px}
+.phone #app .box{background:none;padding:0;border:0;box-shadow:none;margin:12px 0}
+.phone #app .box.stack:has(.intro){display:block}
+.phone #app .full{margin:0}
+.phone #app .intro h2{margin:0}
+.snacks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.snacks button{padding:6px 11px;font-size:13px;background:white;color:#503a2c;border-radius:24px;font-weight:400}
+.phone #app .write textarea{padding:0;border:0;line-height:1.5;font-size:16px}
+.phone #app .write small:empty{display:none}
+.phone #app .bubble,.slot{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:14px}
+.phone #app .bubble span{flex:1}
+.phone #app .box .tiny{border:0;color:var(--sea);background:none}
+#history{container-type:inline-size;max-height:380px}
+#agent13{color:var(--sea);background:var(--pale);border-color:var(--line)}
+#dlg pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#app .path{gap:4px}#app .path span{font-size:12px;padding:5px}
+#app .path .active{color:var(--sea);background:var(--pale)}
+#app .card .metric{font-size:22px}#app .tag{font-size:12px}
+#app .row input{min-width:0}
+.phone #app .bank .row:first-child{flex-wrap:wrap}
+@container(max-width:570px){
+ #history table,#history tbody{display:block}
+ #history tr:first-child{display:none}
+ #history tr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;border-top:1px solid var(--line);padding:10px 0;white-space:normal}
+ #history td{padding:0;border:0;font-size:14px}
+ #history td:first-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub)}
+ #history br{display:none}
+ #history td:nth-child(3){color:var(--sea);text-align:right}
+ #history td:nth-child(3):after{content:" 积分"}
+ #history td:nth-child(4){order:5;text-align:right;font-size:12px;color:var(--sub)}
+ #history td:nth-child(4):before{content:"转后余额 "}
+ #history td:nth-child(5){font-size:13px;color:var(--sub)}
+}

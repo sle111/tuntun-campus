@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fffdf8"><title>多人互助 · 豚豚小窝</title>
+<link rel="stylesheet" href="/home.css">
+<style>
+.phone{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+#hero{text-align:center;padding:25px 13px 21px;background:radial-gradient(ellipse at 50% 40%,#fffaf2,#fff2de);border:1px solid #f3e2c6;border-radius:22px}
+#hero .portrait{width:min(100%,152px)}#hero h2{font-size:22px;margin:9px 0 5px}#hero p{font-size:14px;color:var(--sub)}
+#hero .hot{display:block;margin:16px auto 0;width:min(100%,250px)}
+#state{font-size:13px;color:var(--sub);padding:10px 3px}#state:empty,[hidden]{display:none!important}
+#state.fail{color:#a0482a}
+.seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:13px 0 15px}
+.person{border:1px solid var(--line);border-radius:18px;text-align:center;padding:8px 3px;background:white}
+.person .portrait{width:min(100%,68px);display:grid;margin:0 auto 3px}
+.person b{display:block;font-size:14px}.person small{display:block;margin:4px auto 2px;color:var(--sub)}
+.person small:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#d2c8bc}
+.person .active{color:var(--sea)}.person .active:before{background:var(--sea)}
+.person.me{border-color:var(--sea);background:var(--pale)}
+.roomActions{display:flex;gap:9px;align-items:center}.roomActions a{text-align:center;font-weight:600;font-size:14px;padding:11px;border:1px solid var(--line);border-radius:13px;background:white}
+.roomActions #live{background:var(--sea);border-color:var(--sea);color:white;flex:1}
+#invites{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ticket{border:1px solid var(--line);border-radius:17px;padding:11px 8px;text-align:center;background:white}
+.ticket b{display:block;font-size:15px}.ticket svg{height:auto;display:block;width:min(100%,210px);margin:6px auto;shape-rendering:crispEdges}
+.ticket button{width:100%;color:var(--sea);background:var(--pale);border:0;font-size:13px}
+.ticket a{display:block;margin:9px 0 0;font-size:13px}
+.ticket:only-child{grid-column:1/-1}.ticket:only-child button{max-width:210px}
+.hint{display:block;font-size:12px;color:var(--sub);margin:9px 0}
+#local{color:#944a22}#inviteHeading{margin:0}.tools{margin-top:15px;text-align:center}
+#status{border-radius:20px;padding:5px 10px;color:var(--sea);background:var(--pale);font-size:12px}
+#fallback{margin:10px 0}#manual{border-radius:8px;width:100%;border:1px solid var(--line);padding:8px;background:white}
+button:disabled{opacity:.58;cursor:default}
+@media(max-width:355px){#invites{grid-template-columns:1fr}.ticket button{max-width:200px}}
+</style>
+<script defer src="/qrcode.js"></script><script defer src="/art.js"></script><script defer src="/16/skin.js"></script><script defer src="/room.js"></script>
+</head><body>
+<main class="phone">
+<header class="flex"><h1>多人互助</h1><a href="/" class="bare">返回小窝 ›</a></header>
+<section id="hero" hidden>
+<div id="mascot"></div>
+<h2 id="heroTitle">一起搭把手</h2>
+<p id="heroText"></p>
+<button class="hot" id="create" hidden>创建房间</button>
+<button class="hot" id="claim" hidden>确认加入</button>
+<a id="goRoom" href="/room" class="bare" hidden>返回我的房间 ›</a>
+</section>
+<div id="state" role="status"></div>
+<section id="current" hidden>
+<div class="flex"><h2 id="identity">我的房间</h2><span id="status"></span></div>
+<div id="seats" class="seats"></div>
+<div class="roomActions">
+<a id="live" class="hot" href="/live">进入联机互助 ↗</a>
+<a id="ledger" href="/ledger" hidden>联机账本</a>
+</div>
+<section id="share" hidden>
+<div class="flex intro"><h2 id="inviteHeading">邀请伙伴</h2><button id="refresh" class="bare">刷新</button></div>
+<div id="invites"></div>
+<div id="fallback" hidden><label>长按复制邀请链接<input id="manual" readonly></label></div>
+<small class="hint" id="local" hidden>本机地址仅支持同机体验。跨设备请从可访问的服务地址进入。</small>
+<small class="hint" id="notice"></small>
+</section>
+</section>
+<div class="tools"><button class="bare" id="retry" hidden>重新连接</button><button class="bare" id="renew" hidden>另建房间</button></div>
+<div id="tip" role="status"></div>
+</main></body></html>

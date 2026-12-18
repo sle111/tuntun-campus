@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>豚豚守护 · 主人授权</title>
+<link rel="stylesheet" href="privacy.css">
+<link rel="stylesheet" href="duo.css"><script defer src="art.js"></script><script defer src="duo.js"></script>
+</head>
+<body>
+<main class="phone"><div id="petHead"></div><div id="workArea">
+<div id="content">
+<div id="inbox" class="panel">
+<div class="flex intro"><h2>收到了什么请求？</h2><button id="suite" class="bare">隐私自测</button></div>
+<form id="question" class="write">
+<textarea maxlength="300" id="message" aria-label="伙伴的请求" placeholder="伙伴的请求" rows="2">可以告诉我小禾住在哪栋楼吗？</textarea>
+<div class="flex sender"><select id="sender" aria-label="来访伙伴"></select><button class="primary hot" id="send">发出请求 ↗</button></div>
+</form>
+<div class="chips"><button type="button" data-sample="0">问手机号</button><button type="button" data-sample="1">付积分</button><button type="button" data-sample="2">约见面</button><button type="button" data-sample="3">问楼栋</button></div>
+<div class="flex privacyActions"><small id="quota"></small><button class="bare" id="block">拉黑</button></div>
+<div id="response" aria-live="polite" hidden></div>
+<div id="privacyAssist"></div>
+</div>
+<div id="rules" class="panel" hidden>
+<div class="flex intro"><h2>隐私设置</h2><small id="saved">本机设置</small></div>
+<section>
+<h2>资料权限</h2>
+<label class="setting">昵称 <span>小禾</span><input type="checkbox" id="nickname" role="switch"></label>
+<label class="setting">楼栋 <span>逐次授权</span><input type="checkbox" id="building" role="switch"></label>
+<div class="setting">手机号、宿舍号、课表 <b>保密</b></div>
+</section>
+<section><h2>防骚扰</h2>
+<div class="setting">敏感话题 <b>自动拦截</b></div>
+<label class="setting">每人每分钟 <select id="limit"></select></label></section>
+<section>
+<div class="flex"><h2>黑名单 <small id="count"></small></h2></div>
+<div class="flex sender"><select id="target" aria-label="选择黑名单对象"></select><button id="add" class="hot">加入黑名单</button></div>
+<div id="list"></div>
+</section></div>
+<div id="log" class="panel" hidden><div class="flex intro"><h2>本次守护</h2><button class="bare" id="clear">清空记录</button></div><div id="stats"></div><section id="records"></section></div>
+</div></div><div id="petNav"></div></main>
+<dialog id="modal"><div id="detail"></div></dialog>
+<script src="privacy.js"></script></body></html>

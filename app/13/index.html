@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>担保结算</title><style>@font-face{font-family:N;src:url(sans.woff2)}*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#172a40;font:15px/1.6 N,sans-serif;--a:#175bd7;--soft:#eaf2ff;--line:#dde4ed}header{background:white;border-bottom:1px solid var(--line)}.wrap,main{width:min(1210px,94%);margin:auto}.wrap,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.wrap{min-height:76px;padding:10px 0}.brand{display:flex;gap:12px;align-items:center;font-weight:bold;font-size:21px}.brand small{border-left:1px solid #ccd4dd;padding-left:14px;font-weight:400}.tag,small,.muted{font-size:13px;color:#566b81}.tag{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:8px;background:var(--soft);color:var(--a);font-weight:bold}.ok{background:#dcf6eb;color:#096d54}.warn{background:#fff1dd;color:#974514}main{padding:25px 0 50px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:23px;min-width:0;box-shadow:0 3px 8px #24344504}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-.7px}h2{font-size:19px}h3{font-size:16px}p{margin:8px 0}button,input,textarea,select{font:inherit;color:inherit;border:1px solid #ced9e5;padding:9px 12px;background:white;border-radius:10px;max-width:100%}button{cursor:pointer;font-weight:bold;font-size:14px;transition:.15s}button:hover{border-color:var(--a);filter:brightness(.97)}button:disabled{opacity:.5;cursor:default}.primary{background:var(--a);color:white;border-color:var(--a);padding:11px 19px}.text{padding:4px 0;color:var(--a);border:none;background:none}.big{width:100%;margin-top:15px}label{display:block;font-size:13px;color:#526479}label input,label select,textarea{display:block;width:100%;margin-top:5px;color:#142a43;font-size:15px}input:focus,textarea:focus,select:focus{outline:2px solid var(--a);outline-offset:1px}.cols{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;margin-top:18px;align-items:start}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.line{border-top:1px solid var(--line);margin:18px 0}.notice{background:var(--soft);color:var(--a);padding:12px 16px;border-radius:12px;margin:15px 0 0}.stack{display:grid;gap:14px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left;font-size:14px}td,th{padding:12px 10px;border-bottom:1px solid var(--line)}th{background:#f6f8fb;font-size:13px;color:#546479}dialog{border:0;border-radius:18px;padding:24px;color:inherit;width:min(740px,94%);max-height:88vh}dialog::backdrop{background:#10274066}pre{font:13px/1.6 N;white-space:pre-wrap;overflow-wrap:anywhere}#msg{position:fixed;z-index:10;bottom:28px;left:50%;transform:translateX(-50%);background:#152a43;color:white;padding:12px 22px;border-radius:12px;max-width:95%;width:max-content}#msg:empty{display:none}.chips{display:flex;gap:9px;flex-wrap:wrap}.chips button{font-size:13px;padding:7px 12px}.metric{font-size:29px;font-weight:bold;font-variant-numeric:tabular-nums}b{font-weight:700}a{color:var(--a)}.mono{font-variant-numeric:tabular-nums}footer{margin-top:24px;color:#607084;font-size:12px;text-align:center}@media(max-width:780px){.cols{grid-template-columns:1fr}.card{padding:16px}.wrap{padding:12px 0;gap:8px}.brand{font-size:18px}.row{gap:7px}h1{font-size:23px}main{padding-top:14px}.grid{gap:9px}.chips{gap:5px}}@media print{header,button,footer,#msg{display:none!important}.card{break-inside:avoid}body{background:white}main{width:100%}}body{--a:#006850;--soft:#e1f5ed;background:#f4f6f3;color:#142f2b}.bank{background:#073e36;color:white;position:relative;overflow:hidden;border-radius:20px;padding:24px 30px;margin:17px 0}.bank small{color:#b7e4d4}.bank .metric{font-size:34px}.bank .row{position:relative;justify-content:flex-start;gap:7vw}.bank svg{width:205px;color:#328477;opacity:.5;position:absolute;right:2%;top:-7px}.cols{grid-template-columns:330px 1fr;gap:16px}.order{width:100%;text-align:left;padding:12px 14px;margin-top:9px;font-size:14px}.order.chosen{background:var(--soft);border-color:var(--a)}.summary{display:flex;flex-wrap:wrap;gap:15px;padding:12px 0}.summary span{flex:1}.path{display:flex;gap:5px;margin:15px 0;flex-wrap:wrap}.path span{background:#eef2ef;padding:7px 12px;border-radius:7px;font-size:13px}.path .active{color:#07543e;background:#c5f5de;font-weight:bold}#history{max-height:310px;overflow:auto}.ledger{margin-top:16px}.btns{margin:14px 0}.btns button{flex:1}.error{color:#9d3412;font-size:14px}.balance{color:#116850}#leftList{max-height:227px;overflow:auto}.grid{gap:10px}.timer{font-size:14px;color:#8c4a11}@media(max-width:780px){.cols{grid-template-columns:1fr}.bank .metric{font-size:21px}.bank .row{gap:15px}.bank{padding:18px}.bank svg{display:none}.btns button{min-width:115px}}</style><link rel="stylesheet" href="duo.css"><script defer src="art.js"></script><script defer src="duo.js"></script><main class="phone"><div id="petHead"></div><div id="workArea"><div id="app"></div></div><div id="petNav"></div></main><dialog id="modal"></dialog><div id="msg" role=status></div><script>
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clock=()=>new Date().toTimeString().slice(0,8)
+let tm
+function tip(m){$('msg').textContent=m;clearTimeout(tm);tm=setTimeout(()=>$('msg').textContent='',2800)}
+function show(title,body){$('modal').innerHTML='<div class="row"><h2>'+title+'</h2><button onclick="this.parentNode.parentNode.close()">关闭</button></div><div class=line></div>'+body;$('modal').showModal()}
+function download(name,o){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([typeof o==='string'?o:JSON.stringify(o,null,2)],{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+const key='saig.13.v2',fresh=()=>({each:50,day:150,items:[],journal:[]})
+let db=fresh(),sel=0
+try{db=JSON.parse(localStorage.getItem(key))||db}catch{}
+sel=db.items[0]?.id||0
+const now=()=>new Date().toLocaleString('zh-CN',{hour12:false}),today=()=>new Date().toDateString()
+const used=()=>db.items.filter(x=>x.day===today()).reduce((a,x)=>a+x.n,0)
+const labels={user:'小禾 · 可用',hold:'平台 · 冻结',peer:'阿柚 · 可用'}
+function audit(){
+ const b={user:300,hold:0,peer:100},by={}
+ let ok=true
+ for(const e of db.journal){
+ b[e.from]-=e.n;b[e.to]+=e.n
+ by[e.id]=(by[e.id]||0)+(e.from==='hold'?-e.n:e.n)
+ if(b[e.from]<0||b[e.from]!==e.a||b[e.to]!==e.b)ok=false
+ }
+ for(const x of db.items)if(by[x.id]!==(['完成','已退回'].includes(x.status)?0:x.n))ok=false
+ return {...b,ok:ok&&b.user+b.hold+b.peer===400}
+}
+function record(x,from,to,reason){
+ const b=audit()
+ db.journal.push({sn:db.journal.length+1,id:x.id,time:now(),from,to,n:x.n,a:b[from]-x.n,b:b[to]+x.n,reason})
+}
+function persist(){try{localStorage.setItem(key,JSON.stringify(db))}catch{tip('当前浏览器不可保存，请导出流水')}}
+function limits(){
+ show('额度设置',`<div class=grid><label>单笔上限（1 – 50）<input id=each type=number value="${db.each}"></label><label>每日累计上限<input id=day type=number value="${db.day}"></label></div><p id=err class=error></p><button class="primary big" onclick="limitSave()">保存额度</button>`)
+}
+function limitSave(){
+ const a=+$('each').value,b=+$('day').value
+ if(!Number.isInteger(a)||!Number.isSafeInteger(b)||a<1||a>50||b<1||b>99999)return $('err').textContent='单笔上限 1–50，日上限 1–99999，请输入整数。'
+ db.each=a;db.day=b;persist();$('modal').close();draw()
+}
+function freeze(){
+ expire()
+ const n=+$('amt').value,sec=+$('sec').value,title=$('task').value.trim(),b=audit()
+ const reason=!title?'请填写互助内容':!b.ok?'对账异常，暂停下单':!Number.isInteger(n)||n<1||n>db.each?'单笔限 1 至 '+db.each+' 整积分':used()+n>db.day?'超过每日额度，今日剩余 '+Math.max(0,db.day-used())+' 积分':n>b.user?'可用积分不足':''
+ if(reason)return $('reject').textContent=reason
+ const x={id:db.items.length+1,title,n,day:today(),deadline:Date.now()+sec*1000,status:'待接单',log:[now()+'　小禾授权冻结 '+n+' 积分']}
+ db.items.unshift(x);record(x,'user','hold','下单冻结');sel=x.id;persist();draw()
+}
+const current=()=>db.items.find(x=>x.id===sel)
+function change(x,status,note,to){
+ if(to)record(x,'hold',to,note)
+ x.status=status;x.log.push(now()+'　'+note);persist()
+}
+function expire(){
+ let any=false
+ for(const x of db.items)if(x.status==='待接单'&&Date.now()>=x.deadline){change(x,'已退回','超时自动退回','user');any=true}
+ return any
+}
+function act(id,k){
+ if(expire())draw()
+ const x=current()
+ if(x?.id!==id||!audit().ok)return
+ if(k==='take'&&x.status==='待接单')change(x,'进行中','阿柚已接单')
+ else if(k==='ok'&&x.status==='进行中')change(x,'完成','小禾确认收到 · 放款','peer')
+ else if(k==='issue'&&x.status==='进行中'){
+ const note=$('why').value.trim()
+ if(!note)return tip('请说明争议原因')
+ change(x,'人工复核','小禾提出争议 · '+note)
+ }else if(['refund','pay'].includes(k)&&x.status==='人工复核'){
+ const r=$('decision').value.trim()
+ if(!r)return tip('请先填写人工复核依据')
+ change(x,k==='pay'?'完成':'已退回','人工'+(k==='pay'?'放款':'退回')+' · '+r,k==='pay'?'peer':'user')
+ }else return
+ draw()
+}
+function flow(){
+ show('状态流转图',flowView())
+}
+function flowView(){
+ return `<div class=stack><div class=notice><b>01　下单 → 限额与余额校验 → 冻结 → 待接单</b></div><div class=grid>
+ <div class=card><b>02 A　到期无人接单</b><p>↓ 自动退回小禾</p><span class=tag>已退回 · 终态</span></div><div class=card><b>02 B　阿柚接单</b><p>↓ 小禾确认收到</p><span class=tag>完成 · 放款给阿柚</span></div></div>
+ <div class=card><b>03　进行中 → 提出争议 → 人工复核</b><div class=row><span class=tag>↙ 退回小禾 · 已退回</span><span class=tag>↘ 放款给阿柚 · 完成</span></div></div>
+ </div>`
+}
+function control(x){
+ const click=(k,t,p='')=>`<button class="${p}" onclick="act(${x.id},'${k}')">${t}</button>`
+ if(x.status==='待接单')return `<div class="row btns"><span class=timer id=remain></span>${click('take','阿柚 · 确认接单','primary')}</div>`
+ if(x.status==='进行中')return `<div class="row btns">${click('ok','小禾 · 确认收到并放款','primary')}</div><div class=row><input id=why placeholder="争议原因" maxlength=48 style="flex:1;min-width:120px">${click('issue','提出争议')}</div>`
+ if(x.status==='人工复核')return `<div class="notice warn">人工复核 · 积分冻结</div><label class=big>复核人 · 处理依据<input id=decision maxlength=60 placeholder="复核结果"></label><div class="row btns">${click('refund','人工退回小禾') }${click('pay','人工放款阿柚','primary')}</div>`
+ return `<div class="notice ok">本单已结清 · 冻结余额 0 · ${x.status==='完成'?'阿柚收到':'小禾收回'} ${x.n} 积分</div>`
+}
+function ticks(){
+ const x=current()
+ if($('remain')&&x)$('remain').textContent='剩余 '+Math.max(0,Math.ceil((x.deadline-Date.now())/1000))+' 秒，超时自动退回'
+}
+function draw(){
+ const b=audit(),x=current(),field=['task','amt','sec'].map(id=>$(id)?.value)
+ $('app').innerHTML=`<div class="flex intro"><h2>账户余额</h2><button class="bare" onclick="flow()">状态图 ↗</button></div><div class=bank><div class=row><b>互助积分</b><span class="tag ${b.ok?'ok':'warn'}">${b.ok?'✓ 对账平衡':'对账异常'}　总计 ${b.user+b.hold+b.peer} 积分</span></div>
+ <div class=row>${Object.keys(labels).map(k=>`<div><small>${labels[k]}</small><div class=metric>${b[k]}</div></div>`).join('')}<div><small>今日累计 / 日限额</small><div class=metric>${used()} / ${db.day}</div></div></div></div>
+ <div class=cols><section class=card><div class=row><h2>发起互助</h2><small>单笔 ≤ ${db.each}</small></div><label class=big>互助内容<input id=task maxlength=32 value="${esc(field[0]??'从食堂带份午饭')}"></label>
+ <div class=grid><label>跑腿费 · 积分<input id=amt type=number min=1 value="${esc(field[1]??12)}"></label><label>接单期限<select id=sec>${[120,5,30,600].map(v=>`<option value="${v}" ${field[2]==v?'selected':''}>${v} 秒</option>`).join('')}</select></label></div><p id=reject class=error role=alert></p><button class="primary big hot" onclick="freeze()">小禾 · 下单并冻结</button>
+ <div class=line></div><div class=row><h3>全部互助单</h3><small>${db.items.length} 笔</small></div><div id=leftList>${db.items.map(r=>`<button class="order ${r.id===sel?'chosen':''}" onclick="sel=${r.id};draw()"><div class=row><span>P${1000+r.id}　${r.n} 积分</span><span class=tag>${r.status}</span></div>${esc(r.title)}</button>`).join('')}</div></section>
+ <section class=stack><div class=card>${!x?'<h2>暂无互助单</h2>':`<div class=row><h2>P${1000+x.id}　${esc(x.title)}</h2><b class=metric>${x.n} <small>积分</small></b></div>
+ <div class=path>${['已冻结','待接单','进行中','人工复核','完成','已退回'].map(k=>`<span class="${x.status===k?'active':''}">${k}</span>`).join('')}</div>${control(x)}<div class=line></div><h3>处理记录</h3>${x.log.map(t=>'<p class=muted>'+esc(t)+'</p>').join('')}`}</div>
+ <div class=card><div class=row><h2>双向流水</h2><button class="bare" onclick="download('互助流水.json',db)">导出</button><button class=text id=toggle onclick="all=!all;draw()">${all?'只看本单':'查看全部'}</button></div><div class=scroll id=history><table><tr><th>单号 / 序号</th><th>转出 → 转入</th><th>积分</th><th>转后余额</th><th>事由</th></tr>${db.journal.filter(e=>all||e.id===sel).reverse().map(e=>`<tr><td>P${1000+e.id} / ${e.sn}<br><small>${e.time}</small></td><td>${labels[e.from]} → ${labels[e.to]}</td><td><b>${e.n}</b></td><td>${e.a} / ${e.b}</td><td>${esc(e.reason)}</td></tr>`).join('')}</table></div></div></section></div>
+ <footer><button class=text onclick="if(confirm('重置全部模拟订单和余额？')){db=fresh();sel=0;persist();draw()}">重置演练</button></footer>`
+ ticks()
+}
+let all=false
+expire();draw();setInterval(()=>{if(expire())draw();ticks()},250)
+</script></html>

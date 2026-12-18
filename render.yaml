@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: tuntun-campus
+    runtime: node
+    plan: free
+    buildCommand: node --version
+    startCommand: node app/public.cjs
+    healthCheckPath: /healthz
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: "0.0.0.0"

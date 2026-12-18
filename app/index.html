@@ -1,0 +1,233 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>豚豚带饭</title><style>@font-face{font-family:N;src:url(sans.woff2)}*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#172a40;font:15px/1.6 N,sans-serif;--a:#175bd7;--soft:#eaf2ff;--line:#dde4ed}header{background:white;border-bottom:1px solid var(--line)}.wrap,main{width:min(1210px,94%);margin:auto}.wrap,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.wrap{min-height:76px;padding:10px 0}.brand{display:flex;gap:12px;align-items:center;font-weight:bold;font-size:21px}.brand small{border-left:1px solid #ccd4dd;padding-left:14px;font-weight:400}.tag,small,.muted{font-size:13px;color:#566b81}.tag{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:8px;background:var(--soft);color:var(--a);font-weight:bold}.ok{background:#dcf6eb;color:#096d54}.warn{background:#fff1dd;color:#974514}main{padding:25px 0 50px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:23px;min-width:0;box-shadow:0 3px 8px #24344504}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-.7px}h2{font-size:19px}h3{font-size:16px}p{margin:8px 0}button,input,textarea,select{font:inherit;color:inherit;border:1px solid #ced9e5;padding:9px 12px;background:white;border-radius:10px;max-width:100%}button{cursor:pointer;font-weight:bold;font-size:14px;transition:.15s}button:hover{border-color:var(--a);filter:brightness(.97)}button:disabled{opacity:.5;cursor:default}.primary{background:var(--a);color:white;border-color:var(--a);padding:11px 19px}.text{padding:4px 0;color:var(--a);border:none;background:none}.big{width:100%;margin-top:15px}label{display:block;font-size:13px;color:#526479}label input,label select,textarea{display:block;width:100%;margin-top:5px;color:#142a43;font-size:15px}input:focus,textarea:focus,select:focus{outline:2px solid var(--a);outline-offset:1px}.cols{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;margin-top:18px;align-items:start}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.line{border-top:1px solid var(--line);margin:18px 0}.notice{background:var(--soft);color:var(--a);padding:12px 16px;border-radius:12px;margin:15px 0 0}.stack{display:grid;gap:14px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left;font-size:14px}td,th{padding:12px 10px;border-bottom:1px solid var(--line)}th{background:#f6f8fb;font-size:13px;color:#546479}dialog{border:0;border-radius:18px;padding:24px;color:inherit;width:min(740px,94%);max-height:88vh}dialog::backdrop{background:#10274066}pre{font:13px/1.6 N;white-space:pre-wrap;overflow-wrap:anywhere}#msg{position:fixed;z-index:10;bottom:28px;left:50%;transform:translateX(-50%);background:#152a43;color:white;padding:12px 22px;border-radius:12px;max-width:95%;width:max-content}#msg:empty{display:none}.chips{display:flex;gap:9px;flex-wrap:wrap}.chips button{font-size:13px;padding:7px 12px}.metric{font-size:29px;font-weight:bold;font-variant-numeric:tabular-nums}b{font-weight:700}a{color:var(--a)}.mono{font-variant-numeric:tabular-nums}footer{margin-top:24px;color:#607084;font-size:12px;text-align:center}@media(max-width:780px){.cols{grid-template-columns:1fr}.card{padding:16px}.wrap{padding:12px 0;gap:8px}.brand{font-size:18px}.row{gap:7px}h1{font-size:23px}main{padding-top:14px}.grid{gap:9px}.chips{gap:5px}}@media print{header,button,footer,#msg{display:none!important}.card{break-inside:avoid}body{background:white}main{width:100%}}.hero{background:linear-gradient(112deg,#d6eeff,#e8f6ff 68%,#c9ebfa);padding:22px 28px;border-radius:22px;position:relative;overflow:hidden}.sea{position:absolute;right:6%;top:2px;width:200px;transform:rotate(-9deg);color:#2382df}.sea svg{width:185px}.hero small{color:#24649c}.track{display:flex;gap:6px;margin-top:16px;width:74%}.track span{flex:1;color:#567186;font-size:13px;border-top:4px solid #bbd9ef;padding-top:7px}.track span.on{border-color:var(--a);color:#124cc0;font-weight:bold}.talk{display:flex;gap:8px;align-items:center;background:#f2f7ff;border-radius:14px;margin:15px 0;padding:13px}.talk svg{width:48px;color:#3787df}.person{display:flex;align-items:center;gap:14px;border:1px solid #e3eaf3;border-radius:14px;padding:11px 14px;margin-top:10px}.person div{flex:1}.person svg{width:53px}.log{max-height:280px;overflow:auto;margin-top:9px}.ev{display:grid;grid-template-columns:68px 1fr;gap:8px;font-size:14px;padding:9px 0;border-bottom:1px dashed #dce4ee}.ev small{padding-top:2px}textarea{resize:vertical}.detail{background:#f6f9fd;border-radius:12px;padding:15px;margin:14px 0;display:grid;gap:8px}.stars{display:flex;gap:8px}.stars button{flex:1;color:#955000;background:#fff5df} @media(max-width:780px){.sea{display:none}.track{width:100%}.track span{font-size:11px}.hero{padding:16px}.person{gap:6px;padding:10px}.person svg{width:37px}}</style><link rel="stylesheet" href="duo.css"><script defer src="art.js"></script><script defer src="duo.js"></script><main class="phone"><div id="petHead"></div><div id="workArea"><div id="app"></div></div><div id="petNav"></div></main><dialog id="modal"></dialog><div id="msg" role=status></div>
+<script src="14/engine.js"></script>
+<script src="15/rank.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clock=()=>new Date().toTimeString().slice(0,8)
+let tm
+function tip(m){$('msg').textContent=m;clearTimeout(tm);tm=setTimeout(()=>$('msg').textContent='',2800)}
+function show(title,body){$('modal').innerHTML='<div class="row"><h2>'+title+'</h2><button onclick="this.parentNode.parentNode.close()">关闭</button></div><div class=line></div>'+body;$('modal').showModal()}
+function download(name,o){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([typeof o==='string'?o:JSON.stringify(o,null,2)],{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+const fish='',colors=['#1c7ada','#13a08c','#8060d9','#ee8641','#318ab2']
+const roster='小禾 阿柚 七喜 北辰 栗子 小澄 安安 豆包 糖豆 小树 云朵 林间 叶子 小白 南风 小池 岚岚 山竹 波波 果果 星河'.split(' ').map((name,i)=>({id:'D'+String(i).padStart(2,'0'),name,style:['细致','爽快','温和','活泼','沉稳'][i%5],building:1+(i*3+1)%7,start:[0,10,11,10,6,0,16][i%7],end:[24,15,20,19,23,24,22][i%7],min:[0,2,1,6,3,0,4][i%7],color:colors[i%5]}))
+const example='帮我带一份牛肉面，送到3号楼南门，12:30前到，跑腿费5积分'
+// 直接打开文件时没有服务端注入的公共导航，保留本地宠物偏好。
+if(!window.Campus)window.Campus={
+ profile(){
+  const p=getJSON('tunt.profile',{})
+  return {s:Number.isInteger(p.s)&&p.s>=0&&p.s<9?p.s:3,i:Number.isInteger(p.i)&&p.i>=0&&p.i<6?p.i:0,n:typeof p.n==='string'&&p.n.trim()?p.n.trim().slice(0,8):'小满',vector:!!p.vector}
+ },
+ save:p=>writeJSON('tunt.profile',p)
+}
+function initialRequest(){
+ const url=new URL(location.href)
+ if(!url.searchParams.has('task')){const value=sessionStorage.getItem('tunt.compose');sessionStorage.removeItem('tunt.compose');return value?.slice(0,220)||example}
+ const line=url.searchParams.get('task').trim().slice(0,220)
+ url.searchParams.delete('task')
+ try{history.replaceState(history.state,'',url.href)}catch{}
+ return line||example
+}
+let raw=initialRequest(),task={},phase=0,events=[],offers=[],chosen,ratings={},agents=[],online=0,tid='',draft={},seq=0,round=0
+const action=['需求确认','问询同学','双方议定','送达签收','双方互评']
+function privacy(){
+ const p=getJSON('tunt.privacy',{})
+ return {building:p.building!==false,blocked:Array.isArray(p.blocked)?p.blocked:[],limit:Math.min(20,Math.max(1,Number(p.limit)||5)),credit:getJSON('tunt.credit',{})}
+}
+function valid(s,place=false){
+ if(/(?:\d[ -]?){7}|宿舍号|手机号|课表|房间号|寝室号|\d{3,4}室|微信号/.test(s)){tip('请只填虚拟资料和公共交接点');return false}
+ if(place&&!privacy().building&&/楼|栋|宿舍|寝室|公寓/.test(s)){tip('楼栋分享已关闭，请改用公共地点');return false}
+ return true
+}
+function allowed(i,t){
+ if(privacy().blocked.includes(roster[i].id)){tip('该伙伴已被拉黑，请重新匹配');return false}
+ return valid(t.place+t.food,true)
+}
+function clearOwn(key){
+ if(getJSON(key,{}).id===tid)try{localStorage.removeItem(key)}catch{}
+}
+function record(){
+ if(!tid||phase<1)return
+ writeJSON('tunt.task',{...task,id:tid})
+ if(phase<3||!chosen){clearOwn('tunt.journal');return}
+ const log=events.filter(e=>e.label&&!['PARSE','ROUND'].includes(e.type)).map(e=>{
+  const sender=e.from.split(':').at(-1),who=roster.find(x=>x.id===sender)?.name||'系统'
+  return [sender==='D00'?'我':who,e.label.startsWith(who+'：')?e.label.slice(who.length+1):e.label]
+ })
+ const status=['','','','待确认','进行中','进行中','已放款','已放款'][phase]
+ writeJSON('tunt.journal',{id:tid,task:phase===3?draft:task,stage:phase,status,peer:roster[chosen].name,log,date:new Date().toLocaleDateString('zh-CN')})
+ if(phase!==7)return
+ const all=getJSON('tunt.ratings',[])
+ const old=(Array.isArray(all)?all:[]).filter(x=>x&&x.id!==tid)
+ for(const [i,r] of Object.entries(ratings)){
+  const from=roster[i].id,ev=events.find(e=>e.type==='RATED'&&e.from===from)
+  old.push({from,to:r.target,id:tid,stars:r.stars,note:r.note,at:ev.at})
+ }
+ writeJSON('tunt.ratings',old.slice(-400))
+ compute(getJSON('tunt.local14',{}))
+}
+function parse(line){
+ const s=line.replace(/[零一二三四五六七八九十两]+(?=点|时|元|块|积分|号楼)/g,a=>{let ns='零一二三四五六七八九';a=a.replaceAll('两','二');if(!a.includes('十'))return a.length===1?ns.indexOf(a):a;const [x,y]=a.split('十');return (x?ns.indexOf(x):1)*10+(y?ns.indexOf(y):0)}).replace(/：/g,':').replace(/，/g,',')
+ const when=s.match(/(\d{1,2})(?::|点|时)(半|\d{1,2})?/)
+ const fee=s.match(/(?:跑腿费|小费|辛苦费|愿意付|给你|给|付|奖励|报酬)\s*(\d+(?:\.\d+)?)/)||s.match(/(\d+(?:\.\d+)?)\s*(?:积分|元|块|分报酬)/)
+ const place=s.match(/(?:送到|送至|带到|拿到|放在|送来|到)\s*([^,。!！\s]+?)(?=,|。|！|\s|$|\d{1,2}[:点时]|跑腿费)/)||s.match(/([一二三四五六七八九十\d]+号?楼(?:下|[东南西北]门|门口)?)/)
+ let food=s.match(/(?:带|买|要|来|取)(?:一下|个|一份|一杯|一碗|份)?\s*([^,。!！]+?)(?=送到|送至|带到|拿到|放在|跑腿费|,|。|！|$)/)?.[1]||s.split(',')[0]
+ let hour=when?+when[1]:0
+ if(hour<12&&/下午|晚/.test(s))hour+=12
+ food=food.replace(/(?:到)?\d+号楼.*$/,'').replace(/\d+[:点时].*$/,'').trim();return {food,place:place?.[1]||'',time:when?String(hour).padStart(2,'0')+':'+String(when[2]==='半'?30:+when[2]||0).padStart(2,'0'):'',fee:fee?+fee[1]:''}
+}
+function worker(endpoint=self){
+ const postMessage=m=>endpoint.postMessage(m)
+ let profile
+ endpoint.onmessage=({data:m})=>{
+ if(m.init){profile=m.init;postMessage({ready:profile.id});return}
+ const {type,payload:p}=m
+ let typeOut,info
+ if(type==='RELAY'){(endpoint.inbox??=[]).push(m);postMessage({ack:m.id});return}
+ if(type==='PARSE'){typeOut='CARD';info=parse(p.line)}
+ if(type==='ASK'){
+ const h=+p.time.split(':')[0],b=Number(p.place.match(/\d+/)?.[0]||3)
+ const reason=h<profile.start||h>=profile.end?'时段不合':p.fee<profile.min?'低于预设积分':''
+ typeOut=reason?'PASS':'ELIGIBLE';info={reason,dist:Math.abs(b-profile.building)}
+ }
+ if(type==='OWNER_OFFER'){typeOut='OFFER';info=p}
+ if(type==='ACCEPT'){typeOut='AGREED';info=p}
+ if(type==='DELIVER'){typeOut='ARRIVED';info=p}
+ if(type==='RECEIVE'){typeOut='RECEIVED';info=p}
+ if(type==='SCORE'){typeOut='RATED';info=p}
+ if(typeOut)postMessage({...m,type:typeOut,from:profile.id,to:type==='OWNER_OFFER'||type==='DELIVER'?'D00':type==='SCORE'?p.target:m.from,payload:info})
+ }
+}
+const src=URL.createObjectURL(new Blob([parse.toString(),'\\n('.replace('\\n','\n')+worker.toString()+')()'],{type:'text/javascript'}))
+function log(type,from,to,payload,label=''){
+ const e={version:'1.0',taskId:tid,id:tid+'-'+(++seq),at:new Date().toISOString(),type,from,to,payload:{...payload},label}
+ events.push(e);return e
+}
+function send(i,type,payload,from='owner:'+roster[i].id,label=''){agents[i].postMessage(log(type,from,roster[i].id,payload,label))}
+let replies=[],waiting=false
+function recv(m){
+ if(m.ack)return
+ if(m.ready){online++;if($('count'))$('count').textContent=online+' / 21 在线';return}
+ if(m.taskId!==tid)return
+ const i=+m.from.slice(1),who=roster[i].name,p=m.payload
+ const receipt=log(m.type,m.from,m.to,p)
+ if(/^D\d+$/.test(m.to))agents[+m.to.slice(1)].postMessage({...receipt,type:'RELAY',original:m.type})
+ switch(m.type){
+ case 'CARD':task=p;phase=1;break
+ case 'PASS':case 'ELIGIBLE':
+ replies.push({...p,i})
+ if(replies.length<offers.slice(round*3,round*3+3).length)return
+ break
+ case 'OFFER':draft=p;phase=3;log('NOTICE',m.from,'owner:D00',p,who+'的主人愿意帮忙，等你核对最终约定。');break
+ case 'AGREED':task=draft;phase=4;log('NOTICE',m.from,'owner:D00',task,'双方已同意同一份约定，开始带饭。');break
+ case 'ARRIVED':phase=5;break
+ case 'RECEIVED':phase=6;break
+ case 'RATED':ratings[i]=p;if(Object.keys(ratings).length===2)phase=7;break
+ }
+ waiting=false;render()
+}
+const contacts=new Map()
+function recent(i){return (contacts.get(i)||[]).filter(t=>Date.now()-t<60000)}
+function invite(){
+ const prefs=privacy()
+ const start=round*3
+ offers=offers.slice(0,start).concat(offers.slice(start).filter(i=>!prefs.blocked.includes(roster[i].id)&&recent(i).length<prefs.limit))
+ const ids=offers.slice(start,start+3)
+ replies=[];waiting=ids.length>0
+ log('ROUND','D00','owner:D00',{round:round+1,ids},'20 位伙伴完成预筛，'+offers.length+' 位符合时段和积分条件。'+(ids.length?'本轮询问 '+ids.map(i=>roster[i].name).join('、')+' 的主人。':'暂无更多人选，可修改需求。'))
+ for(const i of ids){
+  contacts.set(i,[...recent(i),Date.now()])
+  log('INVITE','D00','owner:'+roster[i].id,task)
+  send(i,'ASK',task,'D00')
+ }
+ if(!waiting)render()
+}
+function startTask(){
+ if(online!==21||waiting)return tip('伙伴正在上线，请稍候')
+ raw=$('raw').value.trim();if(!raw)return tip('请写下想请同学帮忙的事')
+ if(!valid(raw))return
+ tid='T'+Date.now();events=[];seq=0;waiting=true;send(0,'PARSE',{line:raw},'owner:D00','小禾发起求助 · '+raw)
+}
+function getTask(){
+ const o={food:$('food').value.trim(),place:$('place').value.trim(),time:$('time').value,fee:+$('fee').value}
+ if(!o.food||!o.place||!o.time||!$('fee').value||!Number.isInteger(o.fee)||o.fee<0||o.fee>50){tip('请补全任务，跑腿费限 0 至 50 整积分');return}
+ if(!valid(o.place+o.food,true))return
+ return o
+}
+function ask(){
+ if(waiting)return
+ const d=getTask();if(!d)return
+ const prefs=privacy()
+ offers=window.rank(d,prefs).map(x=>+x.id.slice(1)).filter(i=>recent(i).length<prefs.limit)
+ if(!offers.length)return tip('暂无合适人选，请调整时段、积分或授权')
+ task=d;round=0;chosen=null;phase=2
+ log('AUTHORIZE','owner:D00','D00',task,'小禾确认积分、交接地点和时间，允许向附近伙伴询问。')
+ invite()
+}
+const name=i=>roster[i].name
+function nextRound(){
+ if(phase!==2||waiting||!valid(task.place+task.food,true))return
+ for(const i of offers.slice(round*3,round*3+3))log('CANCEL','D00',roster[i].id,{})
+ round++;invite()
+}
+function selectHelper(i){if(waiting||!offers.slice(round*3,round*3+3).includes(i)||!allowed(i,task))return;chosen=i;phase=2.5;render()}
+function propose(){
+ if(waiting)return
+ const p=getTask();if(!p||!allowed(chosen,p))return
+ waiting=true
+ send(chosen,'OWNER_OFFER',p,undefined,name(chosen)+'已确认 · '+summary(p))
+}
+function agree(){if(waiting||!allowed(chosen,draft))return;waiting=true;log('APPROVE','owner:D00','D00',draft,'小禾同意最终任务及积分。');send(chosen,'ACCEPT',draft,'D00')}
+function reject(){log('DECLINE','owner:D00',roster[chosen].id,{},'小禾未同意本次提议。');phase=2;render()}
+function advance(i,type){
+ if(waiting)return;waiting=true
+ send(i,type,task,undefined,type==='DELIVER'?name(i)+'确认已到交接点。':'小禾确认已收到，互助完成。')
+}
+function rate(i){
+ if(waiting||ratings[i])return
+ const stars=+$('rate'+i).value,note=$('note'+i).value.trim()
+ if(!valid(note))return
+ waiting=true;send(i,'SCORE',{stars,note,target:roster[i?0:chosen].id},undefined,name(i)+'已评价 · '+stars+' 星 '+note)
+}
+function reset(){if(phase<7){clearOwn('tunt.task');clearOwn('tunt.journal')}waiting=false;phase=0;task={};raw=example;ratings={};tid='';events=[];chosen=null;render()}
+function summary(t){return t.food+' · '+t.place+' · '+t.time+' 前 · '+t.fee+' 积分'}
+function fields(t){return `<div class=grid><label>餐品<input id=food maxlength=80 value="${esc(t.food)}"></label><label>交接地点<input id=place maxlength=50 value="${esc(t.place)}"></label><label>最晚送达<input id=time type=time value="${esc(t.time)}"></label><label>跑腿费 · 虚拟积分<input id=fee type=number step=1 min=0 max=50 value="${esc(t.fee)}"></label></div>`}
+function person(i,btn=''){
+ const r=roster[i]
+ return `<div class=person><span style="color:${r.color}">${fish}</span><div><b>${r.name}</b>　<small>${r.style}型 · ${r.building} 号楼</small><br><small>${r.start}:00 – ${r.end}:00　${r.min} 积分起</small></div>${btn}</div>`
+}
+function panel(){
+ const call=(t,fn)=>`<button class="primary big" onclick="${fn}">${t}</button>`
+ const tell=t=>`<div class=talk>${fish}<div>${t}</div></div>`
+ if(!phase)return `<h2>今天想吃点什么？</h2><textarea id=raw rows=2 maxlength=220>${esc(raw)}</textarea>${call('整理任务卡 ↗','startTask()')}`
+ if(phase===1)return `<h2>小禾的任务卡</h2>${fields(task)}${call('确认地点与积分，授权询问','ask()')}`
+ if(phase===2)return `<div class=row><h2>等待对方主人回应</h2><span class=tag>第 ${round+1} 轮</span></div>${offers.slice(round*3,round*3+3).map(i=>person(i,`<button onclick="selectHelper(${i})">选择</button>`)).join('')}<div class="row big"><button onclick="if(!waiting){phase=1;render()}">修改需求</button>${offers.length>round*3+3?'<button onclick="nextRound()">换一组</button>':''}</div>`
+ if(phase===2.5)return `<h2>${name(chosen)} · 接单人确认</h2>${fields(task)}${call('我愿意接，确认并发送约定','propose()')}<button class="text big" onclick="phase=2;render()">暂不接单</button>`
+ if(phase===3)return `<h2>小禾 · 最终确认</h2><div class=detail>${Object.keys({food:'',place:'',time:'',fee:''}).map((k,j)=>`<div class=row><small>${['餐品','交接地点','送达时间','虚拟积分'][j]}</small><b>${task[k]!==draft[k]?'<del>'+esc(task[k])+'</del> → ':''}${esc(draft[k])}</b></div>`).join('')}</div>${call('同意本次见面与积分约定','agree()')}<button class="text big" onclick="reject()">不同意，返回候选</button>`
+ if(phase<=5)return `<h2>${phase===4?'正在带饭':'已到交接点'}</h2>${person(chosen)}${phase===4?call(name(chosen)+' · 我已送到',"advance(chosen,'DELIVER')"):call('小禾 · 已收到餐品',"advance(0,'RECEIVE')")}`
+ return `<h2>${phase===7?'互助完成':'双方互评'}</h2>${[0,chosen].map(i=>`<div class=detail><b>${name(i)} → ${name(i?0:chosen)}</b>${ratings[i]?esc('★'.repeat(ratings[i].stars)+'　'+ratings[i].note):`<select aria-label=评分 id=rate${i}>${[5,4,3,2,1].map(n=>'<option value='+n+'>'+n+' 星</option>').join('')}</select><input id=note${i} maxlength=70 placeholder="评价"><button onclick="rate(${i})">提交评价</button>`}</div>`).join('')}${phase===7?call('下载本单协议记录','save()')+'<button class="text big" onclick="reset()">再发一单</button>':''}`
+}
+function save(){download(tid+'.json',events)}
+function list(){show('伙伴名册',roster.map((_,i)=>person(i)).join(''))}
+function historyLog(){show('消息记录 · '+events.length+' 条','<button onclick="save()">导出 JSON</button><pre>'+esc(JSON.stringify(events,null,2))+'</pre>')}
+function render(){
+ record()
+ const k=phase<2?0:phase<3?1:phase<4?2:phase<6?3:4
+ $('app').innerHTML=`<div class=cols><section class=card>${panel()}</section><section class=card><div class=row><h2>${phase?'互助进度':'附近的伙伴'}</h2><span class="tag ok">${phase?events.length+' 条消息':'独立在线'}</span></div>
+ ${phase?`<div class=notice>${esc(summary(task))}</div><div class=log>${events.filter(e=>e.label).reverse().map(e=>`<div class=ev><small>${new Date(e.at).toTimeString().slice(0,8)}</small><span>${esc(e.label)}</span></div>`).join('')}</div><button class="text big" onclick="historyLog()">查看原始消息 →</button>`:[1,2,3].map(i=>person(i)).join('')+'<button class="text big" onclick="list()">查看全部伙伴 →</button>'}</section></div>
+ </main>`
+}
+render()
+roster.forEach((r,i)=>{
+ function local(){
+  const endpoint={postMessage:m=>queueMicrotask(()=>recv(m))}
+  worker(endpoint)
+  agents[i]={postMessage:m=>queueMicrotask(()=>endpoint.onmessage({data:m}))}
+  agents[i].postMessage({init:r})
+ }
+ try{
+  const w=agents[i]=new Worker(src)
+  w.onmessage=e=>recv(e.data)
+  w.onerror=e=>{if(agents[i]===w){e.preventDefault();w.terminate();local()}}
+  w.postMessage({init:r})
+ }catch{local()}
+})
+</script></html>

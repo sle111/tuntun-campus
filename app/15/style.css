@@ -1,0 +1,58 @@
+@font-face{font-family:N;src:url(/sans.woff2);font-display:swap}
+#workArea{min-width:0;overflow-wrap:anywhere}
+#workArea :is(h2,h3,p),#dlg h2{margin:0}
+#workArea h2,#dlg h2{font-size:16px}
+#workArea h3{font-size:15px}
+#workArea .intro{margin:15px 0 12px}
+#workArea button,#workArea input,#dlg button{font-family:inherit}
+#workArea button{cursor:pointer;font-size:14px;font-weight:600}
+#workArea button:disabled{opacity:.6}
+#workArea input{font-size:15px;padding:8px 9px;width:100%;min-width:0;max-width:100%;height:41px;line-height:1.4;background:#fffefa;color:inherit;border:1px solid var(--line);border-radius:11px;box-sizing:border-box}
+#workArea #job,#workArea .peer,#workArea .end,#workArea .testrow{border:1px solid var(--line);background:white;padding:13px;border-radius:18px;box-shadow:0 4px 18px #59432406}
+#workArea #job{display:grid;gap:10px}
+#workArea #food{font-size:16px;padding:0 3px 9px;border:0;border-bottom:1px solid var(--line);background:none;border-radius:0;height:36px}
+#workArea .where{display:grid;grid-template-columns:1.3fr 1fr;gap:9px}
+#workArea .where label{display:grid;gap:5px;min-width:0;margin:0}
+#workArea .jobline{margin-top:2px}
+#workArea .coins{display:flex;align-items:center;gap:7px;margin:0}
+#workArea #fee{width:56px;text-align:center;color:var(--sea);font-weight:bold}
+#workArea #agent15{margin:10px 0}
+#workArea #agent15Ask,#workArea #import{width:100%;background:var(--pale);border-color:transparent;color:var(--sea);padding:10px;border-radius:24px}
+#agent15Text{white-space:pre-wrap;line-height:1.75;font-size:14px}
+#agent15Status:not(:empty){display:block;padding:10px 0;color:var(--sea)}
+#result,#trials,#report{scroll-margin-top:12px}
+#workArea .title{margin:16px 0 6px}
+#workArea .tag{font-size:12px;color:var(--sea);background:var(--pale);border-radius:22px;padding:4px 9px;display:inline-block}
+#workArea .tag.ask,#workArea .notice{background:#fff2dd;color:#904224}
+#workArea :is(.sub,.muted,.why),#dlg .entry,#workArea summary{color:var(--sub);font-size:13px;line-height:1.6}
+#workArea .buttons,#workArea .actions,#workArea .foot{display:flex;align-items:center;gap:9px;margin:11px 0}
+#workArea :is(.buttons,.actions,.foot) button{flex:1;padding:10px 7px}
+#workArea :is(.buttons,.actions,.foot) .fill{flex:1.55}
+#workArea .peer,#workArea .end{margin:10px 0}
+#workArea .peerinfo{justify-content:flex-start;gap:10px;flex-wrap:nowrap}
+#workArea .avatar{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;color:var(--sea);background:var(--pale);font-size:17px;font-weight:bold}
+#workArea .peer:nth-of-type(2) .avatar{background:#ffedda;color:#975627}
+#workArea .peer:nth-of-type(3) .avatar{background:#ede8f5;color:#735686}
+#workArea .badge{margin-left:auto;text-align:right;color:var(--sea);font-size:22px;line-height:1.25;font-weight:bold}
+#workArea .badge small{display:block;font-weight:400;font-size:11px}
+#workArea .why{margin:8px 0 7px}
+#workArea .bar{display:flex;gap:3px}
+#workArea .bar i{height:4px;border-radius:4px}
+#workArea summary{cursor:pointer;margin-top:7px}
+#workArea .metric{display:grid;grid-template-columns:repeat(4,1fr);margin-top:8px;gap:6px;color:var(--sub);font-size:12px}
+#workArea .metric b{display:block;color:var(--sea)}
+#workArea .notice{padding:9px 14px;margin-top:10px;border-radius:11px;font-size:13px}
+#workArea .end h2{margin:8px 0}
+#workArea .entry,#dlg .entry{padding:11px 0;border-bottom:1px dashed var(--line);font-size:14px}
+#workArea .entry b,#dlg .entry b{color:var(--sea)}
+#workArea .testrow{display:grid;grid-template-columns:19px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:7px;margin:9px 0;padding:10px}
+#workArea .testrow b{grid-row:span 2;font-size:13px;color:var(--sea)}
+#workArea .testrow input{padding:6px;font-size:13px;height:38px}
+#workArea .summary{display:flex;justify-content:space-around;gap:5px;text-align:center;background:var(--pale);border-radius:16px;padding:12px 5px}
+#workArea .summary strong{font-size:22px;display:block;color:var(--sea)}
+#dlg{font-family:inherit;max-height:80dvh;width:min(92%,435px);padding:18px;overflow:auto;border:0;border-radius:19px;color:inherit;background:#fffdf9;overscroll-behavior:contain;box-sizing:border-box}
+#dlg::backdrop{background:#3b312565}
+#close{font-size:22px}
+#toast:not(:empty){position:fixed;bottom:94px;left:50%;transform:translateX(-50%);background:#392d23;color:white;padding:11px 18px;border-radius:18px;z-index:9;font-size:13px;width:max-content;max-width:90vw}
+#workArea [hidden]{display:none!important}
+@media(max-width:365px){#workArea .jobline button.hot{padding:10px 8px;font-size:13px}#workArea #fee{width:42px;padding:6px}#workArea .coins{gap:5px}#workArea .testrow{padding:8px;gap:4px}}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>豚豚顺路 · 需求匹配</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="duo.css"><script defer src="art.js"></script><script defer src="duo.js"></script>
+<script defer src="rank.js"></script><script defer src="app.js"></script>
+
+</head>
+<body><main class="phone"><div id="petHead"></div><div id="workArea">
+<div id="single">
+<div id="formCard">
+<div class="flex intro"><h2>今天想找谁帮忙？</h2><button class="bare" id="fresh">重置</button></div>
+<form id="job" class="write">
+<button type="button" id="import" hidden>载入互助单</button>
+<input id="food" required maxlength="48" aria-label="委托内容" placeholder="写下你的委托" value="带一份热干面">
+<div class="where"><label>碰面地点<input id="place" required maxlength="28" value="3号楼南门"></label><label>最晚时间<input id="time" type="time" required value="12:30"></label></div>
+<div class="flex jobline"><label class="coins">酬谢<input id="fee" type="number" min="0" max="50" required value="5">积分</label><button class="hot fill" id="find">重新匹配 ↗</button></div>
+</form></div>
+<div id="result" aria-live="polite"></div></div>
+<div id="trials" hidden>
+<div class="flex intro"><h2>十单实测</h2><button id="samples" class="bare">恢复样例</button></div>
+<div id="inputs"></div><div class="foot"><button id="run" class="hot fill">运行 10 单</button><button id="save" hidden>导出实测记录</button></div>
+<div id="report" aria-live="polite"></div>
+</div>
+</div><div id="petNav"></div></main>
+<dialog id="dlg"><div class="flex"><h2 id="heading"></h2><button id="close" class="bare" aria-label="关闭">×</button></div><div id="modal"></div></dialog>
+<div id="toast" role="status"></div></body></html>

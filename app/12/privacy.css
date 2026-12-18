@@ -1,0 +1,50 @@
+#content [hidden]{display:none!important}
+#content .panel{background:transparent;border:0;border-radius:0;padding:0;margin:0;min-width:0}
+#content h2,#content h3,#content p,#modal h2,#modal h3,#modal p{margin:0}
+#content h2,#content h3,#modal h3{font-size:16px}
+#content small,#modal small{font-size:12px;color:var(--sub)}
+#content .intro{margin:14px 0}
+#content .intro .bare{font-size:14px;color:var(--sea)}
+#content .sender{margin-top:9px}
+#content .sender .hot{font-size:14px;padding:9px 15px;white-space:nowrap}
+#content #sender{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--sea);padding:5px 0;min-height:34px;min-width:0;width:auto;margin:0;cursor:pointer}
+#content .chips{display:flex;gap:6px;flex-wrap:wrap;margin:13px 0 9px}
+#content .chips button{font-size:13px;font-weight:400;border-radius:24px;white-space:nowrap;padding:7px 11px;background:white;border:1px solid var(--line)}
+#content .chips button.sel{background:var(--pale);border-color:var(--sea);color:var(--sea)}
+#content .privacyActions{gap:9px;flex-wrap:wrap}
+#content .privacyActions button{padding:5px 0;font-weight:600;font-size:13px}
+#content #block{color:#a54a30}
+#content #ai12{margin-left:auto;color:var(--sea);border:0;background:none}
+#content section,#content #response,#modal .preview{background:white;border:1px solid var(--line);border-radius:19px;padding:15px;margin:10px 0}
+#content #response,#modal .preview,#content #ai12Result{background:var(--pale);color:var(--sea);border:0;overflow-wrap:anywhere}
+#content #response.stop{color:#923f20;background:#fff0df}
+#content #response small{color:inherit}
+#content #response p,#content #ai12Result p,#modal .preview p{margin:5px 0;font-size:14px}
+#content #rules .setting,#modal .result,#content .entry,#modal .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+#content #rules .setting:last-child,#content .entry:last-child,#modal .result:last-child{border-bottom:none;padding-bottom:0}
+#content #rules .setting span{margin-left:auto;color:var(--sub);font-size:13px}
+#content #rules .setting b{font-weight:500;color:var(--sea);font-size:13px}
+#content #rules .setting input[role=switch]{appearance:none;display:block;flex:none;box-sizing:border-box;margin:0;padding:3px;min-height:0;background:#e6e0d9;border:0;border-radius:16px;width:44px;height:26px;cursor:pointer}
+#content #rules .setting input[role=switch]:before{content:'';display:block;height:20px;width:20px;border-radius:50%;background:white;box-shadow:0 1px 3px #0002}
+#content #rules .setting input[role=switch]:checked{background:var(--sea)}
+#content #rules .setting input[role=switch]:checked:before{transform:translateX(18px)}
+#content #rules select{width:auto;font-size:14px;min-height:34px;padding:5px 12px;border-radius:12px;margin:0}
+#content #target{flex:1}
+#content #stats{display:flex;gap:7px;margin:12px 0}
+#content #stats div{background:var(--pale);padding:10px;flex:1;border-radius:13px;display:grid}
+#content #stats b{color:var(--sea);font-size:22px}
+#modal{max-width:92vw;width:420px;border:none;max-height:84dvh;border-radius:20px;padding:20px;background:#fffdf9;color:#312820;font:15px/1.55 N,sans-serif}
+#modal::backdrop{background:#31241473;backdrop-filter:blur(3px)}
+#modal h2{font-size:19px}
+#modal .ask{margin:12px 0;padding:14px;background:#f5f1e9;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:25dvh;overflow-y:auto}
+#modal .buttons{display:flex;gap:10px;margin-top:20px}
+#modal .buttons button{flex:1;padding-inline:5px}
+#modal .primary{background:var(--sea);color:#fff;border-color:var(--sea)}
+#content .text,#modal .text{font-weight:bold;font-size:13px;padding:5px 0;color:var(--sea);background:none;border:none}
+#modal .result{font-size:13px}
+#modal .result b,#content .entry b{color:var(--sea);flex:none}
+#content .entry b.stop{color:#924224}
+#content .entry span{display:block;font-size:14px}
+#modal .result i{font-style:normal;color:var(--sub);margin-right:4px}
+@media(max-width:380px){#content .chips{gap:4px}#content .chips button{padding:6px 8px;font-size:12px}#content .privacyActions{gap:6px}#content #quota{font-size:11px}}
+

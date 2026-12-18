@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>豚豚校园互助 · 体验入口</title>
+<style>
+@font-face{font-family:N;src:url(/sans.woff2);font-display:swap}*{box-sizing:border-box}body{background:#f7f4eb;color:#392f24;margin:0;font:15px/1.6 N,sans-serif}main{max-width:940px;margin:auto;padding:30px 20px}header{display:flex;align-items:center;justify-content:space-between}small{color:#27745e}h1{margin:0;font-size:clamp(22px,4vw,32px)}button{font:inherit;color:#27745e;background:none;border:1px solid #27745e;border-radius:30px;padding:6px 16px;cursor:pointer}section{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}a{display:flex;align-items:center;flex-direction:column;border-radius:20px;background:#fffdfa;text-decoration:none;color:inherit;padding:18px;border:1px solid #e9e0cf}a:hover{border-color:#27745e}a:first-child{grid-column:1/-1;background:#fff2db;flex-direction:row;justify-content:space-evenly}b{font-size:18px}svg{width:min(100%,170px);height:auto;display:block;margin:8px auto}a:first-child svg{margin:0}p{margin:8px 0 18px;color:#776651}.portrait canvas{display:block;width:116px;mix-blend-mode:multiply}article{text-align:center}footer{text-align:center;margin-top:20px;color:#776651}@media(max-width:630px){section{grid-template-columns:repeat(2,1fr);gap:8px}a{padding:12px 6px}b{font-size:16px}a:first-child svg{max-width:116px}.portrait canvas{width:77px}}@media print{button{display:none}main{padding:0}a{break-inside:avoid}}
+</style>
+<main><header><div><small>SAIG　/　11 — 16</small><h1>豚豚校园互助</h1></div><button onclick="window.print()">打印</button></header><p id="status"></p><section id="links"></section><footer>虚拟同学与积分　·　形象由 AI 生成</footer></main>
+<script src="/art.js"></script><script src="/16/skin.js"></script><script src="/qrcode.js"></script>
+<script>
+const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+document.getElementById('status').textContent=local?'本机预览 · 部署后此页会显示七个体验二维码':'扫码体验或点击进入'
+const links=document.getElementById('links')
+;['完整体验','豚豚带饭','主人授权','担保结算','互评信用','需求匹配','豚豚日记'].forEach((label,i)=>{
+ const a=document.createElement('a')
+ a.href=i?'/'+(i+10):'/'
+ a.innerHTML='<article><small>'+(i?'订单 '+(i+10):'小窝')+'</small><br><b>'+label+'</b></article>'
+ if(local||!i)a.insertAdjacentHTML('afterbegin',portrait({s:i?[0,0,1,4,6,7,3][i]:3}))
+ if(!local){const q=qrcode(0,'M');q.addData(a.href);q.make();a.insertAdjacentHTML('beforeend',q.createSvgTag(5,20))}
+ links.append(a)
+})
+sheet.decode().then(paintPets)
+</script></html>

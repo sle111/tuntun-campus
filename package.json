@@ -1,0 +1,7 @@
+{
+  "name":"tuntun-campus",
+  "private":true,
+  "version":"1.0.0",
+  "engines":{"node":">=22"},
+  "scripts":{"start":"node app/public.cjs","test":"node --test tests/rooms.test.cjs tests/web.test.cjs"}
+}
