@@ -16,13 +16,25 @@ function building(place){
  return null
 }
 const interestOf=food=>/快递|取件|包裹|代取/.test(food)?'取件':/自习|陪|一起|搭子/.test(food)?'陪伴':/饭|粥|茶|面|奶|水|咖啡|餐|饼|粉|包子/.test(food)?'带饭':'捎物'
+const categories=['带饭','取件','捎物','陪伴']
+function choices(raw){
+ const requested=Array.isArray(raw)?raw:typeof raw==='string'?raw.split('、'):[]
+ if(requested.length===1&&requested[0]==='不限类型')return categories.slice()
+ if(requested.some(t=>!categories.includes(t)))return []
+ return categories.filter(t=>requested.includes(t))
+}
+function types(raw){
+ const list=choices(raw)
+ return list.length===categories.length?'不限类型':list.join('、')
+}
+const category=t=>t.kind==='meal'?'带饭':interestOf(t.food)
 const nearOf=(place,distance)=>distance===null?'距离待核':distance===0?(/\d|[一二三四五六七八九]/.test(place)?'同楼':'同区'):('相距 '+distance+' 栋')
 function score(p,task,{credit={}}={}){
  const [hour,mins]=task.time.split(':').map(Number),b=building(task.place)
  const distance=b===null||!Number.isFinite(p.building)?null:Math.abs(b-p.building)
  const spare=(p.availableUntil??p.end*60)-hour*60-mins
  const points=Math.max(0,Math.min(100,Number.isFinite(credit?.[p.id])?credit[p.id]:Number(p.credit)||0))
- const interest=interestOf(task.food),like=interest===p.interest
+ const interest=category(task),like=choices(p.types11||p.interest).includes(interest)
  const willing=Math.max(0,Math.min(100,(Number(p.willing)||0)+(like?16:0)+Math.max(0,Math.min(8,task.fee-(p.min||0)))))
  const parts=[distance===null?17:Math.max(0,35-distance*5),Math.max(0,Math.min(25,5+Math.floor(spare/3))),Math.round(willing/5),Math.round(points/5)]
  const near=nearOf(task.place,distance)
@@ -68,6 +80,7 @@ function redact(row){
 }
 function redactAll(rows){return Array.isArray(rows)?rows.map(redact):[]}
 rank.redact=redact;rank.redactAll=redactAll
+rank.categories=Object.freeze(categories);rank.choices=choices;rank.types=types;rank.category=category
 rank.profiles=profiles;rank.building=building;rank.interest=interestOf;rank.near=nearOf
 if(typeof module==='object'&&module.exports)module.exports=rank
 else scope.rank=rank

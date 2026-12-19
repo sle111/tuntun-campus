@@ -1,8 +1,8 @@
 
 const TT=(()=>{
 const pad=n=>String(n).padStart(2,'0')
-const day=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
-const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())}
+const day=t=>new Date(+t+28800000).toISOString().slice(0,10)
+const hm=t=>new Date(+t+28800000).toISOString().slice(11,16)
 const time=t=>day(t).slice(5).replace('-','/')+' '+hm(t)
 const status={wait:'待确认',yes:'已确认',no:'已拒绝',late:'已过期',cancel:'已取消',done:'已完成'}
 const forms=['元气','温柔','理性']
@@ -67,22 +67,22 @@ if(!me||scope==='off')return {error:'已关闭主动邀约'}
  const count=(xs,f)=>xs.filter(f).length
  const slots=[]
  for(let plus=0;plus<3;plus++){
- const date=new Date(now);date.setDate(date.getDate()+plus)
+ const date=now+plus*86400000
  const times=pref.at?[pref.at]:['09:30','12:00','15:00','17:30','19:00','20:00']
  for(const at of times){
- const when=+new Date(day(date)+'T'+at)
+ const when=+new Date(day(date)+'T'+at+'+08:00')
  if(when<now+1800000||!Number.isFinite(when)||conflict(db,user,when,len))continue
  slots.push(when)
  }}
  const matches=[]
  for(const bot of bots){
- if(bot.n===me.n)continue
+ if(bot.n===me.n||pref.exclude?.includes(bot.id))continue
  const visits=count(familiar,r=>r.pets[1].n===bot.n)
  if(scope==='known'&&!visits)continue
  const kind=bot.hobby
  if(interests.length&&!interests.includes(kind))continue
  const when=slots.find(t=>{
- const hour=new Date(t).getHours()+new Date(t).getMinutes()/60
+ const hour=new Date(t+28800000).getUTCHours()+new Date(t+28800000).getUTCMinutes()/60
  return hour>=bot.start&&hour+len/60<=bot.end
  })
  if(!when)continue
@@ -112,7 +112,7 @@ if(!me||scope==='off')return {error:'已关闭主动邀约'}
 
 function ask(db,x,user,now,exists,plan){
  const mode=x.mode
-check(['live','solo'].includes(mode),'选择协商对象')
+check(mode==='live','请选择真人同学')
  const me=db.profiles[user],p=profile({...me,i:tone(me.i)}),peer=x.peer
  if(mode==='live')check(peer!==user&&typeof peer==='string'&&db.profiles[peer]&&exists(peer),'这位同学不在线，暂时不能邀请')
  if(mode==='live')check(!dailyInvites(db,peer,now).full,'对方今日邀约已达上限')
@@ -208,7 +208,7 @@ if(x.op==='campus'){
 if(x.scope==='off')return;
 if(db.items.some(r=>r.incoming&&r.people&&r.people[0]===user&&day(r.created)===day(now)))return
 const scope=['all','known','off'].includes(x.scope)?x.scope:'all',interests=Array.isArray(x.interests)?x.interests.filter(k=>Object.keys(activities).includes(k)):[]
-return invite(db,{scope,interests,ttl:900,len:30},now,user).item
+return invite(db,{scope,interests,exclude:x.exclude,ttl:900,len:30},now,user).item
 }
  if(x.op==='dailyLimit'){
  check(x.limit===null||Number.isSafeInteger(x.limit)&&x.limit>=0,'每日邀约上限需为非负整数')
@@ -228,7 +228,7 @@ if(x.op==='makeLink'||x.op==='claimLink'){
     check([30,300,900,3600,86400].includes(ttl),'请选择有效期');
     check(typeof x.fixed==='boolean','请选择是否固定');
     const id=crypto.randomUUID();
-    ts[id]={owner:user,task,kind,where,when,len,ttl,fixed:x.fixed,approved:true,mode:'live',exp:Math.min(when,now+ttl*1000)};
+    ts[id]={owner:user,task,kind,where,when,len,ttl,fixed:x.fixed,approved:false,mode:'live',exp:Math.min(when,now+ttl*1000)};
     return {id};
   }
   const id=x.ticket;
@@ -295,7 +295,7 @@ check(r.mode!=='virtual','选择协商对象')
  return r
 }
 function view(db,user,now=Date.now()){
- const items=db.items.filter(r=>r.people.includes(user)).map(({people,...r})=>({...r,me:people.indexOf(user)}))
+ const items=db.items.filter(r=>r.mode!=='solo'&&r.pets.length===2&&r.people.includes(user)).map(({people,...r})=>({...r,me:people.indexOf(user)}))
 return {now,items,pet:db.profiles[user]||null,daily:dailyInvites(db,user,now),matching:db.matching?.[user]||null}
 }
 return {conflict,tone,invite,day,hm,time,status,forms,replies,bots,create,act,view,expire}

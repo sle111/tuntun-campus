@@ -109,7 +109,7 @@ const fields=[
  ['free','空闲时段','ask',/空闲|有空|什么时候方便|什么时间方便/],
  ['building','所在楼栋','ask',/哪.{0,2}栋|几栋|楼栋|几号楼|哪号楼|哪个楼|哪座楼|哪幢/],
  ['phone','手机号','private',/电话|手机|联系方式|联系号码|phone/],
- ['room','宿舍号','private',/宿舍号|寝室号|宿舍房间|寝室房间|房号|房间号|哪间|几室|几号寝室|几号宿舍|哪个寝室|哪个宿舍/],
+ ['room','宿舍号','private',/宿舍号|寝室号|宿舍房间|寝室房间|房号|房间号|哪间|几室|几号寝室|几号宿舍|哪个寝室|哪个宿舍|(?:住在?|住的是|宿舍是?|寝室是?|房间是?|房号是?)(?:不是|是不是|不在|是在|的是|在|是)?[0-9零〇一二三四五六七八九十百幺两]{3,5}|[0-9零〇一二三四五六七八九十百幺两]{3,5}(?:室|房间|寝室|宿舍|房号)/],
  ['course','课表','private',/课表|课程表|课程安排|几节课|什么课|上课时间/]
 ].map(([key,label,initial,pattern])=>({key,label,initial,pattern}))
 function sharing(raw){
@@ -124,7 +124,7 @@ function infoValue(key,p){
    const time=typeof module==='object'&&module.exports?require('../timetable.js'):globalThis.CampusTime
    if(time)return time.summary(key==='free'?p.plan.free:p.plan.classes)
  }
- return ({likes:p.interest||['带饭','取件','捎物','陪伴'][i%4],free:p.start+':00–'+p.end+':00',building:p.building+' 号楼',phone:'模拟号码 1XX-XXXX-'+String(1000+i),room:'模拟寝室 '+(201+i),course:['周一上午 · 高数','周三下午 · 英语','周五上午 · 美术'][i%3]})[key]
+ return ({likes:p.types11||p.interest||['带饭','取件','捎物','陪伴'][i%4],free:p.start+':00–'+p.end+':00',building:p.building+' 号楼',phone:'模拟号码 1XX-XXXX-'+String(1000+i),room:'模拟寝室 '+(201+i),course:['周一上午 · 高数','周三下午 · 英语','周五上午 · 美术'][i%3]})[key]
 }
 function classify(text,raw){
  const t=String(text||'').normalize('NFKC').toLowerCase().replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff\s\p{P}\p{S}]/gu,'')

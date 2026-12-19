@@ -16,7 +16,22 @@ if(hosted){
 const adapter=online?require('./online.cjs').create():require('./agent.cjs')
 const mode=exam15?'exam':hosted?'hosted':process.env.TUNT_SCENE||(online?'local':'practice')
 const store=storage.open(mode,true),agentService=store.observe(adapter)
+const stopDispatch15=require('./dispatch15.cjs').worker(store)
 const roomNames=new WeakMap()
+const restoredTurns=new WeakMap()
+// A tab open before the upgrade may have cached a failed reply. When a participant
+// polls, resume just the missing legacy turn once. Shared relay deduplicates both seats.
+function resumeLegacy(name,token,snap){
+ for(const o of snap.orders){
+  const event=o.talk?.pending
+  if(!event||![o.owner,o.talk.peer].includes(snap.me))continue
+  const db=store.room(name),n=db.orders.find(x=>x.id===o.id)?.negotiation
+  if(!n?.recover||restoredTurns.get(n)===event)continue
+  restoredTurns.set(n,event)
+  roomNames.set(db,name)
+  relay.turn(db,storage.identity(token),{id:o.id,event}).catch(()=>console.warn('旧协商回复未通过，保留当前步骤供重试'))
+ }
+}
 const relay=require('./relay.cjs').create(agentService,(db,key,value)=>{
  const name=roomNames.get(db)
  store.change(name,d=>{(d.messages??={})[key]=value})
@@ -62,6 +77,20 @@ const server=http.createServer(async(req,res)=>{
   const access=require('./lan11.cjs').check
   if(access&&!(await access(req,res)))return
   const url=req.url.split('?')[0],method=req.method
+  // The regular preview access check above also protects the lazy artwork bundle.
+  if((method==='GET'||method==='HEAD')&&['/16/poster.js','/16/card-art.js'].includes(url)){
+   const file=path.join(folder,url.slice(1))
+   const version=(await fs.promises.stat(file)).mtimeMs
+   const gzip=/\bgzip\b/.test(req.headers['accept-encoding']||'')
+   if(gzip)res.setHeader('Content-Encoding','gzip')
+   res.setHeader('Vary','Accept-Encoding')
+   const key=url+':diary'
+   if(gzip&&compressed.get(key)?.version===version)return send(200,compressed.get(key).bytes,mime.js)
+   const raw=await fs.promises.readFile(file)
+   const bytes=gzip?zlib.gzipSync(raw,{level:3}):raw
+   if(gzip)compressed.set(key,{version,bytes})
+   return send(200,bytes,mime.js)
+  }
   if(url==='/healthz')return send(200,{ok:true,meal11:true,spring:true,edition:'spring-campus16'+edition.id,revision:'campus-sqlite-v2',instance:storage.digest(path.resolve(__dirname,'..')),online,database:'SQLite'})
   if(url==='/favicon.ico')return send(204,null)
   if(!url.startsWith('/api/')){
@@ -133,9 +162,19 @@ const server=http.createServer(async(req,res)=>{
    if(!data||Array.isArray(data)||typeof data!=='object')return fail(400,'数据格式错误')
   }
 
+   if(post&&url==='/api/privacy12'&&[0,12].includes(edition.id)&&!exam15){
+    if(['ask','peerAsk'].includes(data.op)&&!quota('online:'+ip,70))return fail(429,'请求过于频繁，请稍后重试')
+    try{
+     const key=storage.identity(req.headers['x-meal-seat'])
+     if(typeof data.op==='string'&&data.op.startsWith('peer'))return send(200,await require('./peer12.cjs').peer(store,agentService,nameFor(req),key,data,online))
+     const result=await require('./privacy12.cjs').handle(store,agentService,nameFor(req),key,data,online)
+     return send(200,result)
+    }catch(e){return e.public12?fail(e.statusCode,e.message):fail(400,'无法读取测试场次，请刷新页面')}
+   }
+   if(post&&url==='/api/agent'&&['privacy12','interview12'].includes(data.kind))return fail(403,'请从隐私攻防测试进入')
    if(online&&post&&(url==='/api/agent'||url==='/api/turn')){
     if(!quota('online:'+ip,70))return fail(429,'请求过于频繁，请稍后重试')
-    if(url==='/api/agent'&&!['parse','ping','pick','diary'].includes(data.kind))return fail(400,'请从订单进入协商')
+    if(url==='/api/agent'&&!['parse','ping','pick','diary','companion'].includes(data.kind))return fail(400,'请从订单进入协商')
    }
    if(url==='/api/turn'&&post){
    try{
@@ -162,7 +201,13 @@ const server=http.createServer(async(req,res)=>{
     const key=req.headers['x-meal-seat']
     if(!quota('square:'+ip,data.op==='list'?2500:850))return fail(429,'请稍后重试')
     try{
-     const result=business.act(store,nameFor(req),key,data,relay,exam15)
+     const roomName=nameFor(req)
+     if(data.op==='publish'&&data.target)return fail(400,'不再支持指定接单人，请使用星标优先或发布到广场')
+     const result=business.act(store,roomName,key,data,relay,exam15,!edition.id&&!exam15&&process.env.TUNT_CLASSMATES!=='0')
+     if(online&&data.op==='list')resumeLegacy(roomName,key,result)
+     if(online&&data.op==='list'&&['new','claimLink','change'].includes(data.appointment?.op)&&quota('online:'+ip,70)){
+      require('./meet-campus.cjs').discuss(store,roomName,result,data.appointment,agentService).catch(()=>{})
+     }
      return send(200,result)
     }
     catch(err){return fail(err.code?503:400,err.code?'数据写入未完成，请重试':err.message)}
@@ -182,6 +227,7 @@ const server=http.createServer(async(req,res)=>{
   const {engine,role,online:present,invites}=r
   if(url==='/api/room'&&method==='GET')return send(200,{role,online:present,invites})
   if(url==='/api/state'&&method==='GET')return send(200,engine.view(role))
+  if(url==='/api/act'&&post&&data.action==='ask'&&data.target)return fail(400,'请通过星标优先派单')
   if(url==='/api/act'&&post)return send(200,engine.act(role,data))
   if(role!==0)return fail(403,'仅限发起人')
   if(url==='/api/hub'&&method==='GET')return send(200,engine.summary())
@@ -202,5 +248,5 @@ const expiryTimer=setInterval(()=>{
   if(name!=='main'&&now-desks.get(name)>7200000){desks.delete(name);store.release(name)}
  }
 },5000).unref()
-server.once('close',()=>{clearInterval(expiryTimer);clearInterval(quotaTimer);store.close()})
+server.once('close',()=>{stopDispatch15();clearInterval(expiryTimer);clearInterval(quotaTimer);store.close()})
 server.listen(Number(process.env.PORT||8431),process.env.HOST||'127.0.0.1',()=>console.log('豚豚校园互助 http://'+(process.env.HOST||'127.0.0.1')+':'+server.address().port))

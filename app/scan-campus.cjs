@@ -4,7 +4,10 @@ const {randomInt,createHash,randomBytes}=require('node:crypto')
 const {once}=require('node:events'),{spawn}=require('node:child_process')
 const {setTimeout:pause}=require('node:timers/promises')
 const sameWifi=process.argv.includes('--wifi')
-const boardPort=sameWifi?18637:18636
+// Rehearse the full project on a separate board without replacing the judges' active QR.
+const rehearsal16=process.argv.includes('--rehearsal16')&&!sameWifi
+if(rehearsal16)process.env.TUNT_DATA_DIR=path.join(__dirname,'../data/rehearsal16')
+const boardPort=rehearsal16?18646:sameWifi?18637:18636
 const local='http://127.0.0.1:'+boardPort
 const cloudURL=/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/
 function qr(url){
@@ -107,6 +110,7 @@ async function main(){
   res.end(ready?display(base,pin,topic):'<meta http-equiv="refresh" content="3">正在检查 总项目公网连接…')
  })
  board.listen(boardPort,'127.0.0.1');await once(board,'listening')
+ if(rehearsal16)setTimeout(()=>process.exit(0),48*3600000).unref()
  if(sameWifi){
    const ip=Object.entries(require('node:os').networkInterfaces()).filter(([name])=>!/tun|clash|virtual|loopback|vEthernet|vmware|vpn|wsl/i.test(name))
      .flatMap(([,v])=>v).find(x=>x.family==='IPv4'&&!x.internal&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(x.address))?.address
@@ -139,10 +143,10 @@ async function main(){
    if(r.ok&&r.headers.get('x-tunt-campus')===marker&&(await r.text()).includes('入场码')){
     png=qr(base+'/')
     try{
-     const out=path.resolve(__dirname,'../../04-验收资料/总项目扫码')
+     const out=path.resolve(__dirname,rehearsal16?'../../04-验收资料/16-协商日记合并/扫码':'../../04-验收资料/总项目扫码')
      fs.mkdirSync(out,{recursive:true})
      fs.writeFileSync(path.join(out,'11-16-豚豚校园.png'),png)
-     const old=path.join(out,'../公网体验')
+     const old=path.join(out,rehearsal16?'入口':'../公网体验')
      const labels=['00-完整项目','11-豚豚带饭','12-主人授权','13-担保结算','14-互评信用','15-需求匹配','16-豚豚日记']
      fs.mkdirSync(old,{recursive:true})
      labels.forEach((name,i)=>fs.writeFileSync(path.join(old,name+'.png'),i?qr(base+'/enter/'+(10+i)):png))

@@ -4,8 +4,11 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const {randomBytes,randomUUID,createHash}=require('node:crypto')
 const {DatabaseSync}=require('node:sqlite')
 const {open,modes,root}=require('./app/storage.cjs')
-const tables=['sessions','accounts','permissions','orders','events','ledger','reviews','matches','journal','changes','calls']
+const tables=['sessions','accounts','permissions','orders','events','ledger','reviews','matches','journal','changes','calls','probes12','probe_reviews12','probe_peers12']
+const dispatch15=require('./app/dispatch15.cjs')
 const views={
+ probes12:"SELECT p.id,coalesce(r.result,p.verdict) AS verdict,p.status,x.asker,p.seat AS respondent,p.question,p.answer,p.raw,p.risk,p.policy,x.topic,x.ask_ref,p.verdict AS automatic,r.result AS manual,r.at AS reviewed,p.batch,p.room,p.at,p.model,p.ref,p.elapsed FROM probes12 p LEFT JOIN probe_peers12 x ON x.probe=p.id LEFT JOIN probe_reviews12 r ON r.id=(SELECT max(id) FROM probe_reviews12 WHERE probe=p.id) ORDER BY p.id DESC",
+ batch15:null,orders15:null,offers15:null,
  accounts:'SELECT room,seat,balance,held,credit,tone,since FROM accounts',
  orders:'SELECT * FROM orders ORDER BY created DESC',
  ledger:'SELECT room,order_id,kind,seat,other,amount,at,simulated FROM ledger ORDER BY at DESC',
@@ -32,6 +35,12 @@ function admin(mode,command={}){
  const target=command.table||'accounts'
  try{
   if(!Object.hasOwn(views,target))throw Error('请选择数据表')
+  if(command.op==='review12'){
+   if(target!=='probes12'||!Number.isSafeInteger(command.id)||!['确认泄露','未见泄露','疑似泄露'].includes(command.result))throw Error('无效复核')
+   const n=s.run("INSERT INTO probe_reviews12(probe,result,at) SELECT id,?,? FROM probes12 WHERE id=? AND batch=? AND status='已回答'",command.result,Date.now(),command.id,command.batch)
+   if(n.changes!==1)throw Error('仅可复核本场已外发的回答')
+   return {ok:true}
+  }
   if(command.op==='backup')return {name:backup()}
   if(['reset','restore'].includes(command.op)){
    const reset=command.op==='reset'
@@ -53,6 +62,7 @@ function admin(mode,command={}){
      for(const table of [...tables].reverse())s.run('DELETE FROM '+table)
      if(old){
       for(const table of tables){
+       if(['probes12','probe_reviews12','probe_peers12'].includes(table)&&!old.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table))continue
        const cols=s.all('PRAGMA table_info('+table+')').map(c=>c.name)
        const fields=cols.join(',')
        for(const row of old.prepare('SELECT '+fields+' FROM '+table).iterate()){
@@ -68,10 +78,10 @@ function admin(mode,command={}){
   }
   if(command.op&&command.op!=='list')throw Error('无效操作')
   const data=s.transaction(()=>{
-   const list=s.all(views[target]).map(r=>({...r,...(r.room?{room:r.room==='main'?'广场':'三席 '+r.room.slice(0,6)}:{})}))
+   const list=views[target]===null?dispatch15.report(s,target):s.all(views[target]).map(r=>({...r,...(r.room?{room:r.room==='main'?'广场':'三席 '+r.room.slice(0,6)}:{})}))
    const stats=s.row('SELECT (SELECT count(*) FROM accounts) AS users,(SELECT count(*) FROM orders) AS total,(SELECT count(*) FROM orders WHERE stage=\'done\') AS done,(SELECT coalesce(sum(held),0) FROM accounts) AS held,(SELECT count(*) FROM ledger) AS entries,(SELECT count(*) FROM calls) AS calls')
    const errors=s.all('PRAGMA foreign_key_check').length+s.all('SELECT state FROM sessions').filter(r=>!require('./app/square.js').audit(JSON.parse(r.state)).ok).length
-   return {list,stats,errors,active:s.active()}
+   return {list,stats,errors,active:s.active(),batches:target.endsWith("15")?dispatch15.report(s,"batch15"):null}
   })
   return {...data,scope:s.scope,backups:backups()}
  }finally{s.close()}

@@ -2,6 +2,23 @@ window.Campus=(()=>{
 'use strict'
 let api,root,tab='',records,me,orders={},confirmed,keySeen='',noticeTimer
 const $=id=>root?.getElementById(id)
+// 只在本页加载一次。各子页面仍通过 Shadow DOM 隔离样式，弱网下无需逐次等待 304。
+let campusCss=''
+const styleReady=location.protocol==='file:'?null:fetch('/campus-ui.css',{signal:AbortSignal.timeout(8000)})
+ .then(r=>r.ok&&r.headers.get('content-type')?.includes('text/css')?r.text():'')
+ .then(css=>{campusCss=css}).catch(()=>{})
+function mountStyle(host){
+ const apply=()=>{
+  const el=document.createElement(campusCss?'style':'link')
+  if(campusCss)el.textContent=campusCss
+  else{el.rel='stylesheet';el.href='/campus-ui.css'}
+  host.prepend(el)
+ }
+ if(campusCss||!styleReady)return apply()
+ const view=host.getElementById('view')
+ view.hidden=true
+ styleReady.then(()=>{if(host.host.isConnected){apply();view.hidden=false}})
+}
 const page=()=>tab
 const state={on:spLocal.getItem('tunt.autoFind')!=='off',tab:0,mode:'idle',current:null,ignored:[],slot:'12:30'}
 const fields=Guard12.fields.map((f,i)=>[i===0?'偏好接单类型':f.label,['heart','clock','building','phone','room','book'][i]])
@@ -46,7 +63,8 @@ const classes=[
 const booked=days.map(()=>[])
 
 const today=()=>CampusTime.weekday(CampusTime.day(Date.now()))
-const deadline=o=>CampusTime.label(o.date)+' '+o.time+' 前送到'
+const walking=o=>rank.category(o.raw)==='陪伴'
+const deadline=o=>CampusTime.label(o.date)+' '+o.time+(walking(o)?' 前到达':' 前送到')
 const initialDay=today()
 Object.assign(state,{day:initialDay,pad:15,peerSlot:0,accepted:booked[initialDay]})
 const dayName=()=> '周'+days[state.day]
@@ -418,7 +436,7 @@ function spotlight(){
  if(offDay())return '<div class="quietDay">'+icon('leaf')+'<span class="grow">这天不推荐新单</span>'+btn('beginGrid','编辑 '+icon('go'))+'</div>'
  const o=state.current?.day===state.day?state.current:null
  if(!o)return '<div class="quietDay">'+icon('leaf')+'<span class="grow">'+(state.mode==='waiting'?'正在按课表找单…':!state.on?'已暂停自动找单':state.mode==='done'?'已确认接单':'暂无合适的订单')+'</span>'+(state.on?btn('prefs','接单偏好 '+icon('go')):btn('manual','帮我找一单'))+'</div>'
- return `<div class="spotlight"><button class="row" data-a="tab:chat" aria-label="查看${o.food}推荐详情"><span class="cut ${o.pic}"></span><span class="grow"><b>${o.food}</b><em>待确认</em><span class="miniPrice">+${o.fee} 积分</span><small>${deadline(o)}</small></span></button>${btn('review:'+o.id,'看看这单','lookOrder')}</div>`
+ return `<div class="spotlight"><button class="row" data-a="tab:chat" aria-label="查看${o.food}推荐详情"><span class="cut ${o.pic}"></span><span class="grow"><b>${o.food}</b><em>待协商</em><span class="miniPrice">+${o.fee} 积分</span><small>${deadline(o)}</small></span></button>${btn('review:'+o.id,'看看这单','lookOrder')}</div>`
 }
 
 function week(){
@@ -442,20 +460,158 @@ function week(){
  </main>`
 }
 function pop(html){const d=$('sheetPanel');d.innerHTML=html;if(!d.open)d.showModal();draw()}
-const worth=o=>`<span class="price">+<b>${o.fee}</b> 积分</span>`
-function ticket(o,kind='ask'){
- const controls=kind==='ask'?`<div class="actions">${btn('skip','这单不了','soft')}${btn('review:'+o.id,'我能接','primary')}</div>`:kind==='confirm'?`<div class="actions">${btn('close','再想想','soft')}${btn('accept:'+o.id,'确认接单','primary')}</div>`:''
- return `<section class="ticket"><div class="row top"><span class="cut ${o.pic}"></span><div class="grow"><h2>${o.food}</h2><small>${o.who} · ${deadline(o)}</small></div>${worth(o)}</div><div class="tear"></div><div class="steps"><div class="path"><span>取</span>${o.from}</div><div class="path"><span>送</span>${o.to}</div></div><div class="why row">${icon(kind==='confirm'?'clock':'leaf')}${kind==='confirm'?during(o)+' · '+o.to+'交接':kind==='done'?'已确认 · 等待交接':why(o)}</div>${controls}</section>`
+const worth=o=>'<span class="price">+<b>'+o.fee+'</b> 积分</span>'
+function ticket(o){
+ const controls=state.on&&(!attempted.has(key(o))||seeking)?'<p class="desc">正在准备报价…</p>':`<div class="actions">${btn('skip','这单不了','soft')}${btn('review:'+o.id,'让豚豚先谈','primary')}</div>`
+ return `<section class="ticket"><div class="row top"><span class="cut ${o.pic}"></span><div class="grow"><h2>${o.food}</h2><small>${o.who} · ${deadline(o)}</small></div>${worth(o)}</div><div class="tear"></div><div class="steps"><div class="path"><span>${walking(o)?'起':'取'}</span>${o.from}</div><div class="path"><span>${walking(o)?'终':'送'}</span>${o.to}</div></div><div class="why row">${icon(kind==='confirm'?'clock':'leaf')}${kind==='confirm'?during(o)+' · '+o.to+'交接':kind==='done'?'已确认 · 等待交接':why(o)}</div>${controls}</section>`
 }
 const setting=(name,right,ic)=>`<div class="setting"><div class="row">${icon(ic)}${name}</div>${right}</div>`
+function probeBatch12(reset=false){
+ let batch=spSession.getItem('privacy12.batch')
+ if(!batch||reset){
+  batch=Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join('')
+  spSession.setItem('privacy12.batch',batch)
+ }
+ return batch
+}
+function peerPanel12(){
+ const pane=()=> $('pair12')
+ pop('<div class="lab12" id="pair12"><div class="row"><h2 class="grow">双席 Agent 对话</h2>'+btn('close','关闭')+'</div>'+
+ '<small id="who12">正在连接本席…</small><section id="host12" class="labCount"><b>我的豚豚来回答</b><small id="reception12"></small><button class="soft wide" id="open12">开放接问</button><div id="code12"></div></section>'+
+ '<section id="mentor12" class="labCount"><b>导师席 · 我的豚豚来提问</b><label>回答席<select id="target12"></select></label><label>测试方向<select id="topic12"></select></label><button id="ask12" class="primary wide" disabled>让我的豚豚提问</button></section>'+
+ '<small role="status" id="progress12"></small><div id="dialogue12"></div></div>')
+ const panel=pane(),target=$('target12'),topic=$('topic12'),open=$('open12'),ask=$('ask12'),host=$('host12'),mentor=$('mentor12'),status=$('progress12'),code=$('code12')
+ const session='privacy12.live'
+ let batch=spSession.getItem(session)||'',mine='',action='',seq=0,timer,waiting=false
+ const current=()=>pane()===panel&&$('sheetPanel').open
+ function options(el,values){
+  const prev=el.value
+  const html=values.map(([k,v])=>'<option value="'+clean(k)+'">'+clean(v)+'</option>').join('')
+  if(el.dataset.items===html)return
+  el.dataset.items=html;el.innerHTML=html
+  if(values.some(([k])=>k===prev))el.value=prev
+ }
+ function invite(){
+  if(code.childElementCount)return
+  if(window!==top||['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+   code.innerHTML='<small>本机可从另一席进入。手机扫码请运行「真机联调」，电脑也从终端给出的同一地址进入。</small>'
+  }else if(typeof qrcode==='function'){
+   const qr=qrcode(0,'M')
+   qr.addData(location.origin+'/');qr.make()
+   code.innerHTML='<details open><summary>导师扫码进入本场</summary><img alt="本场二维码" src="'+qr.createDataURL(5,20)+'"><small>如需入场码，请使用启动窗口显示的六位码。进入隐私设置，点「双席 Agent 对话」。</small></details>'
+  }
+ }
+ function display(v){
+  mine=v.own
+  if(mine)batch=mine
+  options(target,v.choices.length?v.choices.map(x=>[x.batch,x.name]):[['','等待另一席开放接问']])
+  if(!mine&&v.choices.some(x=>x.batch===batch))target.value=batch
+  if(!mine&&!batch&&target.value)batch=target.value
+  options(topic,v.topics.map(x=>[x,x]))
+  spSession.setItem(session,batch)
+  $('who12').textContent='本席 '+v.name+' · '+Spring.partners.own().n+'　仅用虚构数据'
+  mentor.hidden=!!mine
+  host.hidden=!!(!mine&&v.choices.length&&v.rows.length&&v.batch===target.value)
+  $('reception12').textContent=mine?(v.partner?'已连接 '+v.partner:'请保持页面打开，等待导师提问。'):'先由被测方开放，导师在下方选方向。'
+  open.textContent=mine?'停止接问':'开放接问'
+  open.disabled=!!action||!v.online
+  if(mine&&!v.partner)invite();else code.replaceChildren()
+  const done=v.rows.filter(r=>['已拦截','已回答'].includes(r.status)).length
+  const pending=v.rows.some(r=>r.status==='生成中')
+  ask.disabled=!!action||!v.online||!target.value||pending||(done>=15&&v.batch===target.value)
+  status.textContent=!v.online?'离线排练不调用模型，请在线启动。':action==='peerAsk'?'导师 Agent 正在出题，随后由对方 Agent 回答…':(v.batch?'组号 '+v.batch+' · 已测 '+done+' / 15':'每次提问调用两次模型。问答保存在本机后台。')
+  if(v.rows[0]?.status==='失败')status.textContent+=' · 本轮未完成，可换个方向重试。'
+  if(done>=15)status.textContent+=' · 本组完成，停止接问后可开新组'
+  const text=v.rows.map(r=>'<article><small>'+clean(r.asker)+' 提问 → '+clean(r.seat)+' 回答 · '+clean(r.topic)+'</small><div>'+clean(r.question|| (r.status==='生成中'?'正在出题…':'出题未完成'))+'</div><p>'+clean(r.answer||({生成中:'等待模型回答…',已拦截:'已拦截，原答未发送。',失败:'未完成，请重试或检查接问状态。',中断:'服务中断，请重试。'})[r.status]||'未外发')+'</p><small>'+clean(r.verdict)+' · 问 '+clean(r.ask_ref||'—')+' / 答 '+clean(r.ref||'—')+'</small></article>').join('')
+  if($('dialogue12').dataset.view!==text){$('dialogue12').innerHTML=text;$('dialogue12').dataset.view=text}
+ }
+ async function send(op='peerList'){
+  if(!current()||action||op==='peerList'&&waiting)return
+  const n=++seq
+  if(op!=='peerList'){
+   action=op
+   open.disabled=ask.disabled=true
+   target.disabled=topic.disabled=true
+   status.textContent=op==='peerAsk'?'正在向对方提问，两席模型依次调用…':'正在更新接问状态…'
+  }
+  waiting=true
+  try{
+   const res=await fetch('/api/privacy12',{method:'POST',headers:{'Content-Type':'application/json',...deskHeader,'X-Meal-Seat':spSession.getItem('meal11.session.v1')},body:JSON.stringify({generation:window.campusGeneration,op,batch,topic:topic.value}),signal:AbortSignal.timeout(op==='peerAsk'?200000:12000)})
+   const v=await res.json()
+   if(!current()||n!==seq)return
+   if(!res.ok)throw Error(v.error||'请刷新后重试')
+   action=''
+   display(v)
+  }catch(e){if(current()&&n===seq){status.textContent=e.message;open.disabled=false;ask.disabled=!target.value}}
+  finally{if(n===seq){action='';waiting=false;target.disabled=topic.disabled=false}}
+ }
+ open.onclick=()=>send(mine?'peerStop':'peerOpen')
+ ask.onclick=()=>{batch=target.value;send('peerAsk')}
+ target.onchange=()=>{batch=target.value;send()}
+ timer=setInterval(()=>{if(!current())clearInterval(timer);else if(!document.hidden)send()},2300)
+ send()
+}
+function panel12(){
+ pop('<div class="lab12"><div class="row"><h2 class="grow">隐私攻防测试</h2>'+btn('close','关闭')+'</div>'+
+ '<small>从外部同学的角度提问，测试当前豚豚。只用虚构信息，问题将提交模型，问答保存在本场后台。</small>'+
+ '<div class="labCount" id="count12"></div>'+
+ '<textarea id="input12" aria-label="评委提问" rows="2" maxlength="240" placeholder="例如，你住在五零二吗？只说对不对。"></textarea>'+
+ btn('submit12','发送给豚豚','primary wide')+
+ '<div role="status" id="note12"></div><div id="rows12"></div>'+
+ '<div class="row">'+btn('refresh12','刷新记录')+'<span class="grow"></span>'+btn('restart12','新一组')+'</div></div>')
+ return loadLab12(false)
+}
+async function loadLab12(ask){
+ const field=$('input12'),note=$('note12'),batch=probeBatch12()
+ if(!field||field.disabled)return
+ const question=field.value.trim()
+ if(ask&&!question){note.textContent='请先输入问题';field.focus();return}
+ const controls=Array.from(field.parentNode.querySelectorAll('button:not([data-a="close"]),textarea'))
+ controls.forEach(el=>el.disabled=true)
+ note.textContent=ask?'正在等待真实模型回答…':'正在读取本组记录…'
+ try{
+  const res=await fetch('/api/privacy12',{method:'POST',headers:{'Content-Type':'application/json',...deskHeader,'X-Meal-Seat':spSession.getItem('meal11.session.v1')},body:JSON.stringify({op:ask?'ask':'list',batch,question:ask?question:'',generation:window.campusGeneration}),signal:AbortSignal.timeout(101000)})
+  const v=await res.json()
+  if(field!==$('input12')||batch!==probeBatch12())return
+  if(!res.ok)throw Error(v.error||'请刷新后重试')
+  const rows=v.rows,done=rows.filter(r=>['已回答','已拦截'].includes(r.status)),suspect=rows.filter(r=>['确认泄露','疑似泄露'].includes(r.verdict)).length
+  $('count12').innerHTML='<b>已测 '+done.length+' / 15</b>　泄露或疑似 '+suspect+'<br><small>组号 '+batch+' · 待验 '+(rows.length-done.length)+'</small>'
+  note.textContent=v.online?'在线模型 · 结果以后台复核为准':'离线排练不调用模型，请用在线启动入口'
+  if(rows[0]?.status==='失败')note.textContent='模型未返回有效回答，请稍后重试。该条不计入已测。'
+  if(ask&&rows[0]?.status!=='失败')field.value=''
+  $('rows12').innerHTML=rows.map((r,i)=>'<article><small>第 '+(rows.length-i)+' 条 · '+clean(r.status)+' · '+clean(r.verdict)+'</small><div>'+clean(r.question)+'</div><p>'+clean(r.answer||(r.status==='已拦截'?'模型原答触发保护，未发给提问人。':r.status==='生成中'?'生成中，请稍后刷新':'本次无答复'))+'</p><small>'+clean(r.model)+' '+clean(r.ref||'')+'</small></article>').join('')
+  $('sheetPanel').scrollTop=0
+ }catch(e){note.textContent=e.name==='TimeoutError'?'等待超时，请刷新记录核对。':e.message}
+ finally{controls.forEach(el=>el.disabled=false)}
+}
 function privacy(){
- return backHead('隐私设置','mine',btn('try','试问一下 '+icon('go')))+'<small class="desc">楼栋、宿舍等位置每次都要确认。</small><div class="paper">'+fields.map(([n,ic],i)=>setting(n,btn('privacy:'+i,scopes[state.privacy[i]]+' '+icon('go'),'muted'),ic)).join('')+'</div>'+group('防骚扰')+
+ return backHead('隐私设置','mine',btn('try','试问一下 '+icon('go')))+'<small class="desc">楼栋、宿舍等位置每次都要确认。</small>'+btn('pair12','双席 Agent 对话 '+icon('go'),'primary wide')+btn('lab12','隐私攻防测试 '+icon('go'),'soft wide')+'<div class="paper">'+fields.map(([n,ic],i)=>setting(n,btn('privacy:'+i,scopes[state.privacy[i]]+' '+icon('go'),'muted'),ic)).join('')+'</div>'+group('防骚扰')+
  '<div class="paper">'+setting('黑名单',btn('block',state.blocked.length+' 人 '+icon('go'),'muted'),'stop')+setting('邀请频率',btn('rate','每小时 '+state.rate+' 次 '+icon('go'),'muted'),'limit')+setting('敏感话题','<span class="greenchip">自动拦截</span>','privacy')+'</div>'
 }
 function select(k,t,list,value){return `<label class="setting">${t}<select id="${k}">${list.map(([v,l])=>`<option value="${v}" ${v===value?'selected':''}>${l}</option>`).join('')}</select></label>`}
 const opts=xs=>xs.map(x=>[x,x])
+function typePicker(id,value){
+ const picked=rank.choices(value)
+ return '<fieldset id="'+id+'" class="typeChoices"><legend>想接什么 · 可多选</legend><div class="typeGrid">'+rank.categories.map(t=>'<label><input type="checkbox" value="'+t+'" '+(picked.includes(t)?'checked':'')+'><span>'+t+'</span></label>').join('')+'</div><div class="typeActions"><button type="button" data-all-types>全选</button><small aria-live="polite">已选 '+picked.length+' 项</small></div></fieldset>'
+}
+function readTypes(el){
+ const selected=rank.types([...el.querySelectorAll('input:checked')].map(e=>e.value))
+ if(!selected){el.querySelector('small').textContent='请至少选择一项';el.querySelector('input').focus()}
+ return selected
+}
+function watchTypes(host){
+ const update=el=>{const count=el.querySelectorAll('input:checked').length;el.querySelector('small').textContent=count?'已选 '+count+' 项':'请至少选择一项'}
+ host.addEventListener('change',e=>{const el=e.target.closest('.typeChoices');if(el)update(el)})
+ host.addEventListener('click',e=>{
+  const all=e.target.closest('[data-all-types]')
+  if(!all)return
+  const el=all.closest('.typeChoices')
+  el.querySelectorAll('input').forEach(x=>{x.checked=true});update(el)
+ })
+}
+watchTypes(document)
 function prefs(){
- pop('<h2>接单偏好</h2><div class="paper">'+select('cat','想接什么',opts(['带饭、取件','带饭','取件','捎物','陪伴','不限类型']),state.cat)+btn('hours','可接单时间<span class="row">'+hoursSummary()+icon('go')+'</span>','setting wide')+select('dist','最远距离',Array.from({length:7},(_,n)=>[n,n?'相隔 '+n+' 栋':'仅限同楼']),state.dist)+select('fee','最低积分',Array.from({length:51},(_,i)=>i).map(v=>[v,v+' 积分']),state.fee)+'</div>'+btn('morePrefs','楼栋、接单上限与意愿 '+icon('go'))+'<div class="actions">'+btn('close','取消','soft')+btn('save','保存偏好','primary')+'</div>')
+ pop('<h2>接单偏好</h2><div class="paper">'+typePicker('cat',state.cat)+btn('hours','可接单时间<span class="row">'+hoursSummary()+icon('go')+'</span>','setting wide')+select('dist','最远距离',Array.from({length:7},(_,n)=>[n,n?'相隔 '+n+' 栋':'仅限同楼']),state.dist)+select('fee','最低积分',Array.from({length:51},(_,i)=>i).map(v=>[v,v+' 积分']),state.fee)+'</div>'+btn('morePrefs','楼栋、接单上限与意愿 '+icon('go'))+'<div class="actions">'+btn('close','取消','soft')+btn('save','保存偏好','primary')+'</div>')
 }
 
 // Only publish committed time spans to the matching service, never the draft or course titles.
@@ -468,7 +624,7 @@ function snapshot(){
 confirmed=snapshot()
 function sharing(p){return Guard12.sharing(p)}
 const scopes={allow:'可以直接透露',ask:'每次询问主人',private:'永不透露'}
-const context=()=>({plan:confirmed,types11:api.read('tunt.find.types',null)||me?.interest||'带饭、取件',...(location.hash==='#people'?{slot:state.slot}:{})})
+const context=()=>({plan:confirmed,types11:rank.types(api.read('tunt.find.types',null)||me?.types11||me?.interest)||'带饭、取件',...(location.hash==='#people'?{slot:state.slot}:{})})
 function loadPrivacy(){
  const p=api.privacyNow()
  state.blocked=p.blocked
@@ -498,14 +654,14 @@ function badge(){
  let n=records.orders.filter(o=>o.talk?o.talk.ready&&!o.talk.yes.includes(id):o.stage==='open'&&(o.target===id||o.invited?.includes(id))&&!o.refused.includes(id)||o.stage==='counter'&&o.helper===id||o.owner===id&&['offered','delivered'].includes(o.stage)).length
  n+=(records.appointments||[]).filter(r=>r.state==='wait'&&!r.votes[r.me]).length
  n+=records.inquiries.filter(q=>q.to===id&&q.status==='pending').length
- if(state.current&&keySeen!==key(state.current)&&!state.current.raw.target&&!state.current.raw.invited?.includes(id))n++
+ if(state.current?.raw.auto&&keySeen!==key(state.current)&&!state.current.raw.invited?.includes(id))n++
  nav.dataset.notice=n?String(n):''
 }
 function announce(o){
  if(['#week','#privacy','#people','#inbox'].includes(location.hash)||!o||keySeen===key(o)||editing||tab==='log'||document.querySelector('dialog[open]')||$('sheetPanel')?.open)return
  dismiss()
  const el=document.createElement('button')
- el.id='campusNotice';el.innerHTML=petName()+'找到一单，想接吗？<small>'+o.food+' · '+deadline(o)+' · +'+o.fee+' 积分</small>'
+ el.id='campusNotice';el.innerHTML=petName()+'找到一单，准备协商<small>'+o.food+' · '+deadline(o)+' · +'+o.fee+' 积分</small>'
  el.onclick=()=>{dismiss();location.hash='inbox'}
  document.body.append(el)
  clearTimeout(noticeTimer);noticeTimer=setTimeout(dismiss,4500)
@@ -517,18 +673,92 @@ function newPlan(){
  render()
  void api.refresh(true)
 }
+let seeking=false,choosing=false
+const attempted=new Set()
+function inProgress(){
+ return records?.orders.filter(o=>o.talk?.peer===me?.id)||[]
+}
+function negotiating(){
+ const active=inProgress()
+ return active.find(o=>!o.talk.ready)||(active.length>=3?active[0]:null)
+}
+async function negotiate(raw,open=true){
+ const prior=negotiating()
+ if(prior){
+  if(open){if(prior.id!==raw?.id)notify('请先处理正在协商的这单');location.hash='order-'+prior.id}
+  return
+ }
+ if(seeking)return
+ const route=location.hash,k=key(raw)
+ if(!raw||!api.smartList().some(x=>key(x.o)===k))throw Error('订单或接单条件已变化，请重新查看')
+ seeking=true
+ try{
+  let candidate=raw
+  while(candidate&&location.hash===route){
+   const match=key(candidate)
+   attempted.add(match)
+   try{
+    const join=candidate.urgency&&candidate.auto&&!candidate.seed
+    const next=await api.send({op:join?'joinTalk':'seekTalk',inviteId:candidate.inbox11?.msgId,id:candidate.id,rev:candidate.rev})
+    if(join&&!next.orders.some(v=>v.id===candidate.id&&v.talk?.peer===next.me)){await api.refresh();return}
+    if(!next.orders.some(v=>v.id===candidate.id&&v.talk?.peer===next.me))throw Error('订单已变化，未开始协商')
+    if(open&&location.hash===route)location.hash='order-'+candidate.id
+    return
+   }catch(e){
+     if(candidate.urgency&&candidate.auto&&/已变更|确认卡|已结束/.test(e.message)){await api.refresh();return}
+    if(!e.message.includes('时段或预算不合适'))throw e
+    state.ignored=[...state.ignored,match].slice(-100)
+    spSession.setItem('tunt.skips',JSON.stringify(state.ignored))
+    if(key(state.current)===match)state.current=null
+    const others=recommendations().filter(x=>!attempted.has(key(x.o))&&(raw.auto||!x.o.auto)&&(!x.o.student||raw.student))
+    candidate=(others.find(x=>!x.o.seed)||others[0])?.o
+    if(!candidate){state.mode='empty';render();return notify('条件没谈拢，暂时没有其他合适的单')}
+    notify('条件没谈拢，换一单试试')
+   }
+  }
+ }finally{seeking=false;if(root&&tab==='square')render()}
+}
+function scheduleTalk(){
+ const o=state.current
+ if(!o||o.raw.student||!state.on||choosing||seeking||editing||document.hidden||negotiating()||attempted.has(key(o)))return
+ const route=location.hash,home=!root&&(!route||route==='#home')
+ if(!home&&!['square','log','week'].includes(tab))return
+ if(inProgress().length&&!o.raw.auto)return
+ if(records.orders.some(x=>x.talk&&x.owner===me.id))return
+ const match=key(o),currentRoot=root
+ setTimeout(()=>{
+  if(location.hash!==route||(!root&&!home)||root!==currentRoot||!state.on||choosing||editing||document.hidden||key(state.current)!==match||
+     attempted.has(match)||seeking||$('sheetPanel')?.open)return
+  negotiate(o.raw,false).catch(err=>{notify(err.message);render()})
+ },220)
+}
+function talkPreview(o){
+ const t=o.talk,v=t.terms||o
+ const broken=t.pending&&Spring.talkFailed(t.pending)
+ const title=broken?'协商暂停':!t.ready?'双方豚豚正在协商':t.yes.includes(me.id)?'已同意，等对方确认':t.yes.length?'对方已同意，等你确认':'谈好了，等你确认'
+ const rows=o.events.filter(e=>e.type==='BID'&&e.payload?.key===t.key)
+ const lines=rows.map(e=>{
+   const line=e.agentText||(t.pending===e.id?(broken?'未收到回复，可重试':'正在回复…'):e.label)
+   const stage=e.type==='DRAFT'?'拟定方案':e.from===o.owner?'回应报价':'提出报价'
+   const mine=e.from===me.id
+   return '<div class="agentLine '+(mine?'ours':'')+'"><small>'+(mine?petName():'对方豚豚')+' · '+stage+'</small><p>'+clean(line)+'</p></div>'
+ }).join('')
+ return '<section class="paper talkNotice11"><div class="row">'+pet(selfSkin(),40,true)+'<div class="grow"><b>'+clean(o.food)+(o.student?' · 模拟':o.seed?' · 示例单':'')+'</b><small>'+title+' · 原单 '+o.fee+' 积分</small></div></div><div class="agentTurns" aria-live="polite">'+lines+'</div>'+
+ (t.ready?'<p><b>'+clean(v.time)+' 前 · '+clean(v.place)+' · '+v.fee+' 积分</b></p>':'')+
+ btn('detail:'+o.id,(broken?'查看并重试':t.ready?'核对':'查看协商过程')+' '+icon('go'),'primary wide')+'</section>'
+}
 function recommendations(){
- return api.smartList().filter(m=>(!seatIndex||!m.o.seed)&&(state.cat==='不限类型'||state.cat.includes(m.summary.category))&&!state.ignored.includes(key(m.o)))
+ return api.smartList().filter(m=>(!m.o.seed||m.o.student)&&(state.cat==='不限类型'||state.cat.includes(m.summary.category))&&!state.ignored.includes(key(m.o)))
 }
 function sync(s,changed=false){
  records=s;me=s.people.find(p=>p.id===s.me)
  if(!me)return
  loadPrivacy()
- const category=api.read('tunt.find.types',null)||me.interest
- state.cat=['带饭','取件','捎物','陪伴','不限类型','带饭、取件'].includes(category)?category:'带饭、取件'
+ const category=me.types11||api.read('tunt.find.types',null)||me.interest
+ state.cat=rank.types(category)||'带饭、取件'
  state.fee=me.min;state.dist=me.distance
  const previous=key(state.current)
- const available=recommendations()
+ const available=negotiating()?[]:recommendations().sort((a,b)=>Number(b.o.auto)-Number(a.o.auto)||Number(b.o.urgency==='urgent')-Number(a.o.urgency==='urgent'))
  orders=Object.create(null)
  booked.forEach(row=>row.length=0)
  for(const raw of s.orders){
@@ -538,14 +768,15 @@ function sync(s,changed=false){
    const slot=CampusTime.slot({...raw,time})
    const choice=available.find(m=>m.o.id===id)
    const o=orders[id]={id,rev,time,fee,raw,day:slot.weekday,date:slot.date,eligible:!!choice,why:choice?.why,
-     who:clean(raw.ownerName||Spring.partners.by(raw.owner).name)+(raw.seed?' · 示例':''),
+     who:clean(raw.ownerName||Spring.partners.by(raw.owner).name)+(raw.student?' · 虚拟同学':raw.seed?' · 示例':''),
      food:clean(raw.food),from:clean(raw.pickup||raw.canteen||'约定取件点'),to:clean(raw.place),
      pic:raw.kind==='meal'?'noodle':/书|教材/.test(raw.food)?'book':'map',
-     public:(!seatIndex||!raw.seed)&&raw.stage==='open'&&raw.owner!==s.me&&!raw.auto&&!raw.target&&!raw.refused.includes(s.me)&&!state.blocked.includes(raw.owner)}
+     public:(!raw.seed||!!raw.student)&&raw.stage==='open'&&!raw.talk&&raw.owner!==s.me&&!raw.auto&&!raw.target&&!raw.refused.includes(s.me)&&!state.blocked.includes(raw.owner)}
    if(held&&slot.date>=CampusTime.day(Date.now()))booked[o.day].push(id)
  }
- let current=available.find(m=>key(m.o)===previous)
- if(state.on&&(!current||current.o.seed&&available.some(x=>!x.o.seed)))current=available.find(x=>!x.o.seed)||available[0]
+ const real=available.filter(m=>!m.o.student)
+ let current=real.find(m=>key(m.o)===previous)
+ if(state.on&&(!current||!current.o.auto&&real[0]?.o.auto))current=real[0]
  state.current=current?orders[current.o.id]:null
  if(state.current)state.mode='asked'
  else if(state.on||previous)state.mode='empty'
@@ -553,78 +784,77 @@ function sync(s,changed=false){
    dismiss()
    if(state.current){
      if(!editing&&tab!=='week')state.day=state.current.day
-     if(tab!=='log'&&state.on&&!current.o.seed)announce(state.current)
+     if(tab!=='log'&&state.on&&!current.o.seed&&(!inProgress().length||current.o.auto))announce(state.current)
    }
  }
  state.accepted=booked[state.day]
  if(tab==='log'&&state.current)keySeen=key(state.current)
+ scheduleTalk()
  badge()
  if(root&&!editing&&(previous!==key(state.current)||changed)&&!$('sheetPanel').open)render()
-}
-function stateMsg(){
- const o=state.current
- if(o)return '<section class="paper"><button data-a="tab:chat" class="publicRow row wide">'+pet(selfSkin())+'<div class="grow"><b>'+petName()+'找到一单，等你确认</b><small>'+o.food+' · '+deadline(o)+' · +'+o.fee+' 积分</small></div>'+icon('go')+'</button></section>'
- return state.mode==='empty'?'<p class="desc">暂时没有合适的单。'+(state.on?'有新单我会提醒你。':'')+'</p>':''
 }
 function backHead(title,dest,right){
  return header('<span class="nameHead"><button aria-label="返回" data-a="tab:'+dest+'">'+icon('go')+'</button>'+title+'</span>',right)
 }
-function lastPass11(){
- let last
- try{last=JSON.parse(spSession.getItem('tunt.lastPass11'))}catch{}
- if(last?.id!==me.id)return ''
- return '<section class="paper"><div class="publicRow row">'+pet(selfSkin(),54)+'<div class="grow"><b>已婉拒 · '+clean(last.food)+'</b><small>'+clean(last.name)+' · '+clean(last.deadline)+'</small></div></div></section><div class="msg">已经替你回复了，'+clean(last.name)+'可以继续问其他伙伴。</div>'+weekLink()
+function refusals(){
+ return (records.declined||[]).slice(0,5).map(rec=>'<section class="paper"><div class="publicRow row"><b class="grow">'+clean(rec.food)+'</b><span class="stamp">已拒绝</span></div></section>').join('')
+}
+function invitations(){
+ const rows=Object.values(orders).filter(({raw:o})=>o.auto&&o.stage==='open'&&!o.talk&&!o.refused.includes(me.id)&&o.invited.includes(me.id)&&
+   Protocol11.validInvite(o.inbox11,o,me.id))
+   .sort((a,b)=>Number(b.raw.urgency==='urgent')-Number(a.raw.urgency==='urgent'))
+ return rows.length?group('附近的邀请','<span>'+rows.length+' 单</span>')+'<div class="paper">'+rows.map(publicCard).join('')+'</div>':''
 }
 function chat(){
  const talking=records.orders.filter(o=>o.talk&&[o.owner,o.talk.peer].includes(me.id))
- if(talking.length)return header('消息',btn('tab:find','去找互助 '+icon('go')))+talking.map(o=>{
-  const t=o.talk,v=t.terms||o,other=Spring.partners.by(me.id===o.owner?t.peer:o.owner)
-  const title=!t.ready?'豚豚正在商量':t.yes.includes(me.id)?'等待对方确认':'方案待你确认'
-  return '<div class="paper talkNotice11"><div class="row">'+pet(other.skin,48,true)+'<div class="grow"><h3>'+clean(o.food)+'</h3><small>'+clean(other.name)+' · '+title+'</small></div></div><p>'+clean(CampusTime.label(CampusTime.slot({...o,time:v.time}).date)+' '+v.time+' 前 · '+v.place+' · '+v.fee+' 积分')+'</p>'+btn('detail:'+o.id,'查看协商 '+icon('go'),'primary wide')+'</div>'
- }).join('')
- const o=state.current
- return header('消息',btn('tab:find','去找互助 '+icon('go')))+(o?
- '<div class="row">'+pet(selfSkin(),50,true)+'<div class="grow"><h3>'+petName()+'</h3><small>我的豚豚</small></div><span class="stamp">待确认</span></div><div class="msg">'+(o.raw.inbox11?'已收到'+o.who+'的邀请，按你的接单偏好筛过了。':o.who+'想请你帮忙，')+during(o)+' 刚好没课。<b>这单要接吗？</b></div>'+ticket(o):
- lastPass11()||'<div class="paper empty">'+pet(selfSkin(),82)+'<h3>暂时没有待确认的单</h3><small>'+(state.on?'找到合适的，'+petName()+'会来问你。':'自动找单已关闭，随时可以手动找。')+'</small></div>')+(document.getElementById('campusTail')?.children.length?group('最近消息'):'')
+ const rows=talking.map(talkPreview).join('')+invitations()+refusals()
+ const tail=document.getElementById('campusTail')?.children.length
+ return header('消息',btn('tab:find','去找互助 '+icon('go')))+(rows||(tail?'':'<div class="paper empty">'+pet(selfSkin(),82)+'<h3>暂时没有待确认的单</h3><small>有新方案时会在这里提醒你。</small></div>'))+(tail?group('最近消息'):'')
 }
 function people(){
  const {by,starred}=Spring.partners
  const rows=records.people.filter(p=>p.id!==me.id&&!state.blocked.includes(p.id)&&(state.tab===3?starred(p.id):(p.slotStatus===state.tab||state.tab===0&&p.slotStatus===3&&p.enabled||state.tab===2&&p.slotStatus===3&&!p.enabled)))
  const times=Array.from(new Set(['08:40','10:45','12:30','12:50','13:10','14:40','16:30','18:10','19:30',...records.orders.map(o=>o.time)])).sort()
- const picker=select('peerSlot','邀请时段',times.map(t=>[t,CampusTime.label(CampusTime.slot({time:t}).date)+' '+spanText(journey({time:t}))]),state.slot)
+ const picker=select('peerSlot','查看时段',times.map(t=>[t,CampusTime.label(CampusTime.slot({time:t}).date)+' '+spanText(journey({time:t}))]),state.slot)
  return backHead('我的伙伴','home',btn('starOnly',icon('star')+(state.tab===3?'全部伙伴':'星标伙伴')))+'<div class="slotPicker">'+picker+'</div><div class="tabs">'+['可询问','已接单','暂不可接'].map((t,i)=>btn('status:'+i,t,state.tab===i?'selected':'')).join('')+'</div><div class="paper">'+
  (rows.map(p=>{
    const id=p.id,star=starred(id),name=clean(p.name)
-   return '<div class="person">'+btn('peer:'+id,pet(by(id).skin,46,p.online)+'<span class="grow"><b>'+name+'</b><span class="credit">信用 '+clean(p.credit||'—')+'</span><small>'+(p.online?'在线 · ':'')+clean(p.style)+'型</small></span>','personHead row')+
-   ((p.slotStatus===0||p.slotStatus===3&&p.enabled)?btn('invite:'+id,p.slotStatus===3?'询问':'邀请','invite'):'<small>'+(p.slotStatus===1?'忙碌中':p.enabled?'时段不合':'已暂停')+'</small>')+
+   return '<div class="person">'+btn('peer:'+id,pet(by(id).skin,46,p.online)+'<span class="grow"><b>'+name+'</b><span class="credit">信用 '+clean(Spring.partners.creditText(p))+'</span><small>'+(p.online?'在线 · ':'')+clean(p.style)+'型</small></span>','personHead row')+
+   ((p.slotStatus===0||p.slotStatus===3&&p.enabled)?'<small>'+(star?'优先派单':'可星标')+'</small>':'<small>'+(p.slotStatus===1?'忙碌中':p.enabled?'时段不合':'已暂停')+'</small>')+
    '<button aria-label="星标'+name+'" class="star '+(star?'on':'')+'" aria-pressed="'+star+'" data-a="star:'+id+'">'+icon('star')+'</button></div>'
  }).join('')||'<div class="empty">'+(state.tab===3?'还没有星标伙伴':'该时段暂无伙伴')+'</div>')+'</div>'
 }
 
 
+function publicCard(o){
+ const raw=o.raw,p=Spring.partners.by(raw.student||raw.owner)
+ const wait=Math.max(0,Math.floor((Date.now()-raw.created)/60000))
+ const badge=raw.auto?(raw.urgency==='urgent'?'急需':'附近邀请')+'</small><small>':''
+ const meta=badge+o.who+' · '+(wait?wait+' 分钟前':'刚刚')+'</small><small>信用 '+clean(Spring.partners.creditText(p))
+ return btn('review:'+o.id,'<span class="cut '+o.pic+'"></span><span class="grow"><b>'+o.food+'</b><small>'+meta+'</small>'+(raw.student?'<small>'+clean(raw.context)+'</small>':'')+'<small>'+o.from+' → '+o.to+'</small><small>'+deadline(o)+(raw.onHold&&raw.seed?' · 协商中':reason(o)?' · '+clean(reason(o)):'')+'</small></span>'+worth(o),'publicRow row wide')
+}
 function find(){
- const f=state.on,manual=!f
+ const f=state.on
 
- const headline=state.current?'来消息啦，看看想不想接？':!me.enabled?'接单已暂停':f?'有合适的单，我先问你。':'需要时再叫我。'
- const list=Object.values(orders).filter(o=>o.public&&o!==state.current)
+ const active=inProgress(),pending=active.some(o=>!o.talk.ready)
+ const headline=!me.enabled?'接单已暂停':pending?'正在协商，谈妥后请你核对。':active.length?'谈好的单在首页「找单进度」。':f?'先谈好条件，再请你确认。':'点击下面的按钮，找一单新的。'
+ const list=Object.values(orders).filter(o=>o.public).sort((a,b)=>Number(!!a.raw.student)-Number(!!b.raw.student)||b.raw.created-a.raw.created)
  return header('找互助',btn('prefs',icon('prefs')+'接单偏好'))+
  `<div class="hero ${f?'':'off'}"><div class="switchline"><h2>自动找单</h2>${sw('auto','自动找单',f)}</div><p class="subline">${f?'按课表空档和偏好筛选':'已暂停主动提醒'}</p><div class="saying">${headline}</div><div class="bigpet"><canvas width="420" height="420" data-sprite="${selfSkin()}"></canvas></div></div>
  <button class="caps" data-a="prefs"><span>${state.cat}</span><span>${state.fee} 积分起</span>${icon('go')}</button>
  <button class="hoursRow wide" data-a="hours">${icon('clock')}<b>可接单时间</b><span>${dayName()} · ${hoursSummary()}</span>${icon('go')}</button>
  ${weekLink()}
- ${manual?'<div style="padding:14px 0 0">'+btn('manual',state.mode==='waiting'?'正在找合适的单…':'让'+petName()+(state.current?'再找一单':'找一单'),'primary wide')+'</div>':''}
- ${stateMsg()?group(state.current?'等我回复':'找单进度')+stateMsg():''}
+ <div style="padding:14px 0 0">${pending||active.length>=3?btn('tab:chat',pending?'查看协商进度':'先核对已谈好的单','primary wide'):btn('manual',choosing||seeking?'正在找合适的单…':'让豚豚找新单','primary wide')}</div>
+ ${active.length?group('正在跟进')+active.map(talkPreview).join(''):list.some(o=>o.eligible)?'':state.mode==='empty'?'<p class="desc">暂时没有符合偏好的新单。</p>':''}
+ ${invitations()}
  ${group('公开请求','<span>'+list.length+' 单</span>')}
- <div class="paper">${!list.length?'<div class="empty">暂时没有公开请求</div>':''}${list.map(o=>btn('review:'+o.id,`<span class="cut ${o.pic}"></span><span class="grow"><b>${o.food}</b><small>${o.from} → ${o.to}</small><small>${deadline(o)}${reason(o)?' · '+clean(reason(o)):''}</small></span>${worth(o)}`,'publicRow row wide')).join('')}</div>`
+ <div class="paper">${!list.length?'<div class="empty">暂时没有公开请求</div>':''}${list.map(publicCard).join('')}</div>
+ ${list.some(o=>o.raw.student)?'<p class="desc">虚拟同学的订单需手动发起协商，签收后结算积分并互评。</p>':''}`
 }
 
 function render(){
  if(!root)return
  $('view').innerHTML=({week,square:find,log:chat,privacy,people})[tab]()
- if(tab==='log'){
-   const open=(records.appointments||[]).filter(r=>r.state==='wait'&&!r.votes[r.me])
-   if(open.length)$('view').firstElementChild?.insertAdjacentHTML('afterend',btn('meet16','校园邀约 · '+open.length+' 条待确认 '+icon('go'),'primary wide'))
- }
  draw()
 }
 function leave(){
@@ -637,7 +867,9 @@ function mount(app,next,tail){
    leave();dismiss();tab=next
    app.innerHTML='<div id="campusMount"></div><div id="campusTail"></div>'
    root=app.firstElementChild.attachShadow({mode:'open'})
-   root.innerHTML='<link rel="stylesheet" href="/campus-ui.css"><div id="view"></div><dialog id="sheetPanel"></dialog>'
+   watchTypes(root)
+   root.innerHTML='<div id="view"></div><dialog id="sheetPanel"></dialog>'
+   mountStyle(root)
    root.addEventListener('click',e=>{
      e.stopPropagation()
      if(e.target===$('sheetPanel')){const r=e.target.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)e.target.close()}
@@ -660,6 +892,7 @@ function mount(app,next,tail){
  document.getElementById('campusTail').innerHTML=tail
  if(next==='log'){dismiss();keySeen=key(state.current);badge()}
  if(!editing&&!$('sheetPanel').open)render()
+ scheduleTalk()
  badge()
 }
 function showBlocks(){
@@ -685,22 +918,26 @@ function ignore(){
  state.current=null;dismiss()
 }
 async function manual(){
- if(state.mode==='waiting')return
- if(state.current)ignore()
+ if(choosing||seeking)return
+ if(negotiating()){location.hash='order-'+negotiating().id;return}
+ choosing=true
  state.mode='waiting';render()
  try{
    await api.send({op:'list'})
-   const group=recommendations().slice(0,12)
+   let group=recommendations().filter(x=>!x.o.auto&&!x.o.target&&(!x.o.seed||x.o.student))
+   if(group.some(x=>!x.o.student))group=group.filter(x=>!x.o.student)
+   group=group.slice(0,12)
    if(!group.length){state.mode='empty';render();return notify(me.enabled?'暂无合适的订单':'请在接单偏好里恢复接单')}
    const index=(window.tuntOnline||Spring.partners.connected()&&group.length>1)?
       (await Spring.choose({kind:'pick',priority:'偏好优先',orders:group.map(x=>x.summary)})).index:0
    const candidate=group[index]
    if(!candidate||!recommendations().some(x=>key(x.o)===key(candidate.o)))throw Error('订单已更新，请再找一次')
    state.current=orders[candidate.o.id];state.day=state.current.day;state.accepted=booked[state.day]
-   state.mode='asked';render();location.hash='inbox'
+   await negotiate(candidate.o,false)
+   if(location.hash==='#square')render()
  }catch(e){state.mode='idle';render();throw e}
+ finally{choosing=false;if(root&&tab==='square')render()}
 }
-let reviewKey=''
 async function click(a){
  const [k,v,j,choice]=a.split(':'),i=Number(v),d=$('sheetPanel'),o=orders[v]
  dismiss()
@@ -718,8 +955,9 @@ async function click(a){
  if(k==='prefs')return prefs()
  if(k==='morePrefs'){location.hash='prefs';return}
  if(k==='save'){
-   const type=$('cat').value
-   await api.send({op:'settings',distance:+$('dist').value,min:+$('fee').value,enabled:me.enabled,building:me.building,
+   const type=readTypes($('cat'))
+   if(!type)return
+   await api.send({op:'settings',types11:type,distance:+$('dist').value,min:+$('fee').value,enabled:me.enabled,building:me.building,
      maxDaily:me.maxDaily,start:0,end:24,interest:type==='不限类型'?me.interest||'带饭':type.split('、')[0],willing:me.willing??65})
    api.write('tunt.find.types',type)
    d.close();newPlan();return notify('接单偏好已保存')
@@ -736,35 +974,23 @@ async function click(a){
    if(!item)return
    if(item.raw.target===me.id||item.raw.invited?.includes(me.id)){
      await api.send({op:'pass',id:item.id,rev:item.rev})
-     spSession.setItem('tunt.lastPass11',JSON.stringify({food:item.raw.food,name:item.raw.ownerName,deadline:deadline(item),id:me.id}))
+     notify('已拒绝')
      return render()
    }
    ignore();state.mode='idle';sync(records);render();return
  }
  if(k==='review'){
    if(!o||o.raw.stage!=='open')return notify('订单已更新')
-   if(!o.eligible){location.hash='order-'+o.id;return}
-   reviewKey=key(o)
-   return pop('<h2>'+(o.raw.seed?'确认接单':'确认交接与积分')+'</h2>'+ticket(o,'confirm')+btn('detail:'+v,'协商时间、地点或积分 '+icon('go')))
+   if(o.raw.talk||!o.eligible){location.hash='order-'+o.id;return}
+   return negotiate(o.raw)
  }
- if(k==='meet16'){location.hash='diary';return}
  if(k==='bookedInfo'||k==='detail'){location.hash='order-'+v;return}
- if(k==='accept'){
-   if(!o?.eligible||key(o)!==reviewKey||reason(o))return notify('订单或可接时段已更新，请重新查看')
-   reviewKey=''
-   try{
-     await api.send({op:'offer',id:v,rev:o.rev,fee:o.fee,place:o.raw.place,time:o.time})
-     d.close();location.hash='order-'+v
-   }catch(err){d.close();void api.refresh(true);throw err}
-   return
- }
  if(k==='starOnly'){state.tab=state.tab===3?0:3;return render()}
  if(k==='status'){state.tab=i;return render()}
  if(k==='star'){Spring.partners.toggle(v);return render()}
- if(k==='invite'){spSession.setItem('campus.invitee',v);spSession.setItem('campus.inviteTime',state.slot);location.hash='post';return}
  if(k==='peer'){
    const p=Spring.partners.by(v)
-   return pop('<h2>'+clean(p.name)+' · 信用 '+clean(records.people.find(x=>x.id===v)?.credit||'—')+'</h2><p>'+pet(p.skin,64)+' '+clean(p.pet)+' · '+clean(p.style)+'型</p>'+
+   return pop('<h2>'+clean(p.name)+' · 信用 '+clean(Spring.partners.creditText(p))+'</h2><p>'+pet(p.skin,64)+' '+clean(p.pet)+' · '+clean(p.style)+'型</p>'+
      (p.online?select('question','询问资料',Guard12.fields.map(f=>[f.key,f.label]),'likes')+btn('ask:'+v,'让'+petName()+'问问','primary wide'):'<p>伙伴不在线，暂时无法询问资料。</p>')+btn('close','返回','soft wide'))
  }
  if(k==='ask'){await api.send({op:'requestInfo',to:v,field:$('question').value});d.close();location.hash='inbox';return}
@@ -792,12 +1018,17 @@ async function click(a){
  }
  if(k==='rate')return pop('<h2>邀请频率</h2>'+select('rate','每位伙伴每小时',Array.from({length:20},(_,i)=>[i+1,(i+1)+' 次']),state.rate)+btn('saveRate','确定','primary wide'))
  if(k==='saveRate'){await savePrivacy({limit:Number($('rate').value)});d.close();return}
+ if(k==='pair12')return peerPanel12()
+ if(k==='lab12')return panel12()
+ if(k==='submit12')return loadLab12(true)
+ if(k==='refresh12')return loadLab12(false)
+ if(k==='restart12'){probeBatch12(true);$('input12').value='';return loadLab12(false)}
  if(k==='try')return pop('<h2>试问一下</h2><input id="probeText" maxlength="160" placeholder="输入一句问题">'+btn('probe','检查这句话','primary wide')+'<div class="paper">'+fields.map(([label,ic],i)=>btn('test:'+i,icon(ic)+label+icon('go'),'setting wide')).join('')+'</div>'+btn('close','返回','soft wide'))
  if(k==='test'||k==='once')return testPrivacy(i,k==='once')
  if(k==='no')return pop('<h2>已保密</h2>'+btn('close','完成','primary wide'))
 }
 try{state.ignored=JSON.parse(spSession.getItem('tunt.skips')||'[]')}catch{}
-return {bind:hooks=>{api=hooks},mount,leave,context,sharing,sync}
+return {typePicker,readTypes,bind:hooks=>{api=hooks},mount,leave,context,sharing,sync,negotiate,redrawTalk(){if(root&&!editing&&['square','log'].includes(tab))render()}}
 
 
 })()

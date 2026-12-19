@@ -21,7 +21,8 @@ select[data-mode]{font:500 14px/1.4 system-ui;min-height:36px;padding:6px 10px;b
 @media(max-width:470px){header select[data-mode]{font-size:12px;max-width:92px;padding:4px}}
 
 html[data-theme=dark]{--night-blend:normal;--night-card-ink:#174735}
-html[data-theme=dark] .spring .scenery{filter:brightness(.79) saturate(.78);mask-image:linear-gradient(90deg,transparent 0%,#0004 39%,#000 68%)}
+html[data-theme=dark] .spring .sky .wash{display:none}
+html[data-theme=dark] .spring .sky .scenery{filter:brightness(.79) saturate(.78);mask-image:linear-gradient(90deg,#0006,#000a 40%,transparent 55%),linear-gradient(transparent 72%,#000 82%,transparent 100%);mask-composite:intersect}
 html[data-theme=dark] .spring .sky{background:linear-gradient(140deg,#1b362d,#365143)}
 html[data-theme=dark] .spring .salute{color:#fff8df;text-shadow:0 1px 4px #0c2f25}
 html[data-theme=dark] .spring .salute p{color:#e1eedb}

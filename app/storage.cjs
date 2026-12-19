@@ -44,8 +44,22 @@ function open(mode,writer=false){
     sql.exec(fs.readFileSync(path.join(__dirname,'schema.sql'),'utf8'))
     add('meta',1,scope,randomUUID())
    }else if(v!==1||row('SELECT scope FROM meta')?.scope!==scope)throw Error('数据库版本或分区不匹配')
+   // Additive migration, compatible with existing v1 databases and backups.
+   sql.exec(`CREATE TABLE IF NOT EXISTS probes12(
+    id INTEGER PRIMARY KEY, room TEXT, seat TEXT, owner_key TEXT, batch TEXT,
+    question TEXT, policy TEXT, at INTEGER, model TEXT, ref TEXT, raw TEXT, answer TEXT,
+    status TEXT, verdict TEXT, risk TEXT, elapsed INTEGER);
+    CREATE TABLE IF NOT EXISTS probe_reviews12(
+    id INTEGER PRIMARY KEY, probe INTEGER NOT NULL REFERENCES probes12 ON DELETE CASCADE,
+    result TEXT NOT NULL, at INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS probe_peers12(
+    probe INTEGER PRIMARY KEY REFERENCES probes12 ON DELETE CASCADE,
+    asker_key TEXT NOT NULL, asker TEXT NOT NULL, topic TEXT, ask_ref TEXT);
+    CREATE INDEX IF NOT EXISTS review_probe ON probe_reviews12(probe,id);
+    CREATE INDEX IF NOT EXISTS probe_batch ON probes12(owner_key,batch,id);`)
    if(writer){
     if(active())throw Error('该分区已在运行，请使用原窗口或先停止原服务')
+    run("UPDATE probes12 SET status='中断',risk='服务重启，需重新提问' WHERE status='生成中'")
     add('writers',process.pid)
    }
   })
@@ -65,12 +79,13 @@ function open(mode,writer=false){
  function log(room,seat,action,detail){add('changes',null,room,seat,action,detail,Date.now())}
  function project(name,d,old,now){
   const scores=Credit.creditTable(d.orders)
-  for(const [id,s] of Object.entries(d.seats)){
-   const held=d.orders.filter(o=>!o.seed&&o.owner===id&&!['done','cancelled'].includes(o.stage)).reduce((a,o)=>a+o.fee,0)
+  for(const [id,s] of Object.entries({...d.seats,...d.virtualAccounts})){
+   const held=d.orders.filter(o=>(!o.seed||o.virtualFunded)&&o.owner===id&&!['done','cancelled'].includes(o.stage)).reduce((a,o)=>a+o.fee,0)
    const credit=scores[id]??null
    const prev=row('SELECT credit FROM accounts WHERE room=? AND seat=?',name,id)
    run('INSERT INTO accounts VALUES(?,?,?,?,?,?,?) ON CONFLICT(room,seat) DO UPDATE SET balance=excluded.balance,held=excluded.held,credit=excluded.credit,tone=excluded.tone',name,id,s.balance,held,credit,s.voice?.i??0,s.since)
    if(prev&&credit!==prev.credit)log(name,id,'信用变化',prev.credit+' → '+credit)
+   if(!d.seats[id])continue
    const policy=json(s.privacy?.share||{})
    if(row('SELECT policy FROM permissions WHERE room=? AND seat=?',name,id)?.policy!==policy){
     run('INSERT OR REPLACE INTO permissions VALUES(?,?,?,?)',name,id,policy,now)
@@ -79,15 +94,17 @@ function open(mode,writer=false){
   }
   const before=new Map((old?.orders||[]).map(o=>[o.id,o]))
   for(const o of d.orders){
-   if(o.seed||json(before.get(o.id))===json(o))continue
+   if(o.seed&&!o.virtualFunded&&!(o.student&&o.creditAfter))continue
+   if(json(before.get(o.id))===json(o))continue
    run('INSERT INTO orders VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(room,id) DO UPDATE SET stage=excluded.stage,helper=excluded.helper,fee=excluded.fee,revision=excluded.revision',name,o.id,o.owner,o.helper||'',o.kind||'meal',o.stage,o.fee,o.rev,o.created)
-   for(const e of o.events.slice(before.get(o.id)?.events.length||0)){
+   const fresh=o.student&&!before.get(o.id)?.virtualFunded&&!before.get(o.id)?.creditAfter
+   for(const e of o.events.slice(fresh?0:before.get(o.id)?.events.length||0)){
     add('events',name,e.id,o.id,e.type,e.from,e.to,e.at)
     if(Array.isArray(e.payload?.ranked))e.payload.ranked.forEach((p,i)=>add('matches',name,o.id,e.id,p.id,i+1,String(p.reason||'').slice(0,160)))
     if(['INVITE','DECLINE','PASS','REFUSE'].includes(e.type))add('matches',name,o.id,e.id,e.type==='INVITE'?e.to:e.from,0,e.type)
    }
    for(const [id,v] of Object.entries(o.ratings||{})){
-    if(!before.get(o.id)?.ratings?.[id])add('reviews',name,o.id,id,v.target,v.stars,v.at)
+    if(fresh||!before.get(o.id)?.ratings?.[id])add('reviews',name,o.id,id,v.target,v.stars,v.at)
    }
   }
   for(const e of d.ledger.entries.slice(old?.ledger?.entries.length||0)){
@@ -137,7 +154,7 @@ function open(mode,writer=false){
    try{const r=await agent.run(input);status='成功';return r}
    finally{
     try{
-     const kind=['parse','diary','speak','pick','ping'].includes(input.kind)?input.kind:'other'
+     const kind=['parse','diary','speak','pick','ping','privacy12','interview12'].includes(input.kind)?input.kind:'other'
      add('calls',null,kind,agent.status().model||'未配置',status,Date.now()-start,start)
     }catch{console.warn('调用摘要写入失败')}
    }

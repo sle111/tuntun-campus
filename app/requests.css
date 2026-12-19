@@ -13,3 +13,13 @@ body{--tan:#faf4e9;--coral:#a85022}#app{padding:1px 0 12px}#app button:not(:wher
 @media(max-width:360px){#app .choices button{font-size:12px}#app .mealCard,#app .compose11,#app .sheet11{padding:11px}#app .mr{gap:6px}}
 
 
+
+.typeChoices{min-width:0;margin:8px 0 15px;padding:0;border:0;color:inherit}
+.typeChoices legend{font:inherit;font-weight:650;margin:0 0 10px;padding:0}
+.typeChoices .typeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.typeChoices .typeGrid label{display:flex;align-items:center;gap:9px;min-height:42px;padding:0 12px;margin:0;border:1px solid #918e7f59;border-radius:13px;background:transparent;color:inherit;cursor:pointer;font-size:15px}
+.typeChoices .typeGrid label:has(:checked){border-color:#31936e;background:rgba(58,158,113,.14)}
+.typeChoices .typeGrid input[type=checkbox]{appearance:auto;display:inline-block;margin:0;width:18px;height:18px;min-width:18px;padding:0;accent-color:#167850}
+.typeChoices .typeActions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.typeChoices .typeActions button{border:0;border-radius:10px;font-size:14px;font-weight:650;background:rgba(58,158,113,.12);padding:8px 14px;color:inherit;width:auto}
+.typeChoices .typeActions small{font-size:13px;color:inherit;opacity:.8}

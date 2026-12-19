@@ -1,5 +1,7 @@
 'use strict'
-const {test}=require('node:test')
+const {test,beforeEach}=require('node:test')
+// Keep the 12:30 and 12:45 demo windows on the same day, also when CI runs at 12:10–12:25.
+beforeEach(ctx=>ctx.mock.method(Date,'now',()=>Date.parse('2026-12-19T10:00:00+08:00')))
 const assert=require('node:assert/strict')
 const S=require('../app/square.js'),P=require('../app/protocol11.js'),Talk=require('../app/talk11.cjs')
 function setup(config={}){
@@ -51,29 +53,34 @@ test('双方仅确认同一版，补差一次，送达签收后双方互评',()=
  assert.equal(Object.keys(view().ratings).length,2)
  assert.ok(S.audit(db).ok)
 })
-test('重谈不沿用同意，旧版无法投票，第三轮仍未达成才换人',()=>{
+test('仅主动继续谈一次，旧版无法投票，可换人',()=>{
  const {a,b,c,ready,vote,view}=setup()
  const old=ready();vote(a,'yes');vote(b,'again')
  assert.deepEqual(view().talk.yes,[])
  const next=ready()
  assert.ok(!Talk.same(old.terms,next.terms))
  assert.throws(()=>vote(b,'yes',old.key))
- vote(a,'again')
- assert.equal(ready().round,3)
- vote(b,'again')
+ assert.equal(next.round,2)
+ assert.throws(()=>vote(a,'again'))
+ vote(a,'next')
  assert.equal(view(b),undefined)
  assert.equal(view(c).talk.peer,'D02')
  assert.equal(view(c).talk.round,1)
  assert.ok(!view(c).events.some(e=>[e.from,e.to].includes('D01')))
  assert.throws(()=>vote(a,'yes',old.key))
 })
-test('星标报价超出硬上限或时间不符就跳过，拒绝后退款',()=>{
+test('星标条件不符就跳过，候选用尽转广场，主动撤销后退款',()=>{
  for(const config of [{b:{min:9}},{owner:{late:0}},{b:{enabled:false}},{b:{privacy:{blocked:['D00']}}}]){
   const {a,b,c,view,vote,balance}=setup(config)
   assert.equal(view(b),undefined)
   assert.equal(view(c).talk.peer,'D02')
   vote(c,'no')
-  assert.equal(view().stage,'cancelled')
+  assert.equal(view().stage,'open')
+  assert.equal(view().auto,false)
+  assert.ok(view().publicAt)
+  assert.equal(a().balance,balance-5)
+  assert.equal(c().declined[0].id,view().id)
+  a('cancel',{id:view().id,rev:view().rev})
   assert.equal(a().balance,balance)
  }
 })
@@ -117,10 +124,25 @@ test('网页 Agent 链路使用双方性格和本轮条件，单条消息去重�
  for(const e of view().events.filter(e=>['BID','DRAFT'].includes(e.type))){
    await Promise.all(['1','2'].map(n=>relay.turn(db,n.repeat(32),{id,event:e.id})))
  }
- assert.equal(requests.length,3)
- assert.deepEqual(requests.map(r=>r.tone),['元气','温柔','元气'])
- assert.deepEqual(requests.map(r=>r.task.fee),[7,6,6])
+ assert.equal(requests.length,2)
+ assert.deepEqual(requests.map(r=>r.tone),['元气','温柔'])
+ assert.deepEqual(requests.map(r=>r.task.fee),[7,6])
  assert.doesNotMatch(JSON.stringify(requests),/talkPolicy|negotiation|test-not-a-key|3号楼/)
  assert.equal(view().stage,'open')
 })
 
+
+test('首轮可直接换伙伴，不必再谈，指定伙伴不可改派',()=>{
+ const {a,b,c,view,vote,ready}=setup()
+ const first=ready()
+ assert.equal(first.round,1)
+ assert.equal(view().events.filter(e=>e.type==='DRAFT').length,0)
+ assert.throws(()=>vote(b,'next'))
+ vote(a,'next')
+ assert.equal(view(b),undefined)
+ assert.equal(view(c).talk.peer,'D02')
+ const single=setup({draft:{target:'D01',auto:false}})
+ single.ready()
+ assert.throws(()=>single.vote(single.a,'next'))
+ assert.equal(single.view().talk.peer,'D01')
+})

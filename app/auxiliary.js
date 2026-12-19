@@ -102,6 +102,7 @@
       <small>订单 ${esc(o.id)}</small><b>${esc(o.food)} · ${esc(o.fee)} 积分</b><p>${esc(o.reason||'未填写争议原因')}</p>
       <label>裁决意见<input type="text" name="note" required maxlength="80" placeholder="仅填写处理依据"></label>
       <label>处理方式<select required name="decision"><option value="">选择裁决</option><option value="refund">退回发起人</option><option value="release">放款给接单人</option></select></label>
+      <label>违约责任<select name="fault"><option value="none">不认定违约</option><option value="owner">发单人违约</option><option value="helper">接单人违约</option></select></label>
       <label>再次输入凭证<input type="password" name="reviewKey" required maxlength="256" autocomplete="off"></label>
       <button type="submit">确认裁决</button><output role="status"></output>
     </form>`).join('')
@@ -147,8 +148,8 @@
         }else{
           const action=input.decision.value,note=input.note.value.trim()
           if(!note||window.Guard12.inspect(note).stop)throw Error('请填写不含敏感信息的裁决依据')
-          if(!confirm('确认将本单积分'+decision[action]+'？裁决后无法撤回。'))return
-          await send({op:'resolve',id:f.dataset.id,rev:Number(f.dataset.rev),reviewKey:key,decision:action,note})
+          if(!confirm('确认将本单积分'+decision[action]+'，'+input.fault.selectedOptions[0].text+'？裁决后无法撤回。'))return
+          await send({op:'resolve',id:f.dataset.id,rev:Number(f.dataset.rev),reviewKey:key,decision:action,fault:input.fault.value,note})
           if(!f.isConnected)return
           f.replaceChildren(output)
           output.textContent='已裁决 · '+decision[action]

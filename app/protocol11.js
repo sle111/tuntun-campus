@@ -50,6 +50,14 @@
     })
     return {ok:errors.length===0,errors}
   }
+  function validInvite(m,o,me){
+    if(!m||m.type!=='INVITE'||m.role!=='owner'||m.taskId!==o.id||m.from!==o.owner||m.to!==me||!validate([m]).ok)return false
+    if(!o.urgency)return true
+    const v=m.payload
+    return o.auto&&o.stage==='open'&&o.invited.includes(me)&&!o.refused.includes(me)&&
+      v.round===o.round&&v.urgency===o.urgency&&v.kind===o.kind&&v.food===o.food&&v.fee===o.fee&&
+      v.time===o.time&&v.timeMode===o.timeMode&&v.place===o.place&&v.pickup===(o.pickup||o.canteen||'')
+  }
   // 脱敏：按字段名移除星数、评语、信用分与凭证；整串即凭证的字段整个删除，嵌入文本中的凭证替换为 [已脱敏]。
   function scrub(v){
     if(Array.isArray(v))return v.map(scrub)
@@ -95,5 +103,5 @@
     const delta=next-base
     return {delta:Math.abs(delta),direction:delta>0?'topup':delta<0?'refund':'none'}
   }
-  return Object.freeze({VERSION,messages,validate,redact,example,amountDiff})
+  return Object.freeze({VERSION,messages,validate,validInvite,redact,example,amountDiff})
 })

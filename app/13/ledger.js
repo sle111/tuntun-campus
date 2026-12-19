@@ -47,7 +47,7 @@
   function reconcile(ledger,orders){
     const problems=[]
     for(const o of orders||[]){
-      if(!o||o.simulated)continue
+      if(!o||o.simulated&&!o.virtualPaid)continue
       const list=ledger.entries.filter(e=>e.orderId===o.id&&!e.simulated)
       const frozenIn=total(list,'FREEZE')+total(list,'TOPUP'),diff=total(list,'REFUND_DIFF'),refunded=total(list,'REFUND')
       const released=total(list,'RELEASE'),net=frozenIn-diff-refunded-released
@@ -58,6 +58,7 @@
       if(o.stage==='cancelled'&&refunded+diff!==frozenIn)
         problems.push(o.id+'：撤销单退款 '+(refunded+diff)+' 应等于冻结与补扣总额 '+frozenIn)
       if(o.stage==='cancelled'&&released)problems.push(o.id+'：已撤销单不应放款')
+      if(o.virtualPaid&&released!==o.fee)problems.push(o.id+'：虚拟互助实付金额不符')
       if(o.stage==='done'&&refunded)problems.push(o.id+'：已完成单不应撤销退款')
     }
     return {ok:problems.length===0,problems}

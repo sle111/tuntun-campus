@@ -174,6 +174,12 @@ test('13-2 已接未签收可提交争议，资金保持冻结；普通用户不
  const closed=seat(3,{...judge,reviewKey:KEY}).orders.some(o=>o.id===refund)
  assert.equal(closed,false,'复核席不是当事人，裁决后该单不出现在其视图中')
  assert.equal(row(refund).stage,'cancelled')
+ for(const index of [0,1]){
+   const messages=seat(index).orders.find(o=>o.id===refund).events
+   assert.equal(messages.at(-1).type,'DISPUTE_RESOLVED','双方的最新消息都应是裁决结果')
+   assert.match(messages.at(-1).label,/已退回发起人/)
+   assert.equal(messages.filter(e=>e.type==='DISPUTE_RESOLVED').length,1)
+ }
  assert.deepEqual(row(refund).dispute.resolution,{decision:'refund',by:seat(3).me,at:row(refund).dispute.resolution.at,note:'核实后同意退回'})
  assert.equal(row(refund).dispute.resolution.by,seat(3).me)
  assert.equal(seat(0).balance,300)

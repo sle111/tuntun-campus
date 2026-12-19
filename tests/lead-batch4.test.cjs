@@ -66,9 +66,14 @@ test('15-1/15-2 服务端自动委托：每轮最多 3 人、连点换组不扩�
  try{
   Date.now=()=>now+61000
   const before=order().asked.length
-  seat(0,{op:'next',id})
-  if(order().stage==='cancelled')assert.match(order().events.at(-1).label,/无人可问/)
-  else assert.ok(order().asked.length>before,'满 60 秒后才扩围')
+  // 服务端轮询负责超时推进。此时 5 名候选均已问过，不能再邀请或退款。
+  const owner=seat(0)
+  assert.equal(order().stage,'open')
+  assert.equal(order().auto,false)
+  assert.equal(order().asked.length,before)
+  assert.equal(order().events.at(-1).type,'PUBLIC')
+  assert.equal(owner.held,5)
+  assert.throws(()=>seat(0,{op:'next',id}))
   assert.equal(order().asked.length,new Set(order().asked).size,'已问过的不重复')
  }finally{Date.now=real}
  // 四维排序对相同输入稳定。

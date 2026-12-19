@@ -1,0 +1,55 @@
+.d16replay{--d16tone:var(--sea,#186351);margin:8px 0 16px}
+.d16row,.d16draft,.d16watch,.d16line{display:flex;gap:10px;align-items:center}
+.d16row>a,.d16watch{text-decoration:none}
+.d16panel .d16row .portrait{display:block;width:76px;height:76px;margin:-4px;flex-shrink:0}
+.d16row .portrait :is(canvas,svg),.d16watch .portrait :is(canvas,svg),.d16line .portrait :is(canvas,svg){width:100%;height:100%}
+.d16row b{font-size:17px}
+.d16row small,.d16line small,.d16system{font-size:12px;color:var(--sub,#766759)}
+.d16button,.spring .d16button{font:600 14px/1.3 N,sans-serif;border:1px solid var(--line,#ddd);background:var(--paper,#fff);color:var(--ink);padding:8px 5px;border-radius:13px;min-height:43px;cursor:pointer}
+.d16button.sub{color:var(--sea);font-size:12px;background:none;border:0;padding:4px}
+.d16button.main,.spring .d16button.main{background:var(--sea,#19654e);color:white;border:0}
+.d16watch{color:var(--sea);background:color-mix(in srgb,var(--sea) 8%,var(--paper));font-weight:700;padding:10px 14px;border-radius:18px;margin:14px 0}
+.d16watch b{margin-left:auto;font-size:23px}
+.d16watch .portrait,.d16line .portrait{display:inline-block;width:42px;height:42px;flex-shrink:0}
+.d16watch span+span{margin-left:-8px}
+.d16replay .d16row{justify-content:space-between}
+.d16replay .d16row b{max-width:68%;text-align:right}
+.d16line{align-items:flex-start;margin:18px 0}
+.d16line>div{max-width:78%}
+.d16line.self{flex-direction:row-reverse;text-align:right}
+.d16line p,#d16chat p{border:1px solid var(--line);padding:11px 14px;margin:4px 0 0;background:var(--paper);border-radius:4px 16px 16px;text-align:left;white-space:pre-wrap}
+.d16line.self p,#d16chat .self{background:color-mix(in srgb,var(--sea) 10%,var(--paper));border-radius:16px 4px 16px 16px}
+.d16system{margin:16px auto;text-align:center}
+.d16system time{font-variant-numeric:tabular-nums}
+.d16panel,.d16panel .meetForm,.d16panel label{display:grid;gap:10px;min-width:0}
+.spring .d16panel label{font-size:13px;font-weight:600;gap:5px}
+.d16panel .d16grid,.d16panel .d16draft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.d16panel .d16draft{grid-template-columns:minmax(0,1fr) 64px}
+.spring .d16panel :is(input,select){font:15px N,sans-serif;min-width:0;width:100%;max-width:100%;height:42px;border:1px solid var(--line,#dedacf);border-radius:10px;padding:7px 9px;background:var(--paper,#fff);color:var(--ink)}
+.spring .d16panel .d16opt{display:flex;align-items:center;gap:8px;min-height:34px}
+.spring .d16opt input{width:20px;height:20px;accent-color:var(--sea);padding:0;appearance:auto}
+.d16panel output{color:var(--sea);font-size:13px}
+.d16panel [hidden],.d16panel output:empty{display:none}
+#d16chat{min-height:128px;max-height:44vh;overflow:auto}
+#d16chat p{max-width:86%;width:fit-content;margin-bottom:10px}
+#d16chat .self{margin-left:auto}
+
+
+#journal .d16row>div{overflow-wrap:anywhere}
+#journal .d16row small{display:inline-block}
+
+#journal .agenda16{margin:8px 0 18px;border:1px solid var(--line);border-radius:21px;background:var(--paper);overflow:hidden}
+.agendaHead{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--sea) 8%,var(--paper));padding:13px 15px;color:var(--sea)}
+.agendaHead b{font-size:17px;color:var(--ink)}
+.agendaHead small{font-size:13px;margin-left:auto;font-weight:600}
+.agenda16 p{padding:20px 12px;margin:0;text-align:center;color:var(--sub);font-size:14px}
+#journal .agendaItem{display:grid;align-items:center;grid-template-columns:54px minmax(0,1fr) auto;gap:11px;width:100%;min-height:73px;border:0;padding:13px 14px;border-radius:0;color:var(--ink);background:transparent;text-decoration:none;text-align:left;font:inherit;line-height:1.45;cursor:pointer}
+#journal .agendaItem+.agendaItem{border-top:1px solid var(--line)}
+#journal .agendaItem:is(:active,:focus-visible){background:color-mix(in srgb,var(--sea) 8%,var(--paper));outline-offset:-3px}
+.agendaWhen{text-align:center;font-size:12px;color:var(--sub)}
+.agendaWhen time{display:block;font-size:17px}
+.agendaBody{overflow-wrap:anywhere;padding-left:12px;border-left:2px solid color-mix(in srgb,var(--sea) 33%,var(--paper))}
+.agendaBody b{display:block;font-size:15px}
+.agendaBody small{display:block;font-size:12px;color:var(--sub);margin-top:3px}
+.agendaState{font-size:12px;font-weight:600;color:var(--sea);background:color-mix(in srgb,var(--sea) 9%,var(--paper));border-radius:9px;padding:5px 8px;white-space:nowrap}
+@media(max-width:365px){#journal .agendaItem{gap:6px;padding:12px 8px}.agendaBody{padding-left:8px}.agendaState{padding:4px 6px}}

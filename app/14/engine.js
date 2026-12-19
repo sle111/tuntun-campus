@@ -54,57 +54,18 @@ function compute(local,external=readExternal()){
    if(r&&Number.isInteger(r.stars)&&r.stars>=1&&r.stars<=5&&Number.isFinite(r.at))o.scores.push({from,to:from===o.from?o.to:o.from,stars:r.stars,note:String(r.note||'').slice(0,100),at:r.at})
   }
  }
- const stats=Object.fromEntries(Array.from({length:100},(_,i)=>['D'+String(i).padStart(2,'0'),{good:0,bad:0,count:0,sum:0,blocked:0}]))
- const events=[]
- for(const o of records){
-  if(o.complete){stats[o.from].good++;stats[o.to].good++}else stats[o.defaulter].bad++
-  for(const score of o.scores)events.push({...score,id:o.id,open:o.scores.length===2,pair:[o.from,o.to].sort().join('-'),text:score.note.replace(/[\s\p{P}]/gu,'').toLowerCase()})
- }
- events.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))
- const recent=new Map()
- function threshold(key,time,range,total){
-  const queue=recent.get(key)||[]
-  while(queue.length&&time-queue[0]>range)queue.shift()
-  queue.push(time);recent.set(key,queue);return queue.length>=total
- }
- for(const e of events){
-  const reasons=[]
-  if(threshold('p'+e.pair+e.from,e.at,7*day,4))reasons.push(issues[0])
-  if(threshold('r'+e.from,e.at,10*min,4))reasons.push(issues[1])
-  if(e.stars===5&&e.text.length>=6&&threshold('t'+e.from+':'+e.text,e.at,day,3))reasons.push(issues[2])
-  e.reasons=reasons
-  if(!e.open)continue
-  const t=stats[e.to]
-  if(reasons.length)t.blocked++
-  else{t.sum+=e.stars;t.count++}
- }
- for(const id of Object.keys(stats)){
-  const t=stats[id]
-  t.rate=t.good/(t.good+t.bad||1)
-  t.avg=t.count?t.sum/t.count:3
-  t.score=Math.round(60*t.rate+8*t.avg)
- }
- // 浏览器不持久化全员分值。
- return {stats,events:events.reverse(),records:records.sort((a,b)=>b.at-a.at)}
+ return scoreRecords(records)
 }
-
 function campusCredit(state){
-  const me=state.me,seen=new Set(),external=[],valid=id=>/^D\d{2}$/.test(id)
-  for(const o of state.orders||[]){
-    if(o.seed||o.stage!=='done'||seen.has(o.id)||(o.owner!==me&&o.helper!==me))continue
-    if(!valid(o.owner)||!valid(o.helper)||o.owner===o.helper)continue
-    seen.add(o.id)
-    const scores=[]
-    for(const [from,r] of Object.entries(o.ratings||{})){
-      if(!r)continue
-      const at=Date.parse(r.at)
-      if(!Number.isInteger(r.stars)||r.stars<1||r.stars>5||!Number.isFinite(at))continue
-      if(!((from===o.owner&&r.target===o.helper)||(from===o.helper&&r.target===o.owner)))continue
-      scores.push({from,to:r.target,stars:r.stars,note:String(r.note??'').slice(0,100),at})
-    }
-    external.push({id:o.id,from:o.owner,to:o.helper,item:o.food,at:o.created,external:true,complete:true,scores})
-  }
-  return compute({},external)
+ const result=compute({},orderRecords(state.orders,state.me))
+ // 个人端看不到对方与其他人的订单，实际双评的异常结论以服务端为准。
+ const byOrder=new Map(state.orders.filter(o=>o.creditFlags).map(o=>[o.id,o.creditFlags]))
+ for(const e of result.events){
+   const flags=byOrder.get(e.id)
+   if(flags&&e.open)e.reasons=flags[e.from]||[]
+ }
+ if(state.creditMe)Object.assign(result.stats[state.me],state.creditMe)
+ return result
 }
 
 // ---- 以下为服务端与 Node 共用的纯函数：不读写 localStorage，浏览器 <script> 与 require 均可用 ----
@@ -114,7 +75,12 @@ function scoreRecords(list){
   const stat=id=>stats[id]||(stats[id]={good:0,bad:0,count:0,sum:0,blocked:0})
   const events=[]
   for(const o of records){
-    if(o.complete){stat(o.from).good++;stat(o.to).good++}else stat(o.defaulter).bad++
+    if(o.complete){
+      stat(o.from).good++;stat(o.to).good++
+    }else if(o.defaulter){
+      stat(o.defaulter).bad++
+      if(o.fulfilled&&o.fulfilled!==o.defaulter)stat(o.fulfilled).good++
+    }
     for(const score of o.scores)events.push({...score,id:o.id,open:o.scores.length===2,pair:[o.from,o.to].sort().join('-'),text:String(score.note||'').replace(/[\s\p{P}]/gu,'').toLowerCase()})
   }
   events.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))
@@ -152,8 +118,21 @@ function computeFromRecords(records){
 function orderRecords(allOrders,me){
   const seen=new Set(),external=[],valid=id=>/^D\d{2}$/.test(id)
   for(const o of Array.isArray(allOrders)?allOrders:[]){
-    if(!o||o.seed||o.stage!=='done'||seen.has(o.id)||(me&&(o.owner!==me&&o.helper!==me)))continue
-    if(!valid(o.owner)||!valid(o.helper)||o.owner===o.helper)continue
+    if(!o||seen.has(o.id)||(me&&o.owner!==me&&o.helper!==me))continue
+    const ruling=o.dispute?.resolution
+    const fault=!o.seed&&!o.simulated&&valid(o.owner)&&valid(o.helper)&&
+      [o.owner,o.helper].includes(ruling?.defaulter)?ruling.defaulter:null
+    if(o.stage==='cancelled'&&fault&&ruling.decision==='refund'){
+      seen.add(o.id)
+      external.push({id:o.id,from:o.owner,to:o.helper,item:o.food,at:o.created,external:true,complete:false,defaulter:fault,scores:[]})
+      continue
+    }
+    if(o.stage!=='done')continue
+    const student=o.student&&/^A[0-9]{2}$/.test(o.owner)&&valid(o.helper)
+    const virtual=o.simulated&&/^V[0-9]{2}$/.test(o.helper)&&valid(o.owner)
+    if(student||virtual){
+      if(!o.virtualPaid&&!(o.ratings?.[o.owner]&&o.ratings?.[o.helper]))continue
+    }else if(o.seed||o.simHelp||!valid(o.owner)||!valid(o.helper)||o.owner===o.helper)continue
     seen.add(o.id)
     const scores=[]
     for(const [from,r] of Object.entries(o.ratings||{})){
@@ -163,16 +142,32 @@ function orderRecords(allOrders,me){
       if(!((from===o.owner&&r.target===o.helper)||(from===o.helper&&r.target===o.owner)))continue
       scores.push({from,to:r.target,stars:r.stars,note:String(r.note??'').slice(0,100),at})
     }
-    external.push({id:o.id,from:o.owner,to:o.helper,item:o.food,at:o.created,external:true,complete:true,scores})
+    external.push({id:o.id,from:o.owner,to:o.helper,item:o.food,at:o.created,external:true,complete:true,
+      ...(fault&&ruling.decision==='release'?{complete:false,defaulter:fault,fulfilled:fault===o.owner?o.helper:o.owner}:{}),scores})
   }
   return external
 }
 // 服务端用全部已签收订单统一计算，返回 {[seatId]: score}；与调用者身份无关。
+// 在同一个完整时间窗口内计算分数、个人汇总和可见双评的标记。
+function creditView(allOrders,viewer,visibleOrders){
+  const {stats,events}=scoreRecords(structuredClone(seedRows).concat(orderRecords(allOrders,'')))
+  const allowed=new Map()
+  for(const row of visibleOrders){
+    if((row.owner!==viewer&&row.helper!==viewer)||!row.ratings?.[row.owner]||!row.ratings?.[row.helper])continue
+    row.creditFlags={}
+    allowed.set(row.id,row)
+  }
+  for(const e of events){
+    const row=allowed.get(e.id)
+    if(row&&e.open&&e.reasons.length)row.creditFlags[e.from]=e.reasons
+  }
+  return {personal:stats[viewer],scores:Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,v.score]))}
+}
 function creditTable(allOrders){
   const {stats}=scoreRecords(structuredClone(seedRows).concat(orderRecords(allOrders,'')))
   return Object.fromEntries(Object.keys(stats).map(k=>[k,stats[k].score]))
 }
-// 外部席位只能得到档位。本人可复算自己的汇总。
+// 本人可复算信用汇总。互助伙伴卡片展示总分与档位，模型和导出不使用伙伴分数。
 function ownSummary(orders,id){
  const {stats}=scoreRecords(structuredClone(seedRows).concat(orderRecords(orders,'')))
  return stats[id]
@@ -223,4 +218,4 @@ function assertNoRatingLeak(orderView,viewer){
   if(hits>own)leaks.push('$ 文案中出现非本人的“已评价 N 星”')
   return {ok:!leaks.length,leaks}
 }
-if(typeof module==='object'&&module.exports)module.exports={ownSummary,baseline:()=>structuredClone(seedRows),computeFromRecords,creditTable,publicCredit,visibleRatings,assertNoRatingLeak,orderRecords}
+if(typeof module==='object'&&module.exports)module.exports={creditView,ownSummary,baseline:()=>structuredClone(seedRows),computeFromRecords,creditTable,publicCredit,visibleRatings,assertNoRatingLeak,orderRecords}

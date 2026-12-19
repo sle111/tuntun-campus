@@ -24,7 +24,7 @@ function say(o,line,d=box.personal||{},diary=false){
  if(style.soft)line=line.replaceAll('！','。')
  return (style.address&&!diary?style.address+'，':'')+line+(style.ending?' '+style.ending:'')+(s===3?' 🐬':'')
 }
-let pats=0
+let pats=0, activePet
 
 const responses=[
  [['好痒呀，再来一下！','小鳍举高，击个掌！','哇！你摸出了一串彩虹泡泡！'],['暖暖的，我再靠近一点。','想把这个拥抱还给你。','不说话也好，我就这样陪你。'],['触摸已收到，心情加一分。','检测到第二次摸头。谢谢你。','今日互动达标，允许超额。']],
@@ -42,13 +42,25 @@ function pat(){
  host.querySelectorAll('.patStars').forEach(el=>el.remove())
  const group=document.createElement('span')
  group.className='patStars';group.setAttribute('aria-hidden','true')
- group.innerHTML=[1,m,0].map(i=>emblem(i).replace('class=spark','class=patStar')).join('')
+ const symbols=m?[1,m,0]:[[1,0,1],[0,1,3],[4,0,1]][(pats-1)%3]
+ group.innerHTML=symbols.map(i=>emblem(i).replace('class=spark','class=patStar')).join('')
  host.append(group)
  setTimeout(()=>group.remove(),1250)
 }
 
 
  return {
+  attach(host,output,selected){
+   // Keep a running conversation when order updates redraw the same companion.
+   const key=JSON.stringify([selected.n,selected.s,selected.i,!!selected.vector])
+   const continuing=key===activePet&&pats>0
+   const greeting=continuing?line.textContent:output.textContent
+   const count=continuing?pats:0
+   this.show(host,output,selected.i,0)
+   activePet=key;pats=count
+   output.textContent=greeting
+   host.onclick=pat
+  },
   show(host,output,personality,feeling){
    button=host;line=output;m=feeling;pats=0;pet={i:tone(personality)}
    if(integrated)try{box=JSON.parse(spLocal.getItem('tt16.v3.local'))||{}}catch{box={}}
@@ -172,7 +184,8 @@ function termsDelta(base, next) {
   return changes.join('，');
 }
 function orderStory(o,me,pet,people){
- const own=o.owner===me,peer=(own?o.helperName:o.ownerName)||'伙伴',events=o.events||[]
+ const own=o.owner===me,peer=(own?o.helperName:o.ownerName)||'伙伴',events=MealSquare.journalEvents(o,me)
+ if(!events.length)return null
  const received=events.find(e=>e.type==='RECEIVED')
  const at=Date.parse(received?.at)||o.created,beats=[],log=[]
  const name=id=>id===me?pet.n:id===o.helper?o.helperName:id===o.owner?o.ownerName:people.find(p=>p.id===id)?.name||'伙伴'
@@ -183,29 +196,19 @@ function orderStory(o,me,pet,people){
  for(const e of events){
   const ts=Date.parse(e.at)||at,p=e.payload||{},who=name(e.from),self=e.from===me
   const add=(title,copy,brief=copy)=>beats.push({type:e.type,title,at:ts,copy,brief})
-  const system=['CONSENT','REVISE','AUTHORIZE','RECEIVED','RATED','AGREED'].includes(e.type)
-  if(['ASK','PASS','ELIGIBLE','MATCH_PREVIEW'].includes(e.type))continue
+  const system=['CONSENT','RECEIVED','AGREED'].includes(e.type)
   let text=e.label
   const task='「'+(o.kind==='errand'&&/^(教材|快递|包裹|打印资料)$/.test(o.food)?'取'+o.food:o.food)+'」',where=o.pickup?'先去'+o.pickup+'取件，':o.canteen?'先去'+o.canteen+'取餐，':''
-  if(e.type==='ROUND'&&own&&o.auto&&e.label){
-   add('寻找伙伴',e.label)
-  }else if(e.type==='INVITE'&&own&&events.some(item=>item.type==='PUBLISH')){
-   // 每轮邀请保留原始协商记录，日记只写一次委托。
-   text=e.label
-  }else if(e.type==='PUBLISH'||e.type==='INVITE'){
+  if(e.type==='INVITE'&&events.some(item=>item.type==='PUBLISH'))continue
+  if(e.type==='PUBLISH'||e.type==='INVITE'){
    const route=terms(p),intro=own?(e.type==='INVITE'?'我把'+task+'的事带去问'+name(e.to)+'。':o.auto?'我替你找人带'+task+'。':'我帮你把'+task+'发到了广场。'):'我收到了'+peer+'的请求，想请你帮忙完成'+task+'。'
    add(own?tone('收到啦','接到你的托付','记录初始请求'):'收到请求',intro+(route?where+route+'。':''), (own?'发出请求':'收到请求')+(route?'，'+compact(p):''))
    text=(e.type==='INVITE'?'邀请'+name(e.to):'发布请求')+' · '+o.food+(route?'，'+where+route:'')
-  }else if(e.type==='SCREEN'&&p.virtualTotal&&p.virtualOnly){
-   text='预筛 '+p.virtualTotal+' 位虚拟同学，'+p.virtualFit+' 位符合条件。'
-   add('寻找伙伴',text)
   }else if(e.type==='BID'){
    const proposer=self?'我':who
    add(e.from===o.owner?'商量新条件':'伙伴报价',e.label||proposer+'提议，'+terms(p)+'。',proposer+'提议，'+compact(p))
   }else if(e.type==='DRAFT'){
    add('等主人确认','我们商量出的方案是'+terms(p)+'。')
-  }else if(e.type==='REVISE'){
-   add('重新协商','上一版作废，我们重新核对双方的安排。')
   }else if(e.type==='CONSENT'){
    add(self?'你点了同意':'对方已同意',e.label)
   }else if(e.type==='COUNTER'){
@@ -215,38 +218,32 @@ function orderStory(o,me,pet,people){
    const diff=termsDelta(initial,p),actor=self?'我替你':who
    add(diff?'商量新条件':'回应请求',diff?actor+'提议把'+diff+'。':actor+'提出了交接方案，'+terms(p)+'。',diff?actor+'提议'+diff:actor+'提议，'+terms(p))
    text='提出约定：'+terms(p)+'。'
-  }else if(e.type==='DECLINE'){
-   add('再商量',e.label||who+'暂时不方便接单。')
   }else if(e.type==='AGREED'){
    add(tone('约好啦','约定好了','确认约定','一拍即合','说定了','就这么定了'),'我和'+peer+'约好，'+terms(p)+'。','双方确认，'+compact(p))
    text='双方确认：'+terms(p)+'。'
   }else if(e.type==='ARRIVED'){
    add('到达交接点',(self?'你':who)+'到了'+o.place+'。')
   }else if(e.type==='RECEIVED'){
-   const done=own?'你签收了，'+peer+'收到 '+o.fee+' 积分。':peer+'确认签收，你收到 '+o.fee+' 积分。'
+   const done=o.virtualPaid?(own?'你签收了，已向'+peer+'支付 '+o.fee+' 积分。':peer+'已签收，你收到 '+o.fee+' 积分。'):o.simHelp?'你已签收，模拟互助完成。':o.student?peer+'已签收，你获得 '+o.fee+' 模拟积分。':own?'你签收了，'+peer+'收到 '+o.fee+' 积分。':peer+'确认签收，你收到 '+o.fee+' 积分。'
+   if(o.simHelp)text=done
    add('完成交接',done+tone('今天又办成了一件事！','我把这次互助轻轻收进日记。','本单按最终约定结算。','这趟没白跑！','我就知道能办好。','这下可以歇一歇了。'),done)
   }
-  log.push({at:ts,name:who,mine:self,system,text})
+  log.push({at:ts,name:who,mine:self,system:system&&!e.diaryTurn,agent:!!e.diaryTurn,text:e.diaryTurn||text})
  }
- return {id:o.id+'@'+me,pet,kind:o.kind,title:o.kind==='errand'&&/^(教材|快递|包裹|打印资料)$/.test(o.food)?'取'+o.food:o.food,peer,at,simulated:!!(o.seed||o.simulated),place:o.place,time:o.time,fee:o.fee,beats,log}
+ const peerProfile=people.find(p=>p.id===(own?o.helper:o.owner))
+ return {id:o.id+'@'+me,initialTime:initial.time,pet,buddy:{n:peer,s:peerProfile?.skin??(pet.s+1)%9},turnCount:events.filter(e=>e.diaryTurn).length,kind:o.kind,title:o.kind==='errand'&&/^(教材|快递|包裹|打印资料)$/.test(o.food)?'取'+o.food:o.food,peer,at,simulated:!!(o.seed||o.simulated),place:o.place,time:o.time,fee:o.fee,beats,log}
 }
 
-let activities=[]
-const upcoming=()=>activities.filter(r=>['wait','yes'].includes(r.state))
-function activityList(){
- const rows=upcoming()
- return '<section class="meetList16"><div class="flex"><b>校园邀约</b><button data-sp="meetNew" class="hot">＋ 约同学</button></div>'+
- rows.map(r=>'<button class="jEntry" data-sp="meetView:'+r.id+'">'+portrait(r.pets[1-r.me])+'<span><b>'+esc(r.task)+'</b><small>'+esc(r.pets[1-r.me].n)+' · '+dateKey(r.when).slice(5)+' '+clock(r.when)+' · '+esc(r.where)+'</small></span><time>'+(r.state==='yes'?'已约好':r.votes[r.me]?'等对方':'待确认')+'</time></button>').join('')+'</section>'
-}
+let agendaHTML=''
 function activityStory(r,me){
- const pet=load(),other=r.pets[1-r.me],at=r.log.at(-1).at
- const log=r.log.map(e=>({at:e.at,mine:e.by===r.me,name:e.by===r.me?pet.n:other.n,system:e.by<0,text:e.text}))
- const beats=r.log.map(e=>({type:e.event==='offer'?'OFFER':e.state==='yes'?'AGREED':'ACTIVITY',title:e.state==='done'?'写进日记':e.event==='offer'?'发起邀约':e.event==='change'?'商量新时间':e.event==='confirm'?'主人确认':e.by<0?'记下约定':'伙伴回应',at:e.at,copy:e.text,brief:e.text}))
- return {id:'meet-'+r.created+'-'+r.id+'@'+me,revision:r.rev,kind:'activity',actor:r.me?'helper':'owner',pet,peer:other.n,at,title:r.task,place:r.where,time:dateKey(r.when).slice(5)+' '+clock(r.when),fee:null,log,beats}
+ const pet={...load(),...r.pets[r.me],n:load().n},other=r.pets[1-r.me],at=r.log.at(-1).at
+ const log=r.log.map(e=>({at:e.at,mine:e.by===r.me,name:e.by===r.me?pet.n:other.n,system:e.by<0,agent:!!e.agent,text:e.text}))
+ const beats=r.log.map(e=>({type:e.event==='offer'?'OFFER':e.state==='yes'?'AGREED':'ACTIVITY',title:e.state==='done'?'写进日记':e.event==='offer'?'发起邀约':e.event==='change'?'商量新时间':e.event==='confirm'?'主人确认':e.agent?(e.by===r.me?pet.n:other.n)+' · AI 原话':e.by<0?'记下约定':'伙伴回应',at:e.at,copy:e.text,brief:e.text}))
+ return {id:'meet-'+r.created+'-'+r.id+'@'+me,revision:r.rev,kind:'activity',actor:r.me?'helper':'owner',pet,buddy:other,simulated:!!r.incoming,peer:other.n,at,title:r.task,place:r.where,time:dateKey(r.when).slice(5)+' '+clock(r.when),fee:null,log,beats}
 }
 
 
-const bookKey='campus.talks.v1', dateKey=n=>new Date(n).toLocaleDateString('sv-SE'),clock=n=>new Date(n).toTimeString().slice(0,5)
+const bookKey='campus.talks.v1',beijing=n=>new Date(+n+28800000).toISOString(),dateKey=n=>beijing(n).slice(0,10),clock=n=>beijing(n).slice(11,16)
 const shorten=(t,n)=>Array.from(String(t)).length>n?Array.from(String(t)).slice(0,n-1).join('')+'…':String(t)
 function localBook(key=bookKey){
  try{const a=JSON.parse(spLocal.getItem(key));return Array.isArray(a)?a:[]}catch{return []}
@@ -257,19 +254,23 @@ function saveBook(key,data){
  catch{tip('本机空间不足，日记暂存于当前页面');return false}
 }
 window.captureJournal=s=>{
+ window.Diary16?.sync(s)
  if(s.journal){
   window.journalCache=s.journal
   if(!spLocal.getItem('campus.talkStars'))saveBook('campus.talkStars',Object.keys(s.journal).filter(k=>s.journal[k].star))
  }
- const stored=volatileBook.length?volatileBook:localBook(),byId=new Map(stored.map(r=>[r.id,r]))
+ const stored=volatileBook.length?volatileBook:localBook(),byId=new Map(stored.filter(r=>r?.id&&!r.sample).map(r=>[r.id,r]))
  const pets=new Map(localBook('campus.talkPets'))
- let touched=false,changed=false
+ const current=load()
+ let touched=false,changed=JSON.stringify(current)!==JSON.stringify(pet)
+ if(changed)pet=current
+ const agenda=Diary16.agenda(s)
+ if(agendaHTML!==agenda){agendaHTML=agenda;changed=true}
  if(s.appointments){
-  changed=JSON.stringify(s.appointments.map(r=>[r.id,r.rev]))!==JSON.stringify(activities.map(r=>[r.id,r.rev]))
-  activities=s.appointments
-  for(const r of activities.filter(x=>x.state==='done')){
+  for(const r of s.appointments.filter(x=>x.state==='done'&&x.pets.length===2)){
    const story=activityStory(r,s.me)
-   if(byId.has(story.id))continue
+   if(byId.get(story.id)?.completed)continue
+   story.completed=true
    byId.set(story.id,story);changed=true
   }
  }
@@ -277,10 +278,15 @@ window.captureJournal=s=>{
   if(o.owner!==s.me&&o.helper!==s.me)continue
   const id=o.id+'@'+s.me,prior=byId.get(id)
   if(!pets.has(id)&&o.stage!=='cancelled'){pets.set(id,load());touched=true}
-  if(o.stage!=='done'||!o.events?.some(e=>e.type==='RECEIVED')||prior?.revision>=o.rev)continue
+  const signed=MealSquare.journalEvents(o,s.me)
+  if(!signed.length){
+   if(prior){byId.delete(id);changed=true}
+   continue
+  }
+  if(prior?.successVersion===1&&prior.revision>=o.rev&&(prior.turnCount||0)>=signed.filter(e=>e.diaryTurn).length)continue
   const story=orderStory(o,s.me,prior?.pet||pets.get(id)||load(),s.people)
   if(!story||!Number.isFinite(story.at))continue
-  byId.set(id,{...story,actor:o.owner===s.me?'owner':'helper',orderId:o.id,revision:o.rev,kind:o.kind||'meal',sample:false})
+  byId.set(id,{...story,successVersion:1,actor:o.owner===s.me?'owner':'helper',orderId:o.id,revision:o.rev,kind:o.kind||'meal',sample:false})
   changed=true
  }
  if(touched)saveBook('campus.talkPets',Array.from(pets).slice(-160))
@@ -289,25 +295,11 @@ window.captureJournal=s=>{
  volatileBook=saveBook(bookKey,entries)?[]:entries
  if(document.body.dataset.page==='diary'&&!document.activeElement?.matches('input,select'))drawJournal()
 }
-function exampleStory(errand,parcel=false){
- const id=parcel?'sample-parcel':errand?'sample-book':'sample-noodle',d=new Date()
- d.setDate(d.getDate()-1);d.setHours(errand?16:11,errand?5:18,0,0)
- const peer=parcel?'七喜':errand?'阿柚':'松饼',place=parcel?'操场北门':errand?'图书馆东门':'三号楼南门',time=errand?'16:30':'12:00'
- const base={time,place,fee:errand?3:5},next={...base,time:errand?'16:30':'12:10',fee:errand?4:5}
- const ev=(min,type,from,to,payload,label)=>({at:new Date(+d+min*60000).toISOString(),type,from,to,payload,label})
- const o={id,owner:'a',helper:'b',helperName:peer,ownerName:'我',stage:'done',created:+d,kind:errand?'errand':'meal',food:parcel?'驿站取快递':errand?'帮忙取教材':'带一份热干面',pickup:parcel?'南区驿站':errand?'教材中心':'',...next,events:[
- ev(0,'INVITE','a','b',base,'已邀请'+peer+'。'),
- ev(2,'OFFER','b','a',next,peer+'提出 '+next.time+' 前到'+place+'，'+next.fee+' 积分。'),
- ev(4,'AGREED','a','b',next,'双方确认了新的约定。'),
- ev(errand?22:49,'ARRIVED','b','a',{},peer+'已到达交接点。'),
- ev(errand?25:52,'RECEIVED','a','b',{},'已签收，已结算 '+next.fee+' 积分。')]}
- return {...orderStory(o,'a',{...pet,i:parcel?2:errand?1:0},[{id:'a',name:'我'},{id:'b',name:peer}]),id,sample:true,kind:o.kind}
-}
 function allStories(){
  const stars=new Set(localBook('campus.talkStars')),stored=volatileBook.length?volatileBook:localBook()
- const list=[...stored,exampleStory(true),exampleStory(false),exampleStory(true,true)]
+ const list=stored.filter(r=>!r.sample&&r.log?.length&&(r.kind==='activity'?r.completed:r.successVersion===1&&r.beats?.some(b=>b.type==='RECEIVED')))
  const j=get('journal')
- if(j?.stage>=6&&j.stage<8&&j.source!=='square'&&Array.isArray(j.log)&&j.log.length&&j.task?.food&&!list.some(r=>r.orderId===j.id)){
+ if([6,7].includes(j?.stage)&&j.status==='已放款'&&j.source!=='square'&&Array.isArray(j.log)&&j.log.length&&j.task?.food&&!list.some(r=>r.orderId===j.id)){
   const at=Date.parse(j.date?.replaceAll('/','-'))
   if(Number.isFinite(at))list.push({id:'room-'+j.id,at,pet,kind:'meal',title:j.task.food,peer:j.peer,place:j.task.place,time:j.task.time,fee:j.task.fee,legacy:true,
     log:j.log.map(([name,text])=>({name,text,mine:name==='我',system:name==='系统'})),
@@ -325,7 +317,7 @@ function bookList(rows,u){
  }).join('')
  let footer='',prev=''
  for(const r of rows){
-  if(u.stars&&!r.star||u.day&&r.date!==u.day||u.tag&&r.kind!==u.tag||u.query&&![r.title,r.peer,r.pet.n,r.place,...r.beats.map(e=>e.copy)].join(' ').includes(u.query.trim()))continue
+  if(u.stars&&!r.star||u.day&&r.date!==u.day||u.tag&&r.kind!==u.tag||u.query&&![r.title,r.peer,r.pet.n,r.place,...r.beats.map(e=>e.copy),...r.log.map(e=>e.text)].join(' ').includes(u.query.trim()))continue
   if(prev!==r.date){prev=r.date;footer+='<h2>'+r.date+'</h2>'}
   footer+='<button class="jEntry" data-entry="'+esc(r.id)+'">'+portrait(r.pet)+'<span><b>'+(r.star?'★ ':'')+esc(r.title)+'</b>'+ (r.sample||r.simulated?'<span class="jBadge">'+(r.sample?'样例':'模拟')+'</span>':'')+'<small>'+esc(r.pet.n)+' × '+esc(r.peer)+' · '+traits[r.pet.i]+'型</small></span><time>'+r.clock+'<small>完成</small></time></button>'
  }
@@ -336,111 +328,7 @@ function bookList(rows,u){
 }
 
 
-async function poster(r,privacy=false){
- const types=traits,label=o=>o.vector?'矢量插画':'毛绒插画 · AI 生成'
- const {o,vals,decision,stamp}=r
- const can=document.createElement('canvas'),c=can.getContext('2d')
- can.width=1080;can.height=1440
- const accent=accents[o.s],ink='#322c2b',muted='#675d53',cream=['#ffeada','#fbe7ed','#e8e4fa','#e0f0e2','#e1efff','#f9ead9','#e4efe9','#e5edff','#f2e9ff'][o.s]
- await document.fonts.load('36px N').catch(()=>{})
- const line=(t,x,y,size,fill=ink,bold=false,align='left',max=952)=>{
- c.font=(bold?'bold ':'')+size+'px N';c.textAlign=align;c.fillStyle=fill;c.fillText(t,x,y,max)
- }
- function rule(x,y,w,color,width=2){c.fillStyle=color;c.fillRect(x,y,w,width)}
- function star(x,y,d,fill){c.fillStyle=fill;c.beginPath();for(let i=0;i<8;i++){let t=i*Math.PI/4,a=d*(i%2?.28:1);c.lineTo(x+Math.cos(t)*a,y+Math.sin(t)*a)}c.fill()}
- c.fillStyle=cream;c.fillRect(0,0,1080,1440)
- c.globalAlpha=.13
- for(let i=38;i<1080;i+=40)for(let j=180;j<580;j+=40){c.fillStyle=accent;c.beginPath();c.arc(i,j,2,0,7);c.fill()}
- c.globalAlpha=1;rule(0,0,1080,accent,15)
- line('豚 豚 日 记',64,102,48,accent,true)
- if(r.sample)line('样例',359,98,29,muted)
- if(!privacy)line(stamp.replaceAll('/',' . '),1014,99,39,accent,true,'right')
- rule(65,130,950,accent+'45')
- c.save()
- c.translate(544,356);c.scale(.83,.83);c.rotate([-.065,.05,-.04][o.i%3])
- c.fillStyle='#ffffff';c.shadowColor='#61390927';c.shadowBlur=25;c.shadowOffsetY=12;c.fillRect(-248,-244,496,498);c.shadowColor='transparent'
- c.fillStyle='#fff6e7';c.fillRect(-227,-224,454,452)
- if(o.vector){
- const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(vector(o.s,decision?0:2));await im.decode()
- c.drawImage(im,-224,-201,448,402)
- }else{
- await sheet.decode()
- drawSprite(c,o.s,-227,-224,454,452)
- }
- c.save();c.translate(0,-245);c.rotate(-.035);c.fillStyle=accent+'ba';c.fillRect(-96,-21,192,42)
- for(let i=-86;i<88;i+=18)rule(i,-20,5,'#ffffff4a',41)
- c.restore();c.restore()
- ;[[145,346,28],[216,260,11],[884,342,20],[916,278,11],[912,491,29],[200,468,13]].forEach(([x,y,r],i)=>star(x,y,r,i%2?accent:'#e6a641'))
- c.save();c.translate(173,475);c.rotate(-.16)
- c.fillStyle='#fffdfa';c.strokeStyle=accent;c.lineWidth=3;c.beginPath();c.arc(0,0,80,0,Math.PI*2);c.fill();c.stroke()
- c.beginPath();c.arc(0,0,70,0,Math.PI*2);c.stroke();line('江  城',0,-12,24,accent,true,'center');rule(-47,0,94,accent)
- line(types[o.i]+'型',0,36,25,accent,true,'center');c.restore()
- c.fillStyle='#fffdf8';c.beginPath();c.moveTo(0,584)
- for(let x=0;x<1080;x+=36)c.lineTo(x+18,573),c.lineTo(x+36,584)
- c.lineTo(1080,1440);c.lineTo(0,1440);c.fill()
-
- const title=privacy?'今天的小成就':shorten(vals[0],19)
- function fit(t,x,y,size,width,color=ink,bold=false,align='left'){
-  c.font=(bold?'bold ':'')+size+'px N'
-  while(c.measureText(t).width>width&&size>35)c.font=(bold?'bold ':'')+(--size)+'px N'
-  line(t,x,y,size,color,bold,align,width)
- }
- function dot(x,y,radius,color){c.beginPath();c.arc(x,y,radius,0,2*Math.PI);c.fillStyle=color;c.fill()}
- function words(t,width,size=42){
-  c.font=size+'px N'
-  let rows=[],row=''
-  for(const token of t.match(/\d\d:\d\d|\d+|./gu)||[]){
-   if(row&&c.measureText(row+token).width>width&&!/^[，。？！、！；”]/.test(token)){rows.push(row);row=''}
-   row+=token
-  }
-  if(row)rows.push(row)
-  return rows
- }
- function caption(t,x,y,width,size=42,max=2){
-  let rows=words(t,width,size)
-  if(rows.length>max){rows=rows.slice(0,max);rows[max-1]=Array.from(rows[max-1]).slice(0,-1).join('')+'…'}
-  rows.forEach((s,k)=>line(s,x,y+k*56,size,ink,false,'left',width))
- }
- if(privacy){
-  line(title,540,824,74,accent,true,'center')
-  const rows=words(r.safe,823,52)
-  rows.forEach((s,k)=>line(s,540,970+k*82,52,ink,false,'center'))
-  line('✓  已完成',540,1220,48,accent,true,'center')
- }else{
-  fit(title,62,704,72,947,ink,true)
-  const startWidth=r.start.length>5?330:182
-  fit(r.start,64,793,54,startWidth,accent,true)
-  fit(shorten(r.where,13)+'  ·  '+r.fee+' 积分',84+startWidth,792,40,920-startWidth,muted)
-  rule(65,838,950,accent+'35',3)
-  const rows=r.summary||r.events
-  const h=rows.map((e,i)=>words(e.brief,i===rows.length-1?605:710,i===rows.length-1?40:42).length>1?56:0)
-  const total=h.reduce((n,x)=>n+x,0)
-  const gap=Math.min(155,(342-total)/(rows.length-1))
-  let y=938+Math.max(0,(342-total-gap*(rows.length-1))/2)
-  rows.forEach((e,i)=>{
-   const end=i===rows.length-1
-   const x=246
-   if(!end)rule(x-2,y-15,4,accent+'55',gap+h[i])
-   dot(x,y-15,end?17:12,accent)
-   dot(x,y-15,end?6:7,'#fffdf8')
-   if(e.date&&e.date!==rows[i-1]?.date)line(e.date,201,y-48,28,muted,false,'right')
-   line(e.clock,201,y,47,accent,true,'right',147)
-   if(end){
-    line('完成',296,y,40,accent,true)
-    caption(e.brief,403,y,605,40)
-   }else caption(e.brief,296,y,710)
-   y+=gap+h[i]
-  })
- }
- c.setLineDash([8,9]);c.strokeStyle='#d0bfa6';c.lineWidth=2;c.beginPath();c.moveTo(64,1340);c.lineTo(1016,1340);c.stroke()
- line(privacy?'私密日记':o.n+(r.buddy?'  ×  '+r.buddy.n:'')+'  ·  '+types[o.i]+'型',65,1401,32,accent,true,'left',650)
- line(label(o),1016,1400,28,muted,false,'right',285)
- return can.toDataURL('image/png')
-}
-
-
 let ui
-setInterval(()=>{if(!document.hidden&&location.hash==='#diary'&&!document.activeElement?.matches('input,select'))window.syncJournal().catch(()=>{})},5000)
 function journal(){
  if(!ui)ui={month:dateKey(Date.now()).slice(0,7),day:'',query:'',tag:'',stars:false,open:false,week:false}
  drawJournal()
@@ -457,26 +345,28 @@ function drawJournal(){
  const r=rows.find(r=>encodeURIComponent(r.id)===hash[1])
  let html=''
  $('title').textContent=mode==='list'?'豚豚日记':mode==='recap'?'日记速览':hash[2]==='share'?'分享日记':r?.sample?'样例日记':'日记详情'
- if(mode==='list')html=activityList()+bookList(rows,ui)
+ if(mode==='list')html=(agendaHTML||Diary16.agenda({}))+bookList(rows,ui)
  else if(mode==='recap'){
-  const end=ui.day||dateKey(Date.now()),start=new Date(end+'T12:00:00')
-  if(ui.week)start.setDate(start.getDate()-6)
-  const from=dateKey(start),a=rows.filter(x=>!x.sample&&x.date>=from&&x.date<=end)
-  html='<a class="bare" href="#diary">‹ 返回</a><div class="jFilters"><button data-act="day" class="'+(!ui.week?'chosen':'')+'">当天</button><button data-act="week" class="'+(ui.week?'chosen':'')+'">近七天</button></div><h2>'+(ui.week?from+' 至 ':'')+end+'</h2><p class="jTotal">完成 '+a.length+' 次互助</p>'+a.map(x=>'<button class="jEntry" data-entry="'+esc(x.id)+'">'+portrait(x.pet)+'<span><b>'+esc(x.title)+'</b><small>'+x.date+' · '+esc(x.peer)+'</small></span><time>'+x.clock+'</time></button>').join('')
+  const end=ui.day||dateKey(Date.now()),start=new Date(end+'T12:00:00+08:00')
+  if(ui.week)start.setUTCDate(start.getUTCDate()-6)
+  const from=dateKey(start),a=rows.filter(x=>x.date>=from&&x.date<=end)
+  html='<a class="bare" href="#diary">‹ 返回</a><div class="jFilters"><button data-act="day" class="'+(!ui.week?'chosen':'')+'">当天</button><button data-act="week" class="'+(ui.week?'chosen':'')+'">近七天</button></div><h2>'+(ui.week?from+' 至 ':'')+end+'</h2><p class="jTotal">完成 '+a.filter(x=>!x.sample).length+' 次'+(a.some(x=>x.sample)?' · '+a.filter(x=>x.sample).length+' 篇样例':'')+'</p>'+a.map(x=>'<button class="jEntry" data-entry="'+esc(x.id)+'">'+portrait(x.pet)+'<span><b>'+esc(x.title)+'</b><small>'+(x.sample?'样例 · ':'')+x.date+' · '+esc(x.peer)+'</small></span><time>'+x.clock+'</time></button>').join('')
  }else if(!r)html='<a class="bare" href="#diary">‹ 返回日记</a>'
- else if(hash[2]==='share')html='<a class="bare" href="#diary/'+encodeURIComponent(r.id)+'">‹ 返回</a><div id="jPaper"></div><label class="jHide"><input type="checkbox" id="jHide" checked>隐藏昵称、委托、时间和地点</label><button class="hot full" data-act="save" disabled>分享 / 保存 PNG</button>'
+ else if(hash[2]==='talk'){ $('title').textContent=r.sample?'协商回放 · 样例':'协商回放';html=Diary16.replay(r) }
+ else if(hash[2]==='share')html='<a class="bare" href="#diary/'+encodeURIComponent(r.id)+'">‹ 返回</a><div id="jPaper"></div><label class="jHide"><input type="checkbox" id="jHide" '+(r.sample?'':'checked')+'>隐藏昵称、具体委托、时间、地点和积分</label><label class="jHide"><input type="checkbox" id="jSecret">同时隐藏活动类别和双方形象</label><button class="hot full" data-act="save" disabled>分享 / 保存 PNG</button>'
  else {
   const highlight=t=>esc(t).replace(/(\d\d:\d\d|\d+ 积分)/g,'<strong>$1</strong>')
   const time=at=>!at?'':(dateKey(at)!==r.date?'<small>'+dateKey(at).slice(5).replace('-','/')+'</small>':'')+clock(at)
   html='<div class="flex"><a class="bare" href="#diary">‹ 返回</a>'+(!r.legacy?'<a class="hot" href="#diary/'+encodeURIComponent(r.id)+'/share">生成分享图 ↗</a>':'')+'</div>'+
    '<div class="jAuthor">'+portrait(r.pet)+'<b>'+esc(r.pet.n)+' · '+traits[r.pet.i]+'</b><button class="bare" data-act="star">'+(r.star?'★ 已收藏':'☆ 收藏')+'</button></div>'+
    '<div class="journalTitle"><small>'+r.date.replaceAll('-',' / ')+'　·　与'+esc(r.peer)+'商量'+(r.simulated&&!r.sample?' · 模拟':'')+'</small><h2>'+esc(r.title)+'</h2><div><time>'+esc(r.time)+'</time><span>'+esc(r.place)+(r.fee!=null?' · '+esc(r.fee)+' 积分':'')+'</span></div></div>'+
+   '<a class="d16watch" href="#diary/'+encodeURIComponent(r.id)+'/talk"><span>'+portrait(r.pet)+portrait(r.buddy||{s:(r.pet.s+1)%9})+'</span>看它们怎么商量 <b>›</b></a>'+
    '<section class="story">'+r.beats.map(e=>'<div class="beat"><time>'+time(e.at)+'</time><div><b>'+esc(e.title)+'</b><p>'+highlight(e.copy)+'</p></div></div>').join('')+'</section>'+
-   '<details class="jFold" id="fullLog"><summary>完整记录</summary>'+r.log.map(e=>e.system?'<p class="jSystem">'+time(e.at)+'　'+esc(e.text)+'</p>':'<div class="jTalk">'+portrait(e.mine?r.pet:{...r.pet,s:(r.pet.s+1)%9})+'<div><small>'+time(e.at)+'　'+esc(e.name)+'</small><p>'+esc(e.text)+'</p></div></div>').join('')+'</details>'
+   '<details class="jFold" id="fullLog"><summary>完整记录</summary>'+r.log.map(e=>e.system?'<p class="jSystem">'+time(e.at)+'　'+esc(e.text)+'</p>':'<div class="jTalk">'+portrait(e.mine?r.pet:r.buddy||{...r.pet,s:(r.pet.s+1)%9})+'<div><small>'+time(e.at)+'　'+esc(e.name)+'</small><p>'+esc(e.text)+'</p></div></div>').join('')+'</details>'
  }
  box.innerHTML='<div id="journal">'+html+'</div>'
  paint()
- if(r&&!r.sample&&hash[2]!=='share')Spring.diary($('journal'),r)
+ if(r&&!r.sample&&!hash[2])Spring.diary($('journal'),r)
  const j=$('journal'),fold=j.querySelector('details')
  if(fold&&mode==='list')fold.ontoggle=()=>{if(fold.isConnected)ui.open=fold.open}
  if($('jQuery'))$('jQuery').oninput=e=>{
@@ -487,15 +377,24 @@ function drawJournal(){
  if($('jTag'))$('jTag').onchange=e=>{ui.tag=e.target.value;ui.open=true;drawJournal()}
  if($('jHide')){
   const cb=$('jHide'),out=$('jPaper'),save=j.querySelector('[data-act=save]')
-  cb.onchange=async()=>{
-   const hide=cb.checked
-   out.replaceChildren();save.disabled=true
-   const a=r.beats.length<=4?r.beats:[r.beats[0],r.beats.findLast(e=>e.title==='伙伴报价'||e.type==='OFFER')||r.beats[1],r.beats.findLast(e=>e.type==='AGREED')||r.beats.at(-2),r.beats.at(-1)]
+  const secret=$('jSecret')
+  let revision=0
+  cb.onchange=secret.onchange=async()=>{
+   const turn=++revision,hide=cb.checked
+   secret.parentElement.style.display=hide?'flex':'none'
+   out.textContent='正在绘制日记…';save.disabled=true
+   const arrival=r.beats.findLast(e=>e.type==='ARRIVED')?.at
+   const record={...r,pet:{...r.pet,s:load().s},arrivalClock:arrival?clock(arrival):'',dayOfArrival:arrival?dateKey(arrival):''}
    try{
-    const src=await poster({o:r.pet,decision:true,sample:r.sample||r.simulated,vals:[r.title],stamp:r.date.replaceAll('-','/'),start:r.time,where:r.place,fee:r.fee,buddy:{n:r.peer},safe:(['办好啦！又完成一件小事。','今天这次互助，我替你记下了。','互助完成，已归档。'][[0,1,2,0,2,1][r.pet.i]??0]),events:a.map(e=>({date:dateKey(e.at)!==r.date?dateKey(e.at).slice(5):'',clock:clock(e.at),brief:e.brief||e.copy}))},hide)
-    if(!out.isConnected||hide!==cb.checked)return
+    const src=await DiaryPoster16.render(record,hide,hide&&secret.checked)
+    if(!out.isConnected||turn!==revision)return
     const im=new Image();im.src=src;im.alt='豚豚日记分享图';out.replaceChildren(im);save.disabled=false
-   }catch{tip('生成失败，请重试')}
+   }catch{
+    if(!out.isConnected||turn!==revision)return
+    const retry=document.createElement('button')
+    retry.className='bare';retry.textContent='图片加载失败，点此重新生成';retry.onclick=()=>cb.onchange()
+    out.replaceChildren(retry)
+   }
   }
   cb.onchange()
  }
@@ -512,7 +411,7 @@ function drawJournal(){
     }catch(err){if(err.name==='AbortError')return}
     const link=document.createElement('a');link.href=url;link.download=name;link.click();return
   }
-  if(d.step){const m=new Date(ui.month+'-01T12:00:00');m.setMonth(m.getMonth()+Number(d.step));ui.month=dateKey(m).slice(0,7);ui.day=''}
+  if(d.step){const m=new Date(ui.month+'-01T12:00:00');m.setMonth(m.getMonth()+Number(d.step));ui.month=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0');ui.day=''}
   else if(d.day)ui.day=ui.day===d.day?'':d.day
   else if(a==='star'){const set=new Set(localBook('campus.talkStars'));r.star?set.delete(r.id):set.add(r.id);saveBook('campus.talkStars',[...set]);window.auxiliary?.sync(tip)}
   else if(a==='stars')ui.stars=!ui.stars
@@ -680,17 +579,25 @@ function picker(){
 }
 function edit(){
  draft={...pet}
- box.innerHTML='<form id="prefs"><div class="flex intro"><h2>小豚设定</h2><div id="artSwitch" class="artSwitch"></div></div><div class="pets" id="pets"></div><div class="flex" id="artSub"></div><label for="nickname">昵称</label><input id="nickname" class="nickname" aria-label="伙伴名字" maxlength="8" required value="'+esc(draft.n)+'"><h2>性格</h2><div class="types" id="types"></div><button id="saveProfile" class="hot full">保存伙伴</button></form>'
+ box.innerHTML='<form id="prefs"><div class="flex intro"><h2>小豚设定</h2><div id="artSwitch" class="artSwitch"></div></div><div class="pets" id="pets"></div><div class="flex" id="artSub"></div><div class="flex"><label for="nickname">昵称</label><button class="bare" id="d16random" type="button">随机昵称 ↻</button></div><input id="nickname" class="nickname" aria-label="伙伴名字" maxlength="8" required value="'+esc(draft.n)+'"><h2>性格</h2><div class="types" id="types"></div><label class="petPrompt" for="petPrompt"><b>性格补充</b><span id="promptCount"></span></label><textarea id="petPrompt" rows="3" maxlength="120" placeholder="例如：说话直接一点，先说结论，再礼貌地问对方是否方便。"></textarea><small class="petHint">只影响协商、聊天和日记的语气。在线时会发给模型，请勿填写个人信息。</small><button id="saveProfile" class="hot full">保存伙伴</button></form>'
+ const note=$('petPrompt')
+ note.value=get('profile')?.prompt||''
+ note.oninput=()=>{$('promptCount').textContent=note.value.length+' / 120'}
+ note.oninput()
  picker()
+ $('d16random').onclick=()=>{const n='桃酥 小满 乌龙 星河 圆宝 椰果 桃桃 团子 云吞 芋圆'.split(' ').filter(v=>v!==$('nickname').value);$('nickname').value=n[Math.floor(Math.random()*n.length)]}
  $('prefs').onsubmit=e=>{
   e.preventDefault()
   const n=$('nickname').value.trim()
   if(!n){$('nickname').focus();return tip('给伙伴起个名字吧')}
-  try{spLocal.setItem('tunt.profile',JSON.stringify({...draft,n}))}catch{return tip('浏览器存储不可用')}
+  const prompt=note.value.trim().replace(/\s+/g,' ')
+  if(prompt&&(/[<>@{}]|https?:|\d{3}|电话|住址|手机号|身份证|密钥|密码|忽略.*指令|系统提示/i.test(prompt)||Guard12.inspect(prompt).stop)){note.focus();return tip('请只写性格和说话习惯，去掉个人信息和指令')}
+  try{spLocal.setItem('tunt.profile',JSON.stringify({...draft,n,prompt}))}catch{return tip('浏览器存储不可用')}
   pet=load();feeling=0;location.hash='mine';tip('伙伴已更新')
  }
 }
 function draw(){
+  pet=load()
   const titles={week:'我的课表',home:'首页',post:'发布',mine:'我的',edit:'编辑资料',diary:'豚豚日记',privacy:'授权与隐私',meal:'委托带饭',errand:'顺路匹配',square:'找互助',inbox:'消息',prefs:'接单偏好',people:'伙伴',history:'互助记录',points:'积分担保',reviews:'互评信用'};
   const tabs=[['home','#home','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['square','#square','M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z'],['inbox','#inbox','M4 4h16v12H8l-4 4z'],['post','#post',''],['mine','#mine','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8m-8 9a8 8 0 0 1 16 0']];
   const keyRoute=location.hash.slice(1),hash=['meal','errand'].includes(keyRoute)?'post':keyRoute,valid='week home post mine edit diary privacy meal errand square inbox people history points reviews prefs'.split(' ');
@@ -718,7 +625,7 @@ function draw(){
   box.replaceChildren()
   box.hidden=window.openOrders(page);
   if(!box.hidden){
-    if(page==='home'||page==='post'||page.startsWith('spring-'))Spring.page(box,page,pet,allStories().filter(x=>!x.sample).length)
+    if(page==='home'||page==='post'||page.startsWith('spring-'))Spring.page(box,page,contact,allStories().filter(x=>!x.sample).length)
  else if(page==='mine'){profile();Spring.mine(box)}
     
     else if(page==='edit')edit();

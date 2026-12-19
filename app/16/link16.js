@@ -6,7 +6,7 @@
  function read(){
   try{
    const r=JSON.parse(localStorage.getItem('tunt.journal'))
-   if(r?.task&&typeof r.task==='object')return r
+   if(r?.task&&typeof r.task==='object'&&[6,7].includes(+r.stage)&&(r.source==='square'||r.status==='已放款'))return r
   }catch{}
   return null
  }

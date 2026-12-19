@@ -11,13 +11,12 @@ function record(s,bank){
  if(!s.stage)return
  if(t)writeJSON('tunt.task',{...t,id:s.id})
  else localStorage.removeItem('tunt.task')
- if(s.stage>=3&&s.helper){
-  const card=s.stage===3?s.proposal:t
+ if([6,7].includes(s.stage)&&s.helper&&bank.status==='已放款'){
+  const card=t
   const log=s.events.filter(e=>e.label&&!['PARSE','ROUND'].includes(e.type)).map(e=>{
    const sender=e.from.split(':').at(-1),name=s.roster.find(x=>x.id===sender)?.name||'系统'
    return [sender==='D00'?'我':name,e.label.startsWith(name+'：')?e.label.slice(name.length+1):e.label]
   })
-  if(s.stage===8||bank.status==='人工放款')log.push(['复核席',bank.status])
   writeJSON('tunt.journal',{id:s.id,task:card,stage:s.stage,status:bank.status,peer:s.helper.name,log,date:new Date().toLocaleDateString('zh-CN')})
  }
  if(s.stage===7){

@@ -14,14 +14,14 @@ const same=(a,b)=>a.place===b.place&&a.fee===b.fee&&a.time===b.time
 function say(tone,part,t){
  const at=t.time+' 前在'+t.place,fee=t.fee+' 积分'
  const words=[
- ['好呀！我这边'+at+'碰面，'+fee+'可以吗？','那就'+at+'见，'+fee+'，怎么样？','太好啦！我去问问主人。'],
- ['如果方便的话，'+at+'交接，给'+fee+'可以吗？','辛苦你啦。'+at+'见，'+fee+'你看合适吗？','听起来合适，我先问问主人愿不愿意。'],
- ['可行方案是'+at+'交接，费用'+fee+'。','我核对过了，建议'+at+'交接，'+fee+'。','条件一致，等两位主人确认。'],
- ['给这份餐安排一趟顺风车吧！'+at+'见，'+fee+'怎么样？','这份餐有着落啦！'+at+'碰头，'+fee+'行吗？','先把这趟顺风车记在草稿上，等主人点头。'],
- ['刚好顺路而已。'+at+'见，'+fee+'，行不行？','那就再商量一下，'+at+'碰面，'+fee+'如何？','条件倒是挺合适，等我问过主人再说。'],
- ['我这边时间还行，'+at+'碰个头，'+fee+'怎么样？','要不就'+at+'见，'+fee+'？','听着挺顺路，先让主人看看吧。']
+ ['好呀！我这边'+at+'碰面，'+fee+'可以吗？','那就'+at+'见，'+fee+'，怎么样？'],
+ ['如果方便的话，'+at+'交接，给'+fee+'可以吗？','辛苦你啦。'+at+'见，'+fee+'你看合适吗？'],
+ ['可行方案是'+at+'交接，费用'+fee+'。','我核对过了，建议'+at+'交接，'+fee+'。'],
+ ['给这份餐安排一趟顺风车吧！'+at+'见，'+fee+'怎么样？','这份餐有着落啦！'+at+'碰头，'+fee+'行吗？'],
+ ['刚好顺路而已。'+at+'见，'+fee+'，行不行？','那就再商量一下，'+at+'碰面，'+fee+'如何？'],
+ ['我这边时间还行，'+at+'碰个头，'+fee+'怎么样？','要不就'+at+'见，'+fee+'？']
  ]
- return words[tone][part]
+ return t.kind==='errand'?words[tone][part].replace('这份餐','这趟委托'):words[tone][part]
 }
 function propose(o,p,a,b,permitted,skip=[]){
  // 独立保留双方策略，线上消息只含本次报价。交接点仅能在同一栋楼的公共门口切换。
@@ -34,7 +34,7 @@ function propose(o,p,a,b,permitted,skip=[]){
    for(const place of places){
      const when=hhmm(base+wait)
      if(time.slot({...o,time:when}).date!==time.slot(o).date)continue
-     const quote={kind:'meal',food:o.food,canteen:o.canteen,dorm:o.dorm,place,time:when,fee:ask}
+     const quote={kind:o.kind||'meal',food:o.food,canteen:o.canteen,dorm:o.dorm,...(o.kind==='errand'?{pickup:o.pickup}:{}),place,time:when,fee:ask}
      if(!permitted(quote))continue
      const midpoint=Math.ceil((ask+o.fee)/2)
      const bid=b.strategy==='收益'?ask:b.tone===1||b.tone===5?Math.floor((ask+o.fee)/2):midpoint
@@ -53,10 +53,9 @@ function propose(o,p,a,b,permitted,skip=[]){
  const {deal}=options[0]
  const quote=options.find(x=>x.quote.place===deal.place&&b.strategy==='顺路'&&
    time.minute(x.quote.time)===base+b.delay+15&&time.minute(x.quote.time)>=time.minute(deal.time))?.quote||options[0].quote
- return {deal,turns:[
+ return {deal,alternative:options.some(x=>!same(x.deal,deal)),turns:[
    {type:'BID',sender:p.id,terms:quote,text:say(b.tone,0,quote)},
-   {type:'BID',sender:o.owner,terms:deal,text:say(a.tone,1,deal)},
-   {type:'DRAFT',sender:p.id,terms:deal,text:say(b.tone,2,deal)}
+   {type:'BID',sender:o.owner,terms:deal,text:say(a.tone,1,deal)}
  ]}
 }
 function invite(o,tone){

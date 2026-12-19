@@ -8,7 +8,7 @@ const here=location.protocol==='file:',sessionKey='meal11.session.v1',dbKey='mea
 const nonce=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
 let token=spSession.getItem(sessionKey)||nonce()
 spSession.setItem(sessionKey,token)
-let state,tab='home',page='main',filter='fit',section='free',limit=5,term='',sort='smart',zone='',target='',direct=false,orderId='',form=null,quote=null,sim='',round=0,timer,pending=false,seq=0,stamp='',originTab='home'
+let state,tab='home',page='main',filter='fit',section='free',limit=5,term='',sort='smart',zone='',orderId='',form=null,quote=null,sim='',round=0,timer,pending=false,seq=0,stamp='',originTab='home'
 const example='帮我从东区食堂带一份牛肉面，送到3号楼南门，12:30前到，跑腿费5积分'
 const params=new URL(location.href)
 let line=spSession.getItem('tunt.compose')||params.searchParams.get('task')?.slice(0,220)||example
@@ -49,9 +49,18 @@ const owner=o=>o.ownerName||person(o.owner)
 const helper=o=>(o.helperName||person(o.helper))+(o.virtualOnly?'（虚拟）':'')
 const mine=o=>o.owner===state.me
 const active=o=>!['done','cancelled'].includes(o.stage)
-const involved=o=>mine(o)||invitesMe(o)||o.helper===state.me
+const involved=o=>mine(o)||invitesMe(o)||o.talk?.peer===state.me||o.helper===state.me
 const getOrder=id=>state.orders.find(o=>o.id===id)
-const status=o=>({open:o.target?'等待回应':'待接单',counter:'等待接单人回应',offered:'待发起人确认',accepted:o.kind==='errand'?'送达中':'带饭中',delivered:'待签收',done:'已完成',cancelled:o.refused?.includes(o.target)?'已拒绝':'已撤回'})[o.stage]||'已结束'
+function status(o){
+ if(o.refused?.includes(state.me))return '已拒绝'
+ if(o.dispute){
+   const result=o.dispute.resolution
+   return !result?'等待人工复核':result.decision==='refund'?'已裁决 · 已退款':'已裁决 · 已放款'
+ }
+ if(o.stage==='cancelled'&&o.events?.some(e=>e.type==='TIMEOUT'))return '超时已退款'
+ if(o.talk?.ready)return o.talk.yes.includes(state.me)?'已同意，等对方确认':'待核对'
+ return ({open:o.target?'等待回应':'待接单',counter:'等待接单人回应',offered:'待发起人确认',accepted:'已接单',delivered:'待签收',done:'已完成',cancelled:o.refused?.includes(o.target)?'已拒绝':'已撤回'})[o.stage]||'已结束'
+}
 const row=(left,right='')=>`<div class="mr">${left}${right}</div>`
 const small=t=>`<small>${esc(t)}</small>`
 const btn=(text,key,id='',cls='plain')=>`<button type="button" class="${cls}" data-do="${key}" data-id="${esc(id)}">${esc(text)}</button>`
@@ -73,8 +82,15 @@ function invalid(t){
  if(!prefs().building&&(t.dorm||/楼|栋|寝室|宿舍|公寓/.test(text)))throw Error('楼栋分享已关闭，请改用公共交接点')
  if(/(?:\d[ -]?){7}|房间号|宿舍号|手机号|课表|微信|寝室号|(?:楼|栋|寝室|宿舍)\s*[-—]?\d{2,4}|\d{3,4}室/.test(text))throw Error('请用公共交接点，不要填写房间号或联系方式')
 }
+function payloadFor(data){
+ return {...data,generation:window.campusGeneration,...(spLocal.getItem('campus.talkStars')?{journalStars:read('campus.talkStars',[]).slice(-100)}:{}),...Campus.context(),...(data.op==='settings'&&data.types11?{types11:data.types11}:{}),privacy:privacyNow(),talkPolicy:read('tunt.talk11',{}),voice:read('tunt.profile',null)}
+}
 async function request(data){
- const payload={...data,generation:window.campusGeneration,...(spLocal.getItem('campus.talkStars')?{journalStars:read('campus.talkStars',[]).slice(-100)}:{}),...Campus.context(),privacy:privacyNow(),talkPolicy:read('tunt.talk11',{}),voice:read('tunt.profile',null)}
+ // 主动操作不复用导航快照。让之前的轮询失效，避免旧状态覆盖处理结果。
+ ++seq
+ return sendPayload(payloadFor(data))
+}
+async function sendPayload(payload){
  if(here){
   const db=read(dbKey,null)||MealSquare.create()
   const result=MealSquare.run(db,token,payload)
@@ -87,16 +103,18 @@ async function request(data){
  return out
 }
 window.auxiliary?.bind(request)
-const fingerprint=s=>JSON.stringify([s.me,s.preflight,s.appointments?.map(r=>[r.id,r.rev,r.state]),s.balance,s.held,s.people,s.inquiries,s.creditScores,s.orders.map(o=>[o.id,o.rev,o.stage,o.helper,o.refused,o.ratings])])
-function setState(s){
+const fingerprint=s=>JSON.stringify([s.me,s.practicePoints,s.declined,s.preflight,s.appointments?.map(r=>[r.id,r.rev,r.state,r.log?.length]),s.balance,s.held,s.people,s.inquiries,s.creditScores,s.creditMe,s.orders.map(o=>[o.id,o.rev,o.creditFlags,o.stage,o.helper,o.refused,o.ratings,o.talk?.ready,o.talk?.yes,o.talk?.pending])])
+function setState(s,fromRefresh=false){
+ // 用户操作已经返回时，丢弃在它完成前发出的旧轮询。
+ if(!fromRefresh)++seq
  if(!s.appointments&&s.me===state?.me)s.appointments=state.appointments
- if(state&&s.appointments?.some(r=>r.state==='wait'&&!r.votes[r.me]&&!state.appointments?.some(t=>t.id===r.id&&t.rev===r.rev)))notify('收到校园邀约，去豚豚日记查看')
+ if(state&&s.appointments?.some(r=>r.state==='wait'&&!r.votes[r.me]&&!state.appointments?.some(t=>t.id===r.id&&t.rev===r.rev)))notify('收到校园邀约，去消息查看')
  const hash=fingerprint(s),changed=stamp!==hash
  const prev=state
- if(prev&&!location.hash.startsWith('#order-')&&s.orders.some(o=>o.talk?.ready&&!o.talk.yes.includes(s.me)&&!prev.orders.some(x=>x.id===o.id&&x.talk?.key===o.talk.key&&x.talk.ready)))notify('豚豚谈好了，去消息确认方案')
+ if(prev&&!location.hash.startsWith('#order-')&&s.orders.some(o=>o.talk?.ready&&!o.talk.yes.includes(s.me)&&!prev.orders.some(x=>x.id===o.id&&x.talk?.key===o.talk.key&&x.talk.ready)))notify('豚豚谈好了，请核对方案')
  if(prev&&s.orders.some(o=>o.stage==='open'&&o.invited?.includes(s.me)&&!prev.orders.some(x=>x.id===o.id)))notify('收到新的互助邀请')
  const send=app.querySelector('[data-do="publish"]')
- if(send&&kind==='meal'&&auto&&!direct&&send.textContent!==sendLabel11(s)){
+ if(send&&kind==='meal'&&auto&&send.textContent!==sendLabel11(s)){
    send.textContent=sendLabel11(s)
    if($('approve'))$('approve').checked=false
  }
@@ -107,26 +125,28 @@ function setState(s){
   const brief=state.orders.filter(involved).sort((a,b)=>b.created-a.created)
   const o=brief.find(o=>!o.seed&&o.stage!=='cancelled')||brief.find(o=>o.stage!=='cancelled')
   if(o)saveLocal(o)
-  for(const completed of brief.filter(x=>!x.seed&&x.stage==='done'&&x.id!==o?.id))saveRatings(completed)
+  for(const completed of brief.filter(x=>(!x.seed||x.student)&&x.stage==='done'&&x.id!==o?.id))saveRatings(completed)
   creditModel=campusCredit(s);
-  // 14-1：排序用的信用表改用服务端全量口径，替换掉按当前浏览者可见订单重算的结果。
+  // 仅本人的信用汇总可写入偏好缓存。伙伴分数只用于当前互助界面与排序。
   if(s.creditScores)write('tunt.credit',s.creditScores)
   const num=brief.filter(o=>invitesMe(o)&&!o.refused.includes(s.me)&&o.stage==='open'||o.stage==='counter'&&o.helper===s.me||mine(o)&&['offered','delivered'].includes(o.stage)).length
   const link=document.querySelector('#nav a[href="#inbox"]')
-  if(link){const count=num+(s.inquiries||[]).filter(q=>q.to===s.me&&q.status==='pending').length;link.dataset.notice=count?String(count):''}
+  if(link){const count=num+(s.appointments||[]).filter(r=>r.state==='wait'&&!r.votes[r.me]).length+(s.inquiries||[]).filter(q=>q.to===s.me&&q.status==='pending').length;link.dataset.notice=count?String(count):''}
  }
  Campus.sync(s,changed)
+ if(window.Spring)for(const o of s.orders)if(o.talk?.pending||o.options)Spring.driveTalk(o)
  return changed
 }
 function saveLocal(o){
  const stage={open:2,counter:3,offered:3,accepted:4,delivered:5,done:Object.keys(o.ratings||{}).length>=2?7:6}[o.stage]
  const card={id:o.id,food:o.food,fee:o.fee,time:o.time,place:o.place}
  write('tunt.task',card)
- if(!o.helper||stage<3)return
+ const signed=MealSquare.journalEvents(o,state.me)
+ if(!signed.length)return
  const peer=mine(o)?helper(o):owner(o)
- const log=(o.events||[]).filter(e=>e.label).map(e=>[String(e.from||'').endsWith(state.me)?'我':peer,e.label])
- write('tunt.journal',{id:o.id,source:'square',task:card,stage,status:status(o),peer,log,date:new Date(o.created).toLocaleDateString('zh-CN')})
- if(stage>=6&&!o.seed)saveRatings(o)
+ const log=signed.filter(e=>e.label).map(e=>[e.from===state.me?'我':peer,e.diaryTurn||e.label])
+ write('tunt.journal',{id:o.id,source:'square',task:card,stage,status:status(o),peer,log,date:new Date(signed.at(-1).at).toLocaleDateString('zh-CN')})
+ if(stage>=6&&(!o.seed||o.student))saveRatings(o)
 }
 function saveRatings(o){
  if(!o.ratings||!o.ratings[o.owner]||!o.ratings[o.helper])return
@@ -137,39 +157,61 @@ function saveRatings(o){
   // 信用重算由 setState 在 saveRatings 循环结束后统一执行
  }
 }
-async function refresh(force=false){
- if(pending)return
- const id=++seq
- try{
-  const next=await request({op:'list'})
-  if(id!==seq)return
-  const changed=setState(next)
-  if(window.Spring)Spring.sync(next,changed)
- if(!app.hidden&&!$('springPop')?.open&&(force||changed)&&(!state||!app.children.length||!['quote','compose','pick','ask','location','pref'].includes(page)&&!document.activeElement.matches('input,textarea,select')))render()
-  else if(!app.hidden){updateRoute();showGPS()}
- }catch(e){
-  if(!state)app.innerHTML=empty('广场暂时无法连接')+btn('重新连接','refresh','','primary wide')
-  if(force)notify(e.message)
+// 仅在当前页面、相同席位和相同请求参数下合并列表读取。手动刷新始终向服务端核对。
+let loading=null,lastRead=null
+const refreshPage=()=>refresh(false,true)
+async function refresh(force=false,reuse=false){
+ if(pending)return state
+ const payload=payloadFor({op:'list'}),key=JSON.stringify(payload)
+ if(loading?.id===seq&&loading.key===key){
+  if(force)loading.force=true
+  return loading.promise
  }
+ if(reuse&&state&&lastRead?.id===seq&&lastRead.key===key&&performance.now()-lastRead.at<1100)return state
+ const job={id:++seq,key,force}
+ loading=job
+ job.promise=loadSnapshot(job,payload)
+ try{return await job.promise}
+ finally{if(loading===job)loading=null}
+}
+async function loadSnapshot(job,payload){
+ try{
+  const next=await sendPayload(payload)
+  if(job.id!==seq)return state
+  const changed=setState(next,true)
+  if(window.Spring)Spring.sync(next,changed)
+  if(location.hash==='#diary'){
+   if(!changed)remember(next)
+   window.Diary16?.schedule()
+  }
+  if(!app.hidden&&!$('springPop')?.open&&(job.force||changed)&&(!app.children.length||!['quote','compose','pick','ask','location','pref'].includes(page)&&!document.activeElement.matches('input,textarea,select')))render()
+  else if(!app.hidden){updateRoute();showGPS()}
+  lastRead={id:job.id,key:job.key,at:performance.now()}
+ }catch(e){
+  if(job.id!==seq)return state
+  if(!state&&!app.hidden)app.innerHTML=empty('广场暂时无法连接')+btn('重新连接','refresh','','primary wide')
+  if(job.force||!state)notify(e.message)
+ }
+ return state
 }
 async function act(op,fields={},message='已更新'){
- if(pending)return
- pending=true;++seq
+ if(pending){notify('上一项操作尚未完成，请稍后重试');return}
+ pending=true
  try{
   // 12-1：发布页的授权勾选、确认按钮和发出新提议，就是本次动作的明确同意，随请求交给服务端核对。
   const payload={op,id:orderId,...fields}
   if(['publish','counter','accept'].includes(op))payload.agree=true
   const route=location.hash,result=await request(payload)
   if(op==='publish'){clearDraftId();matchPreview=null;spSession.removeItem(resume15)}
-  if(location.hash!==route){setState(result);return}
+  if(location.hash!==route){setState(result);return result}
   setState(result)
-  if(op==='publish'){orderId=result.createdId||state.orders.find(o=>mine(o)&&o.stage==='open')?.id;form=null;target='';direct=false;auto=kind==='meal';round=0;line=samples[kind];drafts[kind]={line,form:null};originTab='home';tab='home'}
+  if(op==='publish'){orderId=result.createdId||state.orders.find(o=>mine(o)&&o.stage==='open')?.id;form=null;auto=kind==='meal';round=0;line=samples[kind];drafts[kind]={line,form:null};originTab='home';tab='home'}
   page='order';sim='';quote=null;editingCounter=false;fromRoute=false
   if(!getOrder(orderId)){
-   if(window.Spring&&location.hash.startsWith('#order-')){location.hash='inbox';notify(message);return}
+   if(window.Spring&&location.hash.startsWith('#order-')){location.hash='inbox';if(message)notify(message);return result}
    page='main'
   }
-  render(true);notify(message)
+  render(true);if(message)notify(message);return result
  }catch(e){notify(e.message);try{if(setState(await request({op:'list'}))&&!['compose','quote'].includes(page))render()}catch{}}
  finally{pending=false}
 }
@@ -181,7 +223,7 @@ function card(o){
  return `<article class="mealCard">${row('<span class="by11">'+(o.kind==='errand'?'顺路 · ':'带饭 · ')+esc(title)+(o.seed?' · 模拟':'')+'</span>','<small class="flag">'+esc(stateText)+'</small>')}${row('<strong>'+esc(o.food)+'</strong>',fee(o))}${details(o)}${row(small(o.helper?'接单人 · '+helper(o):o.target?'指定邀请':'广场请求'),navActions11(o,btn(can?'接单 ↗':'查看详情 ›',can?'take':'detail',o.id,can?'primary':'plain')))}</article>`
 }
 let panel='',scope='all'
-const personalOrders=()=>state.orders.filter(involved).sort((a,b)=>b.created-a.created)
+const personalOrders=()=>state.orders.filter(o=>involved(o)&&!o.refused.includes(state.me)).sort((a,b)=>b.created-a.created)
 const stamp11=o=>new Date(o.events.at(-1)?.at||o.created).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
 let crTab='pending',creditModel;
 function renderReviews(list){
@@ -192,7 +234,7 @@ function renderReviews(list){
  if(crTab!=='pending')return head+renderCreditDetail(m,crTab);
  const os=list.filter(o=>o.stage==='done');
  if(!os.length)return head+`<div class="sheet11" style="padding:24px 14px;text-align:center">${empty('暂无已完成订单')}<div style="display:flex;justify-content:center;margin:12px 0"><a class="primary" href="#square" style="display:inline-block;background:#2f7a55;color:#fff;border-radius:999px;padding:10px 22px;text-decoration:none;white-space:nowrap">去请求广场</a></div><div style="margin-top:12px">${small('242 笔模拟基准')}</div></div>`;
- return head+os.map(o=>{const mine=!!(o.ratings&&o.ratings[me]),peer=!!o.peerRated,progress=mine?(peer?'双方已评，互评可见':'你已评，待对方评价'):(peer?'对方已评，待你评价':'双方待评价');return `<article class="sheet11" style="padding:12px;margin:10px 0;border:1px solid #dce5d8">${row(`<b>${esc(o.food)}</b>${o.seed?small(' · 样例不计分'):''}`,btn(mine?'查看':'去评价','detail',o.id,'primary'))}<div style="color:#587064">${small(progress)}</div></article>`;}).join('');
+ return head+os.map(o=>{const mine=!!(o.ratings&&o.ratings[me]),peer=!!o.peerRated,progress=mine?(peer?'双方已评，互评可见':'你已评，待对方评价'):(peer?'对方已评，待你评价':'双方待评价');return `<article class="sheet11" style="padding:12px;margin:10px 0;border:1px solid #dce5d8">${row(`<b>${esc(o.food)}</b>${o.student||o.simHelp||o.virtualPaid?small(' · '+esc(o.student?o.ownerName:o.helperName)+'（虚拟）'):o.seed?small(' · 样例不计分'):''}`,btn(mine?'查看':'去评价','detail',o.id,'primary'))}<div style="color:#587064">${small(progress)}</div></article>`;}).join('');
 }
 function renderCreditDetail(model,crTab){
   const me=state.me,R=model.records||[],E=model.events||[],s=(model.stats&&model.stats[me])||{};
@@ -200,8 +242,8 @@ function renderCreditDetail(model,crTab){
   if(crTab==='detail'){
     const list=R.filter(r=>r.from===me||r.to===me).map(r=>{
       const got=E.filter(e=>e.id===r.id&&e.open&&e.to===me);
-      const stars=got.length?got.map(e=>`${esc(e.stars)}星${(e.reasons||[]).length?`<br>异常：${e.reasons.map(esc).join('、')}`:''}`).join('<br>'):'待双评／无收评';
-      const status=r.complete?'已履约':r.defaulter?(r.defaulter===me?'本人违约':'对方违约'):'待履约';
+      const stars=got.length?got.map(e=>`${esc(e.stars)}星${(e.reasons||[]).length?`<br>异常：${e.reasons.map(esc).join('、')}`:''}`).join('<br>'):(r.complete||r.fulfilled)?'待双评／无收评':'不参与互评';
+      const status=r.defaulter?(r.defaulter===me?'本人违约':r.fulfilled===me?'已履约 · 对方违约':'对方违约'):r.complete?'已履约':'待履约';
       return row(`<b>${esc(r.item)}</b><br>${small(`#${esc(r.id)} · ${r.external?'广场':'模拟'} · ${status}`)}`,`<div style="text-align:right">${stars}</div>`);
     }).join('');
     return `<div class="sheet11" style="${css}"><b>本人订单（全部）</b><div style="margin-top:8px">${list||empty('暂无本人订单')}</div></div>`;
@@ -209,7 +251,7 @@ function renderCreditDetail(model,crTab){
   if(crTab==='audit'){
     const hits=E.filter(e=>e.open&&(e.reasons||[]).length);
     const list=hits.map(e=>{const r=R.find(x=>x.id===e.id);return row(`<b>#${esc(e.id)}</b><br>${small(`${r&&r.external?'广场':'模拟'} · ${esc(e.from)}→${esc(e.to)} · ${esc(e.stars)}星`)}`,small(e.reasons.map(esc).join('、')));}).join('');
-    return `<div class="sheet11" style="${css}"><b>异常复核</b><p>${small('模拟记录与本人双评，异常星级不计分。')}</p>${list||empty('暂无已公开命中事件')}</div>`;
+    return `<div class="sheet11" style="${css}"><b>异常复核</b><p>${small('仅展示模拟基准和本人双评。标记的星级不计分，履约记录保留。')}</p>${list||empty('暂无已公开命中事件')}</div>`;
   }
   const good=Number(s.good)||0,bad=Number(s.bad)||0,n=Number(s.count)||0,sum=Number(s.sum)||0,den=good+bad;
   return `
@@ -223,6 +265,8 @@ function renderCreditDetail(model,crTab){
   <p>履约 ${good}/${den}，完成 ${good} 单，本人违约 ${bad} 单，分母为 0 时履约率按 0</p>
   <p>有效收评 ${n} 份共 ${sum} 星，须双方已评且未命中异常，无有效收评按 3 星</p>
   <p>60 × ${den ? good + '/' + den : '0'} + 8 × ${n ? sum + '/' + n : '3'}，最终 ${s.score} 分</p>
+  <h4>履约与违约</h4>
+  <p>签收后双方各记一次履约。复核员明确认定违约时，责任方只记一次违约。另一方在放款时记履约，退款时不计。撤单、无人接单和超时均不自动记违约。</p>
   <h4>同伴互刷</h4>
   <p>同一对同伴同一方向，7 天内第 4 次提交起算异常</p>
   <h4>短时密评</h4>
@@ -230,7 +274,7 @@ function renderCreditDetail(model,crTab){
   <h4>复制好评</h4>
   <p>同一人 24 小时内相同五星评语，第 3 次提交起算异常。先去除空白和标点，英文忽略大小写，处理后至少 6 字符才比对</p>
   <p>均按提交时间滚动且含边界，重叠只排除一次，不扣履约</p>
-  <p>242 笔模拟加本人非样例签收单，仅限校园互助。80 分起优良，60 分起良好，40 分起一般，低于 40 分待提升。伙伴只看档位</p>
+  <p>242 笔模拟基准与本场互助记录，仅用于校园互助。80 分起优良，60 分起良好，40 分起一般，低于 40 分待提升。互助伙伴可见分数和档位，单方评语不公开。虚拟同学互助参与计分，预置演示单不计分。</p>
 </section>`;
 }
 function records(){
@@ -256,8 +300,8 @@ function messages(){
  const stamp=o=>Date.parse(o.events.at(-1)?.at)||o.created
  if(!personalOrders().some(o=>!o.talk)&&personalOrders().length)return ''
  return personalOrders().filter(o=>!o.talk).sort((a,b)=>stamp(b)-stamp(a)).map(o=>{
-  const tip=invitesMe(o)&&!o.refused.includes(state.me)&&o.stage==='open'?owner(o)+' 邀请你接单':o.events.at(-1)?.label||status(o)
-  return `<button type="button" class="sheet11 notice11" data-do="detail" data-id="${esc(o.id)}">${row('<b>'+esc(o.food)+'</b>',small(stamp11(o)))}<span>${esc(tip)}</span>${row(small(status(o)),'查看详情 ›')}</button>`
+  const tip=o.student?'虚拟同学 · '+o.ownerName+' · '+status(o):o.refused.includes(state.me)?'已拒绝':invitesMe(o)&&!o.refused.includes(state.me)&&o.stage==='open'?owner(o)+' 邀请你接单':o.events.at(-1)?.label||status(o)
+  return `<button type="button" class="sheet11 notice11" data-do="detail" data-id="${esc(o.id)}">${row('<b>'+esc(o.food)+'</b>',small(stamp11(o)))}<span>${esc(tip)}</span>${row(small(status(o)),o.refused.includes(state.me)?'已拒绝':o.stage==='accepted'?'核对':'查看详情 ›')}</button>`
  }).join('')||empty('还没有互助消息')
 }
 
@@ -281,7 +325,7 @@ function settings(){
  <div class="pair11">${selector('building11','我的宿舍楼',range(1,7,' 号楼'),p.building)}${selector('distance11','最多相隔',[ [0,'仅限同楼'],...range(1,6,' 栋') ],p.distance)}</div>
  <a class="bare" href="#week">我的课表与可接单时间 ›</a>
  <div class="pair11">${selector('min11','最低跑腿费',range(0,50,' 积分'),p.min)}${selector('maxDaily11','每日上限',range(1,20,' 单'),p.maxDaily)}</div>
- <div class="pair11">${selector('interest11','喜欢接',['带饭、取件','带饭','取件','捎物','陪伴','不限类型'].map(t=>[t,t]),read('tunt.find.types',p.interest||'带饭、取件'))}${selector('willing11','接单意愿',[[40,'较低'],[65,'一般'],[85,'积极']],p.willing??65)}</div>
+ ${Campus.typePicker('interest11',p.types11||read('tunt.find.types',p.interest||'带饭、取件'))}<div>${selector('willing11','接单意愿',[[40,'较低'],[65,'一般'],[85,'积极']],p.willing??65)}</div>
  ${btn('保存偏好','savePref','','primary wide')}</section>`+row('<h2>顺路提醒</h2>',btn('食堂定位 ›','locate'))+routeStatus()
 }
 const campusTime11=()=>new Date(Date.now()+8*3600000).toISOString().slice(11,16)
@@ -589,11 +633,12 @@ function reply(field){
 }
 function openPref(){page='pref';render(true)}
 async function savePref(){
- const cat=$('interest11').value
- const data={op:'settings',interest:cat==='不限类型'?myInfo().interest||'带饭':cat.split('、')[0],willing:Number($('willing11').value),enabled:$('enabled11').checked}
+ const cat=Campus.readTypes($('interest11'))
+ if(!cat)return
+ const data={op:'settings',types11:cat,interest:cat==='不限类型'?myInfo().interest||'带饭':cat.split('、')[0],willing:Number($('willing11').value),enabled:$('enabled11').checked}
  for(const k of ['building','min','maxDaily','distance'])data[k]=Number($(k+'11').value)
  data.start=0;data.end=24
- pending=true;++seq
+ pending=true
  try{const updated=await request(data);write('tunt.find.types',cat);setState(updated);if(location.hash==='#prefs'){location.hash=$('springBack')?.hash||'mine';return}page='location';previewDorm11='';render(true);notify('接单偏好已保存')}finally{pending=false}
 }
 
@@ -606,7 +651,7 @@ function steps11(stage,autoMatch=true){
 }
 const peers11=(s=state)=>(s?.people||[]).filter(p=>p.online&&p.id!==s?.me)
 function pairText(s=state){const on=peers11(s);return on.length?'在线伙伴 · '+on.map(p=>p.name).join('、'):'虚拟同学 · 20 人'}
-const sendLabel11=(s=state)=>peers11(s).length?'确认发给在线伙伴':'确认发给虚拟同学'
+const sendLabel11=()=>auto?'急需 · 立即派单':'普通 · 先问附近同学'
 function mealCard11(o){
  const title=mine(o)?(o.target?'指定 '+person(o.target):'我的发布'):owner(o)+' 的委托'
  const stateText=o.refused?.includes(state.me)?'已拒绝':status(o)
@@ -625,7 +670,7 @@ function home(){
    return `<div class="intro11"><h2>今天想吃点什么？</h2><small>${clock()?'今日 · 设备时间':'模拟时段'}</small></div>
    <div class="compose11"><textarea id="raw" aria-label="带饭委托" rows="3" maxlength="220" placeholder="餐品、地点、时间和跑腿费">${esc(line)}</textarea>
    <div class="choices">${btn('午餐','sample',example)}${btn('饮品','sample','帮我从一食堂带一杯冰美式，送到图书馆东门，16:30前到，跑腿费3积分')}${btn('早餐','sample','帮我从西区食堂带一份豆浆油条，送到1号楼南门，07:40前到，跑腿费3积分')}</div>
-   ${modes()}${direct&&target?row(small('邀请 '+person(target)),btn('换一位','choose')):''}${btn('整理任务卡 ↗','parse','','primary wide')}</div>`+
+   ${modes()}${btn('整理任务卡 ↗','parse','','primary wide')}</div>`+
    campusEntry11()+(gps.status.mode!=='off'?'<div id="route11"></div>':'')+
    (first?steps11(first.stage,first.auto)+'<h2>待跟进 · '+list.length+'</h2>'+card(first)+(list.length>1?btn('全部互助进度 ›','progress','','plain wide'):''):steps11('',auto)+row('',btn('查看互助进度 ›','progress')))
  }
@@ -633,12 +678,12 @@ function home(){
  const e=kind==='errand',open=state.orders.filter(o=>(o.kind||'meal')===kind&&involved(o)&&active(o))
  const a=e?[['快递','驿站公共柜台取快递，送到3号楼南门，今天18:00前，4积分，取件信息当面核对'],['教材','图书馆服务台取预约教材，送到2号楼南门，今天19:00前，4积分'],['打印','文印店取打印好的两份课件，送到图书馆东门，今天17:30前，5积分']]:[['午餐','二食堂一荤一素，送到3号楼南门，今天18:00前，5积分'],['饮品','一杯冰美式，送到图书馆东门，今天16:30前，2积分'],['早餐','一份豆浆油条，送到1号楼南门，明早07:40前，3积分']]
  return (e?row('<h2>顺路帮忙办件事</h2>',btn('分轮匹配 ↗','match15','','primary')):row('<h2>今天想吃点什么？</h2>'))+
- `<div class="compose11"><textarea id="raw" aria-label="${e?'顺路跑腿委托':'带饭委托'}" rows="2" maxlength="220" placeholder="${e?'事项、取件点、交接点、时间和积分；勿填真实取件码':'餐品、地点、时间和积分'}">${esc(line)}</textarea><div class="choices">${a.map(x=>btn(x[0],'sample',x[1])).join('')}</div>${modes()}${target&&direct?row(small('邀请 '+person(target)),btn('换一位','choose')):''}${btn('整理任务卡 ↗','parse','','primary wide')}</div>`+
+ `<div class="compose11"><textarea id="raw" aria-label="${e?'顺路跑腿委托':'带饭委托'}" rows="2" maxlength="220" placeholder="${e?'事项、取件点、交接点、时间和积分；勿填真实取件码':'餐品、地点、时间和积分'}">${esc(line)}</textarea><div class="choices">${a.map(x=>btn(x[0],'sample',x[1])).join('')}</div>${modes()}${btn('整理任务卡 ↗','parse','','primary wide')}</div>`+
  row('<h2>进行中</h2>')+(open.length?open.map(card).join(''):`<div class="welcome11">${row('<span>'+(e?'顺路帮同学搭把手':'顺路帮同学带份饭')+'</span>',btn('去接单 ›','square'))}</div>`)
 }
 function modes(){
- if(kind==='meal')return chips([['auto','让豚豚找'],['public','发布到广场'],['direct','指定伙伴']],direct?'direct':auto?'auto':'public','mode')+(auto&&!direct?'<small id="pairStatus">'+esc(pairText())+'</small>':'')
- return chips([['public','发布到广场'],['direct','指定伙伴']],direct?'direct':'public','mode')}
+ return chips([['auto','急需 · 分轮扩圈'],['public','普通 · 无人接进广场']],auto?'auto':'public','mode')
+}
 function fields(t,offer=false){
  if((offer?getOrder(orderId)?.kind:kind)!=='errand')return mealFields11(t,offer)
  const e=(offer?t.kind:kind)==='errand',input=(label,id,type,value,attrs='')=>`<label>${label}<input id="${id}" type="${type}" value="${esc(value)}" ${attrs}></label>`
@@ -655,18 +700,18 @@ function compose(){
   const ok=r=>{const p=byId(r.id)||r;return r.id!==state.me&&p.available!==false&&p.free!==false&&!p.unavailable&&!p.busy&&p.status!=='busy'}
   rankList=(window.rank(form,prefs())||[]).filter(ok).slice(0,3)
  }
- const rec=e?`<section class="sheet11">${row('<h3>顺路伙伴</h3>',btn('刷新推荐','rerank'))}${rankList.length?rankList.map(r=>row('<span>'+esc(r.name)+' '+small(r.near+' · '+r.score+'分')+'</span>',btn('指定','pick',r.id))).join(''):empty('暂无可用伙伴')}${btn('分轮询问 · 每轮最多 3 人 ↗','match15','','plain wide')}</section>`:''
- return row('<h2>'+(e?'核对顺路跑腿':'核对带饭请求')+'</h2>',btn('返回修改','back'))+`<div class="compose11">${modes()}${direct?row('<strong>'+esc(target?person(target):'未选择伙伴')+'</strong>',btn(target?'更换伙伴 ›':'选择伙伴 ›','choose')):''}${fields(form)}${e?rec:taskMap11(form,true)}<label class="consent11"><input id="approve" type="checkbox">同意共享上述地点、约定见面并冻结积分</label>${btn(direct?'发送指定邀请':!e&&auto?sendLabel11():'确认发布到广场','publish','','primary wide')}</div>`
+ const rec=e?`<section class="sheet11">${row('<h3>顺路伙伴</h3>',btn('刷新推荐','rerank'))}${rankList.length?rankList.map(r=>row('<span>'+esc(r.name)+' '+small(r.near+' · '+r.score+'分')+'</span>',btn(Spring.partners.starred(r.id)?'已星标':'星标','pick',r.id))).join(''):empty('暂无可用伙伴')}${btn('分轮询问 · 每轮最多 3 人 ↗','match15','','plain wide')}</section>`:''
+ return row('<h2>'+(e?'核对顺路跑腿':'核对带饭请求')+'</h2>',btn('返回修改','back'))+`<div class="compose11">${modes()}${fields(form)}${e?rec:taskMap11(form,true)}<label class="consent11"><input id="approve" type="checkbox">同意共享上述地点、约定见面并冻结积分</label>${btn(sendLabel11(),'publish','','primary wide')}</div>`
 }
 
 function peerScore(id){
- const score=state.people.find(p=>p.id===id)?.credit
+ const score=Spring.partners.creditText(state.people.find(p=>p.id===id))
  return score?'<span class="trust14">信用 '+score+'</span>':''
 }
 function mailbox(){
- const rows=state.inquiries||[]
- if(!rows.length)return ''
- return '<section class="mail12"><h3>资料问询</h3>'+rows.map(q=>{
+ const rows=state.inquiries||[],invites=window.Diary16?.pending(state.appointments)||''
+ if(!rows.length)return invites
+ return invites+'<section class="mail12"><h3>资料问询</h3>'+rows.map(q=>{
  const received=q.to===state.me,other=received?q.from:q.to
  const who=person(other),key=Guard12.fields.find(f=>f.key===q.field)?.label
  const response=q.status==='pending'?(received?'<div class="flex"><small>仅本次 · '+esc(Guard12.infoValue(q.field,state.people.find(p=>p.id===state.me)))+'</small>'+btn('保密','declineInfo',q.id)+btn('同意','allowInfo',q.id,'primary')+'</div>':'<small>待对方确认</small>'):'<p>'+esc(q.status==='private'?'不透露':q.answer)+'</p>'
@@ -692,7 +737,7 @@ async function pickOne(){
  const fresh=await request({op:'list'})
  setState(fresh)
  if(!smartList().some(m=>taskKey(m.o)===key))throw Error('订单状态有变化，请重新选择')
- picked={key,choice}
+ await Campus.negotiate(selected.o)
  }finally{picking=false;if(tab==='square'&&page==='main')render()}
 }
 
@@ -701,15 +746,15 @@ function smartList(){
  const me=state?.people?.find(p=>p.id===state.me)
  if(!me)return []
  const privacy=privacyNow()
- return state.orders.filter(o=>!o.talk&&o.owner!==state.me&&o.stage==='open'&&!o.refused.includes(state.me)&&!privacy.blocked.includes(o.owner)&&
+ return state.orders.filter(o=>(!o.seed||o.student)&&!o.talk&&(!o.onHold||!o.seed)&&o.owner!==state.me&&o.stage==='open'&&!o.refused.includes(state.me)&&!privacy.blocked.includes(o.owner)&&
  (!o.target||o.target===state.me)&&(!o.auto||invitesMe(o))&&
- (!(o.target||o.auto)||(o.inbox11?.taskId===o.id&&o.inbox11.to===state.me&&o.inbox11.from===o.owner&&Protocol11.validate([o.inbox11]).ok))&&!MealSquare.reason(state,{...o,auto:true},state.me)&&Guard12.required(o,'helper').every(k=>privacy[k]!==false))
+ (!(o.target||o.auto)||(Protocol11.validInvite(o.inbox11,o,state.me)))&&!MealSquare.reason(state,{...o,auto:true},state.me)&&Guard12.required(o,'helper').every(k=>privacy[k]!==false))
  .map(o=>{
  const info=rank.score({...me,interest:Guard12.infoValue('likes',me),willing:me.willing??55+Number(me.id.slice(1))*7%36},o,{credit:state.creditScores})
- const trust=state.people.find(p=>p.id===o.owner)?.credit
+ const trust=state.people.find(p=>p.id===(o.student||o.owner))?.helpScore
  const score=info.parts[0]+info.parts[1]+info.parts[2]+(Number.isFinite(trust)?Math.round(trust/5):0)
- const why=[info.near,'时段合适',info.like?'符合偏好':o.fee+' 积分达标',trust?'对方信用 '+trust:''].filter(Boolean).join(' · ')
- return {o,score,why,summary:{category:rank.interest(o.food),fee:o.fee,like:info.like,distance:info.distance===null?'未知':info.distance<2?'近':info.distance<4?'中':'远'}}
+ const why=[info.near,'时段合适',info.like?'符合偏好':o.fee+' 积分达标',Number.isFinite(trust)?'对方信用 '+trust+' 分':''].filter(Boolean).join(' · ')
+ return {o,score,why,summary:{category:rank.category(o),fee:o.fee,like:info.like,distance:info.distance===null?'未知':info.distance<2?'近':info.distance<4?'中':'远'}}
  }).sort((a,b)=>b.score-a.score||b.o.created-a.o.created)
 }
 function square(){
@@ -753,10 +798,10 @@ function members(pick=false){
  const people=state.people.filter(p=>p.id!==state.me&&!prefs().blocked.includes(p.id)).sort((a,b)=>Number(b.online)-Number(a.online))
  const groups=[['free','可接单'],['taken','已接单'],['passed','拒绝接单']]
  const shown=people.filter(p=>(term?p.name.includes(term)||p.id.includes(term.toUpperCase()):memberState(p)===section))
- return (pick?row('<h2>指定伙伴</h2>',btn('返回','finishPick')):'')+
+ return (pick?row('<h2>星标朋友</h2>',btn('返回','finishPick')):'')+
  chips(groups.map(([k,t])=>[k,t+' '+people.filter(p=>memberState(p)===k).length]),section,'section')+
  `<input type="search" autocomplete="off" id="query11" placeholder="搜索所有伙伴的昵称" aria-label="搜索所有伙伴的昵称" value="${esc(term)}"><div class="roster11">`+
- (shown.slice(0,limit).map(p=>`<div class="mr member">${personIcon(p.id)}<div class="stretch"><strong>${esc(p.name)}</strong> ${peerScore(p.id)}<br>${small((p.online?'在线':p.registered?'离线':p.style+'型')+' · '+p.min+' 分起')}</div>${btn(pick?'选择':'邀请',pick?'pick':'invite',p.id,'plain')}${!pick&&p.online?'<div class="ask12"><select id="ask-'+esc(p.id)+'" aria-label="询问'+esc(p.name)+'的资料">'+Guard12.fields.map(f=>'<option value="'+f.key+'">'+f.label+'</option>').join('')+'</select>'+btn('问一问','askInfo',p.id)+'</div>':''}</div>`).join('')||empty(term?'没有找到这位伙伴':section==='taken'?'还没有伙伴接单':section==='passed'?'暂时没有人拒单':'暂无可接单的伙伴'))+
+ (shown.slice(0,limit).map(p=>`<div class="mr member">${personIcon(p.id)}<div class="stretch"><strong>${esc(p.name)}</strong> ${peerScore(p.id)}<br>${small((p.online?'在线':p.registered?'离线':p.style+'型')+' · '+p.min+' 分起')}</div>${btn(Spring.partners.starred(p.id)?'已星标':'星标',pick?'pick':'invite',p.id,'plain')}${!pick&&p.online?'<div class="ask12"><select id="ask-'+esc(p.id)+'" aria-label="询问'+esc(p.name)+'的资料">'+Guard12.fields.map(f=>'<option value="'+f.key+'">'+f.label+'</option>').join('')+'</select>'+btn('问一问','askInfo',p.id)+'</div>':''}</div>`).join('')||empty(term?'没有找到这位伙伴':section==='taken'?'还没有伙伴接单':section==='passed'?'暂时没有人拒单':'暂无可接单的伙伴'))+
  (shown.length>limit?btn('展开更多','more','','plain wide'):'')+'</div>'
 }
 function candidates(o){
@@ -863,8 +908,8 @@ let kind='meal'
 const samples={meal:example,errand:'教材中心取教材，送到图书馆门口，16:30前到，跑腿费5积分'},drafts={meal:{line,form},errand:{line:samples.errand,form:null}}
 function remember(s){window.captureJournal?.(s)}
 window.syncJournal=async()=>{
- const snapshot=await request({op:'list'})
- remember(snapshot)
+ await refreshPage()
+ if(location.hash==='#diary')window.Diary16?.schedule()
 }
 function render(top=false){
  if($('navMap11')?.open&&!top)return
@@ -914,18 +959,16 @@ window.openOrders=key=>{
  const order=/^order-.+/.test(key),mine=['history','points','reviews'].includes(key),valid=order||mine||['week','privacy','prefs','meal','errand','square','people','inbox'].includes(key),drafting=page==='compose'
  if(drafting){capture();drafts[kind]={line,form}}
  if(key!=='square')picked=null
- if(!valid){Campus.leave();++seq;app.hidden=true;app.replaceChildren();return false}
+ if(!valid){Campus.leave();app.hidden=true;app.replaceChildren();return false}
  app.hidden=false
  page='main';panel='';scope='all';term='';section='free';limit=5;filter='fit';sort='smart';zone='';orderId='';quote=null;sim='';round=0
  if(key!=='errand'){reload15=false;spSession.removeItem(resume15)}
  if(key==='meal'||key==='errand'){
   tab='home'
   if(kind!==key){if(!drafting)drafts[kind]={line,form};kind=key;line=drafts[kind].line;form=drafts[kind].form}
-  target='';direct=false;auto=kind==='meal'
-  const who=spSession.getItem('campus.invitee')
+  auto=kind==='meal'
   spSession.removeItem('campus.invitee')
-  if(who){target=who;direct=true;auto=false}
-  if(key==='errand'&&!who){
+  if(key==='errand'){
    try{
     const saved=reload15?JSON.parse(spSession.getItem(resume15)):null
     const source=JSON.parse(spSession.getItem('campus.match15'))||saved?.source
@@ -935,8 +978,8 @@ window.openOrders=key=>{
      line=source.line||line
      form=source.compose?draftFrom(source.draft):null
      if(r?.task&&r.key===source.key&&/^D\d{2}$/.test(r.id)&&!prefs().blocked.includes(r.id)){
-      form=draftFrom(r.task);target=r.id;direct=true
-      matchPreview={rounds:r.rounds,who:target,data:JSON.stringify(form)}
+      form=draftFrom(r.task);auto=true
+      matchPreview={rounds:r.rounds,who:r.id,data:JSON.stringify(form)}
      }
      rankForm=null;drafts.errand={line,form}
      if(form)page='compose'
@@ -956,7 +999,7 @@ window.openOrders=key=>{
  if(state)render(true)
  else if(page==='compose')app.replaceChildren()
  else app.innerHTML='<p>加载中…</p>'
- void refresh(true)
+ void refreshPage()
  return true
 }
 function goOrder(id){
@@ -1043,7 +1086,7 @@ async function click(action,id,viaRoute=false){
  if(action==='answer')return reply(id)
  if(action==='editRaw'){form=null;return navigate('home')}
  if(action==='manual'){page='compose';render(true);return}
- if(action==='mode'){auto=id==='auto';direct=id==='direct';if(!direct)target='';render();return}
+ if(action==='mode'){auto=id==='auto';render();return}
  if(action==='progress'){location.hash='inbox';return}
  if(action==='square')return navigate('square')
  if(action==='personal'){
@@ -1071,25 +1114,16 @@ async function click(action,id,viaRoute=false){
   const raw=line.trim(),source=kind,next=await readCard(raw);if(app.hidden||source!==kind||tab!=='home')return
   form=draftFrom(next);if(kind==='errand')form.pickup=raw.match(/^(?:请|帮我|麻烦|到|去|从|在)*([^，,。]{2,18}?)(?:取|拿|领取)/)?.[1]||'';page='compose';render(true);return
  }
- if(action==='choose'||action==='publish'&&direct&&!target){
-  page='pick';section='free';term='';limit=5;render(true);return
+ if(action==='pick'||action==='invite'){
+  Spring.partners.toggle(id);auto=true;render();return
  }
- if(action==='finishPick'){page=form?'compose':'main';render(true);return}
- if(action==='invite'){spSession.setItem('campus.invitee',id);location.hash='post';return}
- if(action==='pick'){auto=false;direct=true;target=id;tab='home';page=form?'compose':'main';render(true);return}
  if(action==='publish'){
   invalid(form)
   if(!$('approve').checked)throw Error('请先确认地点、见面和积分授权')
   const {building,blocked,limit}=prefs()
   if(kind==='errand'&&!form.pickup)throw Error('请填写取件点')
-  if(kind==='meal'){
-    if(direct&&rule(form,target))throw Error(person(target)+' · '+rule(form,target))
-    const smart=auto&&!direct,to=direct?target:''
-    await act('publish',{...form,kind,auto:smart,...(smart?{virtualOnly:!peers11().length}:{}),timeMode:clock()?'today':'demo',building,blocked,limit,requestId:draftId([kind,smart,to,form]),target:to},smart?'委托已提交':direct?'已发送指定邀请':'已发布到请求广场')
-    return
-  }
-  const preview=direct&&matchPreview?.who===target&&matchPreview.data===JSON.stringify(form)?matchPreview.rounds:undefined
-  await act('publish',{...form,kind,building,blocked,limit,preview,requestId:draftId([kind,false,direct?target:'',form]),target:direct?target:''},direct?'已发送指定邀请':'已发布到请求广场');return
+  const urgency=auto?'urgent':'normal',stars=Spring.partners.favorites()
+  await act('publish',{...form,kind,auto:true,urgency,target:'',stars,timeMode:clock()?'today':'demo',building,blocked,limit,requestId:draftId([kind,urgency,stars,form])},'委托已提交');return
  }
  if(action==='detail'&&window.Spring){location.hash='order-'+id;return}
  if(action==='detail')return goOrder(id)
@@ -1106,6 +1140,7 @@ async function click(action,id,viaRoute=false){
   quote={...o.proposal,canteen:o.canteen,dorm:o.dorm};quoteRev=o.rev;page='quote';render(true);return
  }
  if(action==='take'||action==='sim'){
+  if(action==='take'&&window.Spring)return Campus.negotiate(getOrder(id))
   if(action==='take'){originTab=tab;orderId=id}
   const req=getOrder(orderId)
   if(!req||req.stage!=='open')return goOrder(orderId)
@@ -1117,6 +1152,7 @@ async function click(action,id,viaRoute=false){
  }
  if(!o){navigate(tab);throw Error('已被接走或撤回，请重新选择')}
  if(action==='orderBack'){fromRoute=false;return goOrder(o.id)}
+ if(action==='makePublic')return act('makePublic',{rev:o.rev},'已转入广场')
  if(action==='expand')return act('next',{rev:o.rev},'已询问下一组伙伴')
  if(action==='next'){round++;render();return}
  if(action==='offer'){
@@ -1130,7 +1166,7 @@ async function click(action,id,viaRoute=false){
  if(action==='export')return export11(o)
  if(['accept','reject','deliver','receive','simulateDeliver','cancel','pass'].includes(action)){
   if(action==='accept')invalid(o.proposal)
-  return act(action,{rev:o.rev},({pass:'已拒绝接单',cancel:'已撤回并退回积分',receive:'签收成功，已结算',deliver:o.seed?'已签收，积分已到账':'已通知发起人'})[action]||'已更新')
+  return act(action,{rev:o.rev},({pass:'已拒绝接单',cancel:'已撤回并退回积分',receive:'签收成功，已支付 '+o.fee+' 积分',simulateDeliver:'模拟已送达',deliver:o.student?'已送达，等待虚拟同学签收':o.seed?'已签收，积分已到账':'已通知发起人'})[action]||'已更新')
  }
 }
 app.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||pending)return;click(b.dataset.do,b.dataset.id).catch(err=>notify(err.message))})
@@ -1178,17 +1214,17 @@ function readCard(raw){
 Campus.bind({data:()=>state,notify,smartList,read,write,privacyNow,refresh,
  async send(data){
    if(pending)throw Error('请稍后再试')
-   pending=true;++seq
+   pending=true
    try{const next=await request(data);setState(next);return next}
    finally{pending=false}
  }})
 if(window.Spring)Spring.bind({
  request, prefs, smartList, invalid, setState, decodeDorm, draftId, clearDraftId,
- data:()=>state, notify, act, click,
+ data:()=>state, notify, act, click, refreshPage,
  show:()=>render(), refresh,
  settings(){tab='people';page='pref';render(true)}
 })
-const tick=()=>{if(!pending&&(!document.hidden||window.Spring))refresh()}
+const tick=()=>{if(!pending&&!document.hidden)void refreshPage()}
 document.addEventListener('visibilitychange',()=>{updateRoute();tick()})
 app.addEventListener('focusin',()=>updateRoute())
 app.addEventListener('focusout',()=>setTimeout(updateRoute,50))

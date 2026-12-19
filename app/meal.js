@@ -5,7 +5,7 @@ const btn=(text,op,primary=true)=>'<button class="full '+(primary?'hot':'')+'" d
 const details=t=>'<div class="sum"><b>'+esc(t.food)+'</b><br>'+esc(t.place)+'　'+esc(t.time)+' 前　'+esc(t.fee)+' 积分</div>'
 const fields=(t,lock=false)=>'<div class="grid">'+['food','place','time','fee'].map((key,i)=>'<label>'+['餐品','交接地点','送达期限','虚拟积分'][i]+'<input id="'+key+'" type="'+['text','text','time','number'][i]+'" value="'+esc(t[key])+'" maxlength="'+[80,50,5,2][i]+'" '+(lock&&!i?'readonly':'')+'></label>').join('')+'</div>'
 const person=r=>'<div class="slot"><b>'+r.name+'</b>　'+r.style+'型'+(r.building?' · '+r.building+' 号楼':'')+'<br><small>'+r.start+':00 – '+r.end+':00　'+r.min+' 积分起</small></div>'
-let activeMealTab='home',group='ready',selected='',seat=1,query=''
+let activeMealTab='home',group='ready',query=''
 const peoplePage=document.createElement('section')
 peoplePage.id='mealPeople'
 peoplePage.hidden=true
@@ -13,26 +13,14 @@ $('workArea').append(peoplePage)
 const look=document.createElement('style')
 look.textContent='#mealPeople [role=tablist]{display:flex;gap:3px;background:#f1ede4;border-radius:22px;padding:4px;margin:10px 0 14px}#mealPeople [role=tab]{flex:1;border:0;padding:7px 0;color:#786c60;background:transparent;font:500 13px N;border-radius:21px}#mealPeople [role=tab][aria-selected=true]{color:var(--sea);background:white;box-shadow:0 1px 5px #49301114}#mealPeople .mate{background:white;border:1px solid var(--line);padding:14px;border-radius:17px;margin:8px 0}#mealPeople .mate .tiny{color:var(--sea);background:var(--pale);border:0}#mealPeople .mate b{margin-right:7px}#mealPeople .mate .who{flex:1;min-width:120px}#mealPeople .hint{padding:26px 0;text-align:center;color:var(--sub);font-size:14px}#mealPeople input{padding:9px 14px;background:#fffefa;margin-bottom:4px}.liveRoute{display:grid;grid-template-columns:1fr 1fr;gap:8px}.liveRoute button{font-size:14px;color:var(--sea);padding:11px 4px}.liveRoute button[aria-pressed=true]{border-color:var(--sea);background:var(--pale)}#mealTarget{padding:12px 14px;background:#fff5e4;border-radius:15px}#mealTarget button{font-size:13px;color:var(--sea)}#mealTarget select{font-size:13px;padding:6px 10px}'
 document.head.append(look)
-const selectedMate=()=>s.roster.find(r=>r.id===selected)
 const readCard=()=>({food:$('food').value,place:$('place').value,time:$('time').value,fee:$('fee').valueAsNumber})
 function changeTab(key){
  const tab=document.querySelector('[data-meal-tab="'+key+'"]')
  if(tab)tab.click()
  else window.mealTab(key)
 }
-function updateTarget(){
- const box=$('mealTarget'),r=selectedMate()
- if(!box)return
- box.hidden=!r
- if(r)box.innerHTML='<div class="flex"><b>'+esc(r.name)+'</b><select id="seatChoice" aria-label="指定接单席位"><option value="1">伙伴 A 确认</option><option value="2">伙伴 B 确认</option></select><button class="bare" data-op="unselect">改回匹配</button></div>'
- if(r)$('seatChoice').value=String(seat)
- const ask=document.querySelector('#app [data-op=ask]')
- if(ask)ask.textContent=r?'确认交接与积分，仅邀请'+r.name:ask.dataset.label
- const picker=document.querySelector('#app [data-op=choose]')
- if(picker){picker.textContent=r?'更换指定伙伴':'指定伙伴';picker.setAttribute('aria-pressed',String(!!r))}
-}
 function routeOptions(){
- return '<div class="liveRoute"><button data-op="publish">发布到广场 ↗</button><button data-op="choose">指定伙伴</button></div><div id="mealTarget" hidden></div>'
+ return '<div class="liveRoute"><button data-op="publish">发布到广场 ↗</button><a href="/#spring-stars">管理星标朋友</a></div>'
 }
 function listPeople(){
  if(!s||activeMealTab!=='people')return
@@ -57,9 +45,8 @@ function listPeople(){
  const body=filter.map(r=>{
   const incompatible=group==='filtered'
   const waiting=s.stage===2&&s.members.some(m=>m.id===r.id)
-  const status=group==='declined'?'已婉拒':group==='accepted'?['待确认','配送中','已送到','互评中','已完成'][s.stage-3]:waiting?'待回复':incompatible?'条件不符':'可接单'
-  const pick=!s.role&&s.stage<2&&group==='ready'&&!incompatible
-  return '<div class="flex mate"><div class="who"><b>'+esc(r.name)+'</b><small>'+esc(r.style)+'型'+(r.building?' · '+r.building+' 号楼':'')+'</small><br><small>'+r.start+':00 – '+r.end+':00　'+r.min+' 积分起</small></div>'+(pick?'<button class="tiny" data-pick="'+r.id+'">'+(r.id===selected?'已指定':'指定邀请')+'</button>':'<small>'+status+'</small>')+'</div>'
+  const status=group==='declined'?'已拒绝':group==='accepted'?['待确认','配送中','已送到','互评中','已完成'][s.stage-3]:waiting?'待回复':incompatible?'条件不符':'可接单'
+  return '<div class="flex mate"><div class="who"><b>'+esc(r.name)+'</b><small>'+esc(r.style)+'型'+(r.building?' · '+r.building+' 号楼':'')+'</small><br><small>'+r.start+':00 – '+r.end+':00　'+r.min+' 积分起</small></div>'+'<small>'+status+'</small>'+'</div>'
  }).join('')
  box.innerHTML=body||'<p class="hint">'+(query?'没有匹配的伙伴':s.role&&!s.me?'暂无邀请':group==='accepted'?'还没有人接单':group==='declined'?'还没有人拒绝':'暂无可接单伙伴')+'</p>'
 }
@@ -91,15 +78,13 @@ window.mealTab=key=>{
   $('mateSearch').value=query
   $('mateSearch').oninput=e=>{query=e.target.value;listPeople()}
   listPeople()
- }else updateTarget()
+ }
  window.scrollTo(0,0)
 }
 peoplePage.onclick=e=>{
  const b=e.target.closest('button');if(!b||!s)return
  if(b.dataset.group){group=b.dataset.group;query='';$('mateSearch').value='';listPeople()}
- if(b.dataset.pick&&s.stage<2&&!s.role){selected=b.dataset.pick;changeTab('home')}
 }
-$('app').addEventListener('change',e=>{if(e.target.id==='seatChoice')seat=+e.target.value})
 function form(){
  if(s.caseNote)return '<b>人工复核中 · 积分保持冻结</b>'
  if(s.stage===8)return '<b>争议已处理 · 已退回积分</b>'
@@ -117,7 +102,7 @@ function form(){
  }else{
   if(k===0)return '<div class="flex intro"><h2>今天想吃点什么？</h2><button class="bare" data-op="people">我的伙伴</button></div><div class="write"><textarea aria-label="委托" id="line" rows="2" maxlength="220">'+esc(s.example)+'</textarea><div class="flex" id="mealAct"><button class="hot" data-op="parse">整理任务卡 ↗</button></div></div><div class="snacks">'+['热干面','鸡腿饭','水果沙拉','鲜豆浆'].map(food=>'<button data-dish="'+food+'">'+food+'</button>').join('')+'</div>'+routeOptions()
   if(k===1)return '<h2>核对任务卡</h2>'+fields(task)+routeOptions()+btn('同意见面、共享交接点并冻结积分','ask')
-  if(k===2)return details(task)+'<h2>'+(s.target?'指定邀请':'第 '+(s.round+1)+' 轮候选')+'</h2>'+s.members.map((r,i)=>'<div><small>伙伴 '+((s.target?s.seat===2:i)?'B':'A')+(s.refused.includes(r.id)?' · 已婉拒':' · 待回复')+'</small>'+person(r)+'<small>'+esc(s.rank.find(x=>x.id===r.id)?.reason)+'</small></div>').join('')+(s.more?btn('换一组','next',false):'')+btn(s.target?'更换伙伴或修改委托':'修改委托','edit',false)
+  if(k===2)return details(task)+'<h2>'+(s.target?'历史邀请':'第 '+(s.round+1)+' 轮候选')+'</h2>'+s.members.map((r,i)=>'<div><small>伙伴 '+((s.target?s.seat===2:i)?'B':'A')+(s.refused.includes(r.id)?' · 已婉拒':' · 待回复')+'</small>'+person(r)+'<small>'+esc(s.rank.find(x=>x.id===r.id)?.reason)+'</small></div>').join('')+(s.more?btn('换一组','next',false):'')+btn(s.target?'更换伙伴或修改委托':'修改委托','edit',false)
   if(k===3)return '<small>原要求</small>'+details(task)+'<b>'+helper.name+' 的提议</b>'+details(proposal)+btn('同意见面时间、地点及积分','accept')+btn('不同意，返回候选','reject',false)
   if(k===4)return details(task)+helper.name+' · 配送中'
   if(k===5)return details(task)+btn('确认收到餐品','receive')
@@ -132,7 +117,7 @@ function render(){
  $('app').innerHTML='<div class="box stack">'+form()+'</div>'+(s.events.length?'<div class="box"><div class="flex"><b>协商记录</b><button class="tiny" data-op="log">消息 '+s.events.length+'</button></div>'+s.events.filter(e=>e.label).reverse().map(e=>'<div class="bubble"><small>'+new Date(e.at).toTimeString().slice(0,5)+'</small><span>'+esc(e.label)+'</span></div>').join('')+'</div>':'')
  const ask=document.querySelector('#app [data-op=ask]')
  if(ask)ask.dataset.label=ask.textContent
- updateTarget();listPeople();myRoom()
+ listPeople();myRoom()
 }
 async function sync(action){
  if(hold){
@@ -146,7 +131,6 @@ async function sync(action){
   const data={action,id:s?.id,rev:s?.rev}
   if(action==='parse')data.line=$('line').value
   if(['offer','ask'].includes(action))data.card=readCard()
-  if(action==='ask'&&selected){data.target=selected;data.seat=seat}
   if(action==='rate'){data.stars=+$('stars').value;data.note=$('note').value}
   if(!s||action)await window.syncOwner()
   const r=await fetch(action?'/api/act':'/api/state',{method:action?'POST':'GET',headers:{'X-Role':token,'Content-Type':'application/json'},body:action?JSON.stringify(data):undefined,signal:AbortSignal.timeout(5500)})
@@ -157,7 +141,6 @@ async function sync(action){
   if(x.rev!==s?.rev||x.id!==s?.id){
    const keep=s?.stage===x.stage&&s.id===x.id&&s.me?.id===x.me?.id?[...document.querySelectorAll('#app input,#app select')].map(e=>[e.id,e.value]):[]
    if(x.id!==s?.id){group='ready';query='';if($('mateSearch'))$('mateSearch').value=''}
-   if(x.id!==s?.id||x.stage===2||x.stage===1&&s?.stage>=2){selected='';seat=1}
    s=x;render();window.syncOwner().catch(()=>{});for(const [id,v] of keep)if($(id))$(id).value=v
   }
  }catch(e){
@@ -171,12 +154,8 @@ document.onclick=e=>{
  const a=e.target.closest('[data-op]')?.dataset.op
  if(!a)return
  if(!s)return
- if(a==='people'||a==='choose'){
-  if(a==='choose'){group='ready';query=''}
-  return changeTab('people')
- }
+ if(a==='people')return changeTab('people')
  if(a==='toMeal')return changeTab('home')
- if(a==='unselect'){selected='';return updateTarget()}
  if(a==='publish')return window.openMealSquareDraft(s.stage===0?{line:$('line').value}:readCard())
  if(a==='panel')return $('app').scrollIntoView({block:'start'})
  if(a==='close')return $('dlg').close()

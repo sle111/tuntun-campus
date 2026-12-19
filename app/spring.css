@@ -302,7 +302,6 @@
 .spring .pairArt{display:flex;position:relative;align-items:center;gap:3px}
 .spring .pathDot{font-weight:bold;letter-spacing:1px;color:#c19048;font-size:15px}
 .spring .pairBody b{font-size:14px}
-.spring .pairBody p{font-size:13px;color:var(--m);line-height:1.55;margin-top:3px}
 .spring .pick{padding-top:12px;border-top:1px solid #f1eade;font-size:14px}
 .spring .pick .row{color:var(--m);font-size:13px}
 .spring .authBox{padding:20px 0 3px;margin:auto 0 0}
@@ -405,7 +404,6 @@
 .spring .pairBody{margin:21px 0;gap:16px}
 .spring .pairArt{gap:4px}
 .spring .tNums{padding-block:14px 22px}
-.spring .pairBody p{font-size:13px;line-height:1.65}
 .spring .pairBody b{font-size:15px}
 .spring #routeBack:not(:empty)+#feed>.collapsed{display:none}
 .spring #routeBack:not(:empty)+#feed{mask-image:linear-gradient(transparent,#000 13px)}
@@ -439,8 +437,15 @@ body .phone>header #title{flex:1;text-align:left;font-size:19px;color:#175b43}#t
 #nav a[aria-current]{color:var(--sea);font-weight:bold}#nav a .icon{width:23px;height:23px;stroke-width:1.75}#nav a[aria-current] .icon{fill:#dceee1}
 #nav a[href="#post"]::before{width:38px;height:38px;flex-basis:38px;margin-top:-10px;background:#1b7d56!important;box-shadow:0 3px 7px #28604f26;border:2px solid #fffcf6}
 .spring .sky h1{font-size:18px;color:#176342;letter-spacing:1px}.spring .sky .title{gap:6px}
-.spring .sky .balance{gap:5px}.spring .sky #pet:has(.portrait){border-radius:50% 42% 18% 45%;height:66%;width:40%;right:4%;bottom:4%;display:grid;place-content:center;background:radial-gradient(ellipse,#ffedc6 60%,#fcecdba6 98%);backdrop-filter:blur(19px)}
-#pet .portrait{width:calc(var(--full)*.42);height:calc(var(--full)*.42)}
+.spring .sky .balance{gap:5px}/* The campus backdrop has a fixed mascot on the right. Only show the landscape. */
+.spring .sky .scenery{mask-image:linear-gradient(90deg,#000 44%,transparent 55%),linear-gradient(transparent,#000 10%,#000 92%,transparent);mask-composite:intersect}
+.spring .sky #pet{width:43%;height:auto;aspect-ratio:1;right:2%;bottom:6%;display:block;isolation:isolate}
+.spring .sky #pet .portrait{width:100%;height:100%;display:grid;place-items:center}
+.spring .sky #pet canvas{border-radius:0;mask-image:none;mix-blend-mode:normal;filter:drop-shadow(0 5px 4px rgb(42 25 12 / 13%))}
+.spring .sky #pet .patStar{filter:drop-shadow(0 1px 2px #76401230)}
+.spring .sky .salute{width:48%;max-width:48%}
+.spring .sky .salute p{max-width:100%;overflow-wrap:anywhere;text-wrap:pretty}
+
 .spring #springRaw{font-family:N,sans-serif;box-shadow:none}
 .spring .person{display:flex;align-items:center;gap:11px;min-height:64px;padding:10px 0;border-bottom:1px solid #f1e8d9;text-align:left;width:100%}.spring .person small{display:block}.spring .person .amt{white-space:nowrap}
 .spring .grow{flex:1;min-width:0}
@@ -557,10 +562,6 @@ body .phone #app:has(#campusMount){margin:0;padding:0;max-width:none}
 #app .campus .talkNotice11 p{margin:10px 0 14px;font-size:14px}
 
 #campusMount .talkNotice11{padding:15px 16px;margin:0 0 12px}#campusMount .talkNotice11 p{margin:10px 0 14px;font-size:14px}
-#journal .meetList16{margin:8px 0 14px;padding:12px 15px;background:#f1f6e9;border-radius:18px;color:#224b3d}
-#journal .meetList16 .flex{display:flex;align-items:center;justify-content:space-between}
-#journal .meetList16 .hot{padding:8px 16px;font-size:14px;border-radius:22px}
-#journal .meetList16 .jEntry{margin:9px 0 0}
 .spring .meetForm{display:grid;gap:14px;min-width:0;padding-bottom:8px}
 .spring .meetForm .row{justify-content:space-between}
 .spring .meetForm output{color:#943b25}
@@ -568,3 +569,75 @@ body .phone #app:has(#campusMount){margin:0;padding:0;max-width:none}
 .spring .meetNote.mine{justify-self:end;background:#e1f1df}
 .spring .meetNote small{color:#5f7257}
 
+
+#app .chat .speech .offerLine{display:block;font-size:13px;font-weight:650;line-height:1.55;margin-top:6px;padding-top:5px;border-top:1px solid #77988544;color:var(--deep);overflow-wrap:anywhere}
+#app .chat .speech .name{gap:7px;flex-wrap:wrap}
+#app .chat .speech .name small{font-size:11px}
+#app .chat .speech .bubble{padding:10px 13px}
+#app .spring .talkCard .moreTalk11{font-size:12px;font-weight:500;min-height:34px;padding:5px 7px;text-decoration:underline;text-underline-offset:3px}
+#app .spring .talkCard .dealBtns .btn{flex:1}
+
+#prefs .petPrompt{display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px;font-size:15px}
+#petPrompt{display:block;box-sizing:border-box;width:100%;padding:12px 14px;resize:vertical;font:inherit;font-size:16px;line-height:1.55;color:inherit;background:transparent;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 25%,transparent);border-radius:14px}
+#prefs .petHint,#promptCount{display:block;font-size:12px;opacity:.78;line-height:1.6}
+#prefs .petHint{margin:7px 0 18px}
+.spring .jobProgress{display:flex;gap:10px;align-items:center;padding:14px 12px;margin-bottom:10px;border:1px solid #93816835;border-radius:18px;color:inherit;text-decoration:none;background:color-mix(in srgb,currentColor 3%,transparent)}
+.spring .jobProgress .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.spring .jobProgress small{display:block;margin-top:4px;line-height:1.45;font-size:12px;opacity:.84}
+.spring .jobProgress .decision{font-size:13px;font-weight:700;flex-shrink:0;padding:7px 12px;border-radius:18px;background:#15825c20}
+.spring .jobProgress.declined{opacity:.74}
+.spring .jobProgress.declined .decision{background:#ad6a4220}
+.spring .jobEmpty{padding:14px 10px 24px;line-height:1.6;font-size:14px}
+
+.spring .simNote{display:block;font-size:12px;line-height:1.45;padding:5px 18px;color:inherit;opacity:.85;text-align:center}
+
+.spring .dispatchChoice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.spring .dispatchChoice button{display:grid;text-align:left;gap:4px;padding:11px 10px;border:1px solid #ad9e884d;border-radius:14px;background:transparent;color:inherit}
+.spring .dispatchChoice button[aria-pressed=true]{background:#e5f3e9;border-color:#217b59;color:#145741}
+.spring .dispatchChoice [data-sp="priority:urgent"][aria-pressed=true]{color:#903d16;border-color:#c96328;background:#fff0db}
+.spring .dispatchChoice [aria-pressed=true] b:after{content:'✓';float:right}
+.spring .rankHint{font-size:13px;padding:10px 12px;background:#689e7e14;border-radius:14px;line-height:1.6}
+.spring .rankHint summary{font-weight:bold}
+.spring .rankHint p{margin:6px 0 0}
+
+html[data-theme=dark] .spring .dispatchChoice button[aria-pressed=true]{background:#214c3b;color:#b4f2d0;border-color:#68bb95}
+html[data-theme=dark] .spring .dispatchChoice [data-sp="priority:urgent"][aria-pressed=true]{background:#553521;color:#ffd9b3;border-color:#eca366}
+
+.spring .peers11{display:flex;flex:none;gap:6px;margin:6px 14px 4px}
+.spring .peers11 button{display:flex;align-items:center;gap:6px;text-align:left;min-width:0;flex:1;border:1px solid #96876630;border-radius:15px;padding:8px 7px;background:#ffffff65;color:inherit}
+.spring .peers11 button[aria-pressed=true]{border-color:#2c8b64;background:#e2f2e8;color:#195d43}
+.spring .peers11 button span:not(.avatar,.badge){display:grid;gap:3px}
+.spring .peers11 button b{font-size:13px}
+.spring .peers11 button small{font-size:11px;line-height:1.28}
+.spring .personLog11{border-bottom:1px solid #977c5f33;padding:12px 0}
+.spring .personLog11 summary{display:flex;align-items:center;gap:9px}
+.spring .personLog11 summary>span:last-child{margin-left:auto;font-size:13px}
+.spring .personLog11 summary:after{content:'⌄'}
+.spring .personLog11[open] summary:after{content:'⌃'}
+.spring .personLog11 small,.spring .personLog11 p{display:block;font-size:13px;line-height:1.65;margin:8px 0}
+html[data-theme=dark] .spring .peers11 button{background:#243b32}
+html[data-theme=dark] .spring .peers11 button[aria-pressed=true]{background:#21563f;color:#c9f7d7;border-color:#7fc9a4}
+
+.spring .peers11 button:disabled{opacity:.62;cursor:default}
+.spring .peers11 button:disabled .avatar{filter:grayscale(1)}
+
+#app .chat .footchat .virtualCredit{color:var(--sea);font-weight:600;font-size:13px}
+#app .chat .footchat .rateLine input{min-width:0}
+#app .chat .footchat p{overflow-wrap:anywhere}
+@media(max-width:365px){#app .chat .footchat .rateLine{gap:6px}#app .chat .footchat .rateLine .btn{padding-inline:9px}}
+
+/* 15 号现场匹配 */
+#list15 .labResult{overflow-wrap:anywhere;background:var(--paper);color:var(--ink)}
+#list15 .labResult>summary{line-height:1.65;color:var(--sea)}
+#list15 .task15,#list15 .trace15{font-size:13px;color:var(--sub);line-height:1.6;margin-top:8px}
+#list15 .turn15{padding:0;margin:14px 0 4px;background:none;border:none}
+#list15 .turn15 h3{font-size:14px;font-weight:600;color:var(--ink)}
+#list15 .why15{font-size:14px;font-weight:600;line-height:1.55;margin:8px 0 2px;padding:9px 12px;border-radius:12px;color:var(--sea);background:color-mix(in srgb,var(--sea) 9%,var(--paper))}
+#list15 .pick15{padding:10px 0;border-bottom:1px solid var(--line)}
+#list15 .pick15>div{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+#list15 .answer15{font-size:13px;color:var(--sub);font-weight:600}
+#list15 .accepted{color:var(--sea);background:color-mix(in srgb,var(--sea) 10%,var(--paper));padding:2px 9px;border-radius:10px}
+#list15 .declined{color:color-mix(in srgb,#db8027 60%,var(--ink))}
+#list15 .pick15 p{font-size:14px;line-height:1.6;margin:4px 0 0;color:var(--ink)}
+#list15 .turn15 small{display:block;margin-top:6px;font-size:13px;color:var(--sub)}
+#list15 .trace15 summary{font-size:13px;font-weight:500;color:var(--sea);cursor:pointer}
