@@ -1,7 +1,16 @@
 {
-  "name":"tuntun-campus",
-  "private":true,
-  "version":"1.0.0",
-  "engines":{"node":">=22"},
-  "scripts":{"start":"node start.cjs --no-open","test":"node --test tests/rooms.test.cjs tests/web.test.cjs tests/square.test.cjs tests/credit.test.cjs tests/route11.test.cjs tests/parser.test.cjs tests/meal11.test.cjs tests/matching.test.cjs tests/guard12.test.cjs tests/ledger13.test.cjs tests/rules14.test.cjs tests/rounds15.test.cjs tests/protocol11.test.cjs tests/lead-batch1.test.cjs tests/lead-batch2.test.cjs tests/lead-batch4.test.cjs tests/agent.test.cjs tests/online.test.cjs tests/relay.test.cjs tests/spring-glm.test.cjs tests/spring-live.test.cjs tests/preferences.test.cjs"}
+  "name": "tuntun-campus",
+  "private": true,
+  "version": "2.0.0",
+  "description": "豚豚校园互助 · SQLite 独立演示工程",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "start": "node start.cjs --no-open",
+    "db:init": "node db-init.cjs",
+    "admin": "node manager.cjs",
+    "test": "node --test --test-concurrency=2 \"tests/*.test.cjs\"",
+    "practice": "node practice.cjs"
+  }
 }

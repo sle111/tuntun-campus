@@ -479,6 +479,9 @@ Spring.diary=(el,r)=>{
 }
 Spring.mine=box=>{
  const group=box.querySelector('.group')
+ group?.insertAdjacentHTML('afterend','<label class="appearanceRow">外观模式<select data-mode aria-label="外观模式"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>')
+ window.mountRemember?.(group)
+ window.paintAppearance?.()
  group?.insertAdjacentHTML('beforeend','<a class="entry" href="#week">我的课表</a><a class="entry" href="#spring-stars">星标伙伴</a><a class="entry" href="#prefs">接单偏好</a><a class="entry" href="#spring-lab">分轮匹配测评</a><button class="entry" data-sp="agent">网页 Agent</button><a class="entry" href="/desk.html" target="_blank" rel="noopener">多人体验</a>')
  const art=['duo','book','book','shield','wallet','medal','book','star','rice','map','logo','duo']
  group?.querySelectorAll('.entry').forEach((a,i)=>a.insertAdjacentHTML('afterbegin','<span class="spring">'+(i===0||i===11?avatar({skin:i===11?2:1},29):i===7?'<span class="miniStar">'+ic('star')+'</span>':stampArt(art[i]))+'</span>'))

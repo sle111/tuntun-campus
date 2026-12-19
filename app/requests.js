@@ -74,7 +74,7 @@ function invalid(t){
  if(/(?:\d[ -]?){7}|房间号|宿舍号|手机号|课表|微信|寝室号|(?:楼|栋|寝室|宿舍)\s*[-—]?\d{2,4}|\d{3,4}室/.test(text))throw Error('请用公共交接点，不要填写房间号或联系方式')
 }
 async function request(data){
- const payload={...data,...(spLocal.getItem('campus.talkStars')?{journalStars:read('campus.talkStars',[]).slice(-100)}:{}),...Campus.context(),privacy:privacyNow(),talkPolicy:read('tunt.talk11',{}),voice:read('tunt.profile',null)}
+ const payload={...data,generation:window.campusGeneration,...(spLocal.getItem('campus.talkStars')?{journalStars:read('campus.talkStars',[]).slice(-100)}:{}),...Campus.context(),privacy:privacyNow(),talkPolicy:read('tunt.talk11',{}),voice:read('tunt.profile',null)}
  if(here){
   const db=read(dbKey,null)||MealSquare.create()
   const result=MealSquare.run(db,token,payload)

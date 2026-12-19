@@ -200,3 +200,6 @@ dialog .paper{margin-bottom:14px}
 .hero .saying{font-size:14px}
 .actions button{min-width:0}
 @media(max-width:360px){.person .personHead{gap:5px}.person .avi{--size:36px!important}.personHead .credit{display:block;margin-left:0}.person .star{width:29px}}
+
+.pasture .skyText,.pasture .skyText :is(b,strong,small,h2,h3,span,button){color:var(--night-card-ink,var(--dark))}
+.hero .bigpet canvas{border-radius:50%}

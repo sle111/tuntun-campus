@@ -7,10 +7,12 @@ const file=join(__dirname,'edition.json')
 const edition=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{id:0,start:'#home'}
 const useOnline=process.env.SAIG_LOCAL_RULES!=='1'
 process.env.TUNT_ONLINE=useOnline?'1':'0'
+process.env.TUNT_SCENE=useOnline?'local':'practice'
 const initial=Number(process.env.PORT||18500+edition.id)
 const version='spring-campus16'+edition.id
 const requested=process.argv.includes('--desk')?'desk.html':edition.start
 function show(url){
+ console.log(useOnline?'在线模型 · SQLite':'本地规则排练 · SQLite · 不调用模型')
  console.log('本机浏览器  '+url+requested)
  if(!edition.id||edition.id===11)console.log('三席同屏    '+url+'desk.html')
  if(!process.argv.includes('--no-open')){

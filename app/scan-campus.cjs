@@ -44,7 +44,7 @@ function display(url,pin,topic=''){
  const menu='<nav style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:12px 0">'+list.map((v,i)=>'<a style="color:#215442" href="/'+(i?'?topic='+(10+i):'')+'">'+v+'</a>').join('')+'</nav>'
  const route=topic?'/enter/'+topic:'/'
  const src=topic?'/code-'+topic+'.png':'/code.png'
- return '<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>豚豚校园 · 扫码体验</title><style>*{box-sizing:border-box}body{margin:0;background:#f8f6eb;text-align:center;color:#234d3b;font:16px/1.45 system-ui}main{max-width:450px;margin:4vh auto;padding:24px 20px;background:white;border:1px solid #ede6d7;border-radius:30px}h1{margin:6px 0 0;font-size:26px}img{width:min(72vw,38vh,320px);display:block;margin:auto}strong{letter-spacing:5px;font-size:28px;padding-left:12px}p{margin:5px 0 16px}small,a{color:#206d55;overflow-wrap:anywhere}a{display:block;padding:8px}a.go{background:#197553;color:white;text-decoration:none;border-radius:16px;margin:0 auto;width:80%;padding:12px}footer{margin:16px;color:#786e60;font-size:14px}</style><main><small>校园互助　·　11–16 号</small><h1>豚豚校园 · '+list[topic?Number(topic)-10:0]+'</h1>'+menu+'<img src="'+src+'" alt="扫码进入同一场演示"><p>入场码<strong>'+pin+'</strong></p><a class="go" href="'+url+route+'" target="_blank" rel="noopener">我也进入</a><a href="'+src+'" download="豚豚校园-'+(topic||'总项目')+'.png">保存二维码</a><small>'+url+route+'</small></main><footer>'+(sameWifi?'请连接同一可信热点 · ':'公网扫码 · ')+'已验证在线模型 · 请只输入虚构数据</footer></html>'
+ return '<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/theme.css"><script src="/theme.js"></script><title>豚豚校园 · 扫码体验</title><style>*{box-sizing:border-box}body{margin:0;background:#f8f6eb;text-align:center;color:#234d3b;font:16px/1.45 system-ui}main{max-width:450px;margin:4vh auto;padding:24px 20px;background:white;border:1px solid #ede6d7;border-radius:30px}h1{margin:6px 0 0;font-size:26px}img{width:min(72vw,38vh,320px);display:block;margin:auto}strong{letter-spacing:5px;font-size:28px;padding-left:12px}p{margin:5px 0 16px}small,a{color:#206d55;overflow-wrap:anywhere}a{display:block;padding:8px}a.go{background:#197553;color:white;text-decoration:none;border-radius:16px;margin:0 auto;width:80%;padding:12px}footer{margin:16px;color:#786e60;font-size:14px}html[data-theme=dark] body{background:#10201c;color:#edf5ea}html[data-theme=dark] main,html[data-theme=dark] input{background:#20332c;color:#edf5ea}html[data-theme=dark] a:not(.go),html[data-theme=dark] small,html[data-theme=dark] footer{color:#aae5c7!important}</style><main><select data-mode aria-label="外观模式"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select><br><small>校园互助　·　11–16 号</small><h1>豚豚校园 · '+list[topic?Number(topic)-10:0]+'</h1>'+menu+'<img src="'+src+'" alt="扫码进入同一场演示"><p>入场码<strong>'+pin+'</strong></p><a class="go" href="'+url+route+'" target="_blank" rel="noopener">我也进入</a><a href="'+src+'" download="豚豚校园-'+(topic||'总项目')+'.png">保存二维码</a><small>'+url+route+'</small></main><footer>'+(sameWifi?'请连接同一可信热点 · ':'公网扫码 · ')+'已验证在线模型 · 请只输入虚构数据</footer></html>'
 }
 function openBrowser(){
  if(process.argv.includes('--no-open'))return
@@ -76,7 +76,7 @@ async function main(){
  }
  try{
   const check=await fetch(local+'/id',{signal:AbortSignal.timeout(1200)})
-  if(await check.text()==='tuntun-campus-model-3'){console.log('扫码页正在运行 '+local);openBrowser();return}
+  if(await check.text()==='tuntun-campus-sqlite-2'){console.log('扫码页正在运行 '+local);openBrowser();return}
  }catch{}
  const probe=require('./online.cjs').create()
  await probe.run({kind:'ping'})
@@ -88,9 +88,13 @@ async function main(){
  const board=http.createServer((req,res)=>{
   res.setHeader('Cache-Control','no-store')
   res.setHeader('Referrer-Policy','no-referrer')
-  res.setHeader('Content-Security-Policy',"default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'")
+  res.setHeader('Content-Security-Policy',"default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'")
   if(req.headers.host!=='127.0.0.1:'+boardPort){res.writeHead(403);return res.end()}
-  if(req.url==='/id')return res.end('tuntun-campus-model-3')
+  if(req.url==='/theme.css'||req.url==='/theme.js'){
+   res.setHeader('Content-Type',req.url.endsWith('js')?'text/javascript; charset=utf-8':'text/css; charset=utf-8')
+   return res.end(fs.readFileSync(path.join(__dirname,req.url.slice(1))))
+  }
+  if(req.url==='/id')return res.end('tuntun-campus-sqlite-2')
   if(req.url==='/stop'&&req.method==='POST'&&req.headers['x-stop-11']==='yes'&&!req.headers.origin){
     res.end('ok');setTimeout(()=>process.exit(0),200);return
   }

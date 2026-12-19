@@ -109,7 +109,7 @@ async function loadHomeSquare(){
  try{
   let seat=spSession.getItem('meal11.session.v1')
   if(!seat){const a=new Uint8Array(16);crypto.getRandomValues(a);seat=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');spSession.setItem('meal11.session.v1',seat)}
-  const r=await fetch('/api/square',{method:'POST',headers:{'Content-Type':'application/json',...deskHeader,'X-Meal-Seat':seat},body:JSON.stringify({op:'list'})})
+  const r=await fetch('/api/square',{method:'POST',headers:{'Content-Type':'application/json',...deskHeader,'X-Meal-Seat':seat},body:JSON.stringify({op:'list',generation:window.campusGeneration})})
   if(!r.ok)throw Error()
   const d=await r.json();if(!feed.isConnected)return
   const people=d.people||[],mine=people.find(p=>p.id===d.me)

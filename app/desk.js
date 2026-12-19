@@ -8,7 +8,7 @@ async function start(){
  const key=(window.campusGeneration||'demo')+'.campus.desk.'+(i+1)+'.meal11.session.v1'
  const token=sessionStorage.getItem(key)||random()
  sessionStorage.setItem(key,token)
- const res=await fetch('/api/square',{method:'POST',headers:{'Content-Type':'application/json','X-Campus-Desk':desk,'X-Meal-Seat':token},body:JSON.stringify({op:'list'})})
+ const res=await fetch('/api/square',{method:'POST',headers:{'Content-Type':'application/json','X-Campus-Desk':desk,'X-Meal-Seat':token},body:JSON.stringify({op:'list',generation:window.campusGeneration})})
  if(!res.ok){document.querySelector('small').textContent='连接失败，请重试';return}
  
  const b=document.createElement('button'),f=document.createElement('iframe')

@@ -56,6 +56,9 @@ const server=http.createServer(async(req,res)=>{
  }
  const fail=(code,error)=>send(code,{error})
  try {
+  if(req.url==='/theme.css'||req.url==='/theme.js'){
+   return send(200,await fs.promises.readFile(path.join(folder,req.url.slice(1))),req.url.endsWith('js')?mime.js:mime.css)
+  }
   const access=require('./lan11.cjs').check
   if(access&&!(await access(req,res)))return
   const url=req.url.split('?')[0],method=req.method
@@ -83,7 +86,7 @@ const server=http.createServer(async(req,res)=>{
    if(!type)return fail(404,'找不到页面')
    const full=path.join(folder,file),stat=await fs.promises.stat(full)
    const tagPrefix=['desk.js','seats.js'].includes(file)?store.generation:''
-   const tag='"'+tagPrefix+stat.size+'-'+Math.floor(stat.mtimeMs)+((online?'-online-5':'-local-4')+(exam15?'-exam':''))+'"'
+   const tag='"'+tagPrefix+stat.size+'-'+Math.floor(stat.mtimeMs)+((online?'-online-6':'-local-5')+(exam15?'-exam':''))+'"'
    if(ext!=='html'){
     res.setHeader('ETag',tag)
     res.setHeader('Cache-Control',/woff2/.test(file)?'public,max-age=86400':'no-cache')
@@ -103,6 +106,9 @@ const server=http.createServer(async(req,res)=>{
     if(file==='meal.html')page=page.replace('<script defer src="meal.js">','<script src="/14/engine.js"></script><script defer src="/live.js"></script><script defer src="meal.js">')
     data=Buffer.from(page)
    }
+   const {palette}=require('./palette.cjs')
+   if(ext==='css')data=Buffer.from(palette(data.toString()))
+   if(ext==='html')data=Buffer.from(data.toString().replace('<title>','<link rel="stylesheet" href="/theme.css"><script src="/theme.js"></script><title>').replace(/<style>([\s\S]*?)<\/style>/g,(_,s)=>'<style>'+palette(s)+'</style>'))
    if(gz){data=zlib.gzipSync(data,{level:3});compressed.set(file,{tag,data})}
    return send(200,data,type)
   }
@@ -152,6 +158,7 @@ const server=http.createServer(async(req,res)=>{
    catch(e){return fail(e.statusCode||503,e.name==='AgentError'?e.message:'Agent 暂未连接')}
   }
   if(url==='/api/square'&&req.method==='POST'){
+    if(data.generation&&data.generation!==store.generation)return fail(409,'场次已更换，请刷新页面')
     const key=req.headers['x-meal-seat']
     if(!quota('square:'+ip,data.op==='list'?2500:850))return fail(429,'请稍后重试')
     try{
