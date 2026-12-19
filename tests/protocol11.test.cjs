@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path')
 const {create,run}=require('../app/square.js')
 const {messages,validate,redact,example,amountDiff}=require('../app/protocol11.js')
 const token=i=>i.toString(16).padStart(32,'0')
-const dir=path.join(__dirname,'..','11-带饭协商验收'),file=path.join(dir,'A2A协商示例-脱敏.json')
+const dir=path.join(__dirname,'..','docs','acceptance','11-带饭协商验收'),file=path.join(dir,'A2A协商示例-脱敏.json')
 const hex32=/\b[0-9a-f]{32}\b/i,leak=/"(stars|note|credit|score)"\s*:/
 const FIXED=Date.UTC(2025,0,6,4,0,0)
 // 固定时钟：示例文件可按同一虚拟时间重新生成，不依赖运行时刻。

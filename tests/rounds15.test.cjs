@@ -6,7 +6,7 @@ const path=require('node:path')
 const rank=require('../app/15/rank.js')
 const Rounds=require('../app/15/rounds.js')
 const base={food:'带一份热干面',place:'3号楼南门',time:'12:30',fee:5}
-const samples=JSON.parse(fs.readFileSync(path.join(__dirname,'..','15-需求匹配验收','十单复测-虚拟数据.json'),'utf8')).report.map(r=>r.task)
+const samples=JSON.parse(fs.readFileSync(path.join(__dirname,'..','docs','acceptance','15-需求匹配验收','十单复测-虚拟数据.json'),'utf8')).report.map(r=>r.task)
 const LEAK=/信用\s*\d+/,KEYS=/"(?:credit|parts|score|creditScore|minAccept)"\s*:/
 const copy=p=>({...p})
 

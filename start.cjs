@@ -43,7 +43,7 @@ async function boot(port=initial){
 }
 boot().catch(e=>{
  console.error(e.message)
- if(e.statusCode===503)console.error('在线模式需要服务端模型。请在本工程运行配置Agent，或另开 00-离线排练.cmd 检查数据库与手动流程。')
+ if(e.statusCode===503)console.error('在线模式需要服务端模型。请在项目根目录运行 npm run setup，或执行 npm run practice 检查数据库与手动流程。')
  process.exitCode=1
 })
 

@@ -33,7 +33,7 @@ test('故障、风险草稿与人工复核隔离，关闭数据库再打开仍�
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'tunt12-'))
  process.env.TUNT_DATA_DIR=temp
  const storage=require((base.includes('backend')?'../database/':base)+'storage.cjs')
- const admin=require('../manager.cjs').admin
+ const admin=require('../scripts/manager.cjs').admin
  const store=storage.open('local',true)
  const square=require(shared+'square.js')
  let closed=false

@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os')
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'campus-admin-'))
 process.env.TUNT_DATA_DIR=dir
-const {admin}=require('../manager.cjs')
+const {admin}=require('../scripts/manager.cjs')
 const {open}=require('../app/storage.cjs')
 const {act}=require('../app/business.cjs')
 const relay=require('../app/relay.cjs').create()

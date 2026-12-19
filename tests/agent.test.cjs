@@ -75,7 +75,7 @@ test('Agent limits concurrency, releases slots and expires rolling budget',async
 test('Setup wizard preserves existing local configuration, validates before saving and hot reloads', t => {
   const fs = require('node:fs')
   const path = require('node:path')
-  const { format, existing, save } = require('../setup-agent.cjs')
+  const { format, existing, save } = require('../scripts/setup-agent.cjs')
   const directory = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tunt-config-test-'))
   const file = path.join(directory, 'agent.local.env')
   t.after(()=>{

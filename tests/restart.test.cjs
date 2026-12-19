@@ -17,7 +17,7 @@ test('真实进程被中断后恢复同一席位的订单与流水，拒绝跨�
      child.on('error',no);child.on('exit',()=>no(Error('进程意外退出')))
     })
     const request=data=>fetch(origin+'/api/square',{method:'POST',headers:{origin,'X-Meal-Seat':'b'.repeat(32),'content-type':'application/json'},body:JSON.stringify(data)})
-    for(const url of ['/manager.cjs','/app/storage.cjs','/schema.sql','/manage','/data/0-practice.sqlite','/agent.local.env'])assert.equal((await fetch(origin+url)).status,404)
+    for(const url of ['/manager.cjs','/scripts/manager.cjs','/scripts/setup-agent.cjs','/app/storage.cjs','/schema.sql','/manage','/data/0-practice.sqlite','/agent.local.env'])assert.equal((await fetch(origin+url)).status,404)
     assert.equal((await request({op:'list',generation:'wrong'})).status,409)
     if(!round){
      const issued=await (await request({op:'publish',food:'测试午餐',time:'12:30',fee:5,building:true,dorm:'3号楼',place:'3号楼南门',agree:true})).json()

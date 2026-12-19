@@ -2,15 +2,20 @@
   "name": "tuntun-campus",
   "private": true,
   "version": "2.0.0",
-  "description": "豚豚校园互助 · SQLite 独立演示工程",
+  "description": "豚豚校园互助 · SAIG 11–16 联合演示",
   "engines": {
     "node": ">=22.16.0"
   },
   "scripts": {
     "start": "node start.cjs --no-open",
-    "db:init": "node db-init.cjs",
-    "admin": "node manager.cjs",
-    "test": "node --test --test-concurrency=2 \"tests/*.test.cjs\"",
-    "practice": "node practice.cjs"
+    "practice": "node scripts/practice.cjs",
+    "setup": "node scripts/setup-agent.cjs",
+    "desk": "node start.cjs --desk",
+    "lan": "node app/lan11.cjs",
+    "exam15": "node exam15.cjs",
+    "db:init": "node scripts/db-init.cjs",
+    "admin": "node scripts/manager.cjs",
+    "history": "node history.cjs",
+    "test": "node --test --test-concurrency=2 \"tests/*.test.cjs\""
   }
 }

@@ -82,7 +82,7 @@ test('邀请候选、授权变更与模型调用摘要可以核对，日志不�
 
 
 const dispatch=require('../app/dispatch15.cjs')
-const admin15=table=>require('../manager.cjs').admin('exam',{table}).list
+const admin15=table=>require('../scripts/manager.cjs').admin('exam',{table}).list
 const query15=(s,i=1)=>run(s,i,{op:'dispatch15',action:'read'})
 const req15=(n,batch='',fields={})=>({op:'dispatch15',action:'publish',batch,confirmed:true,rid:String(n).padStart(20,'0'),task:{food:'热干面',place:'图书馆北门',time:'12:30',fee:5,...fields}})
 async function settle(s){
