@@ -25,6 +25,15 @@ function act(store,name,token,data,relay,exam){
   if(data.op==='list')meet.attach(d,result,data)
   const seat=d.seats[result.me]
   if(data.voice)seat.voice={i:Number.isInteger(data.voice.i)&&data.voice.i>=0&&data.voice.i<=8?data.voice.i:0,s:Number.isInteger(data.voice.s)&&data.voice.s>=0&&data.voice.s<=8?data.voice.s:3}
+  if(data.trialTasks!==undefined){
+   const guard=require('./12/guard.js'),rank=require('./15/rank.js')
+   if(!Array.isArray(data.trialTasks)||data.trialTasks.length>10)throw Error('每轮最多测算十单')
+   seat.trials=data.trialTasks.map(({food,place,time,fee})=>{
+    if([food,place].some(x=>typeof x!=='string'||!x.trim()||x.length>38)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||typeof time!=='string'||guard.inspect(food+' '+place).stop||!Number.isInteger(fee)||fee<0||fee>50)throw Error('请使用虚构需求及公共地点')
+    return rank.simulate({food,place,time,fee},{blocked:seat.privacy?.blocked||[],credit:result.creditScores||{}})
+   })
+  }
+  if(data.trialTasks||data.wantTrials)result.trials=seat.trials||[]
   relay.register(d,result,seat.voice)
   syncJournal(d,result,data.journalStars)
   return relay.person(d,result)

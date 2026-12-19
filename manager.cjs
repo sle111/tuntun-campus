@@ -12,6 +12,7 @@ const views={
  events:'SELECT * FROM events ORDER BY at DESC',
  permissions:'SELECT * FROM permissions',
  reviews:'SELECT room,order_id,author,target,CASE WHEN (SELECT count(*) FROM reviews b WHERE b.room=a.room AND b.order_id=a.order_id)>=2 THEN stars ELSE NULL END AS stars,at FROM reviews a ORDER BY at DESC',
+ trials:"SELECT room, a.key AS seat, CAST(t.key AS INTEGER)+1 AS position, json_extract(t.value,'$.status') AS status, json_array_length(t.value,'$.rounds') AS rounds FROM sessions, json_each(state,'$.seats') AS a, json_each(a.value,'$.trials') AS t",
  matches:'SELECT room,order_id,candidate,position,reason FROM matches',
  journal:'SELECT * FROM journal ORDER BY updated DESC',
  changes:'SELECT room,seat,action,detail,at FROM changes ORDER BY at DESC',

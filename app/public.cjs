@@ -62,7 +62,7 @@ const server=http.createServer(async(req,res)=>{
   const access=require('./lan11.cjs').check
   if(access&&!(await access(req,res)))return
   const url=req.url.split('?')[0],method=req.method
-  if(url==='/healthz')return send(200,{ok:true,meal11:true,spring:true,edition:'spring-campus16'+edition.id,revision:'campus-sqlite-v2',online,database:'SQLite'})
+  if(url==='/healthz')return send(200,{ok:true,meal11:true,spring:true,edition:'spring-campus16'+edition.id,revision:'campus-sqlite-v2',instance:storage.digest(path.resolve(__dirname,'..')),online,database:'SQLite'})
   if(url==='/favicon.ico')return send(204,null)
   if(!url.startsWith('/api/')){
    const redirects={'/review':'/desk.html','/room':'/desk.html','/live':'/#post','/invite':'/desk.html','/ledger':'/#points','/15/match.html':'/#spring-lab','/13/settle.html':'/#points'}

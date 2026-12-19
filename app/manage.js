@@ -2,8 +2,8 @@
 const $=s=>document.querySelector(s),key=location.hash.slice(1)||sessionStorage.getItem('admin')
 if(key)sessionStorage.setItem('admin',key)
 history.replaceState(null,'','/')
-const titles={accounts:'用户与积分',orders:'订单',events:'订单事件',ledger:'积分流水',permissions:'授权',reviews:'互评',changes:'变更记录',matches:'匹配',journal:'日记',calls:'模型调用'}
-const labels={seat:'席位',balance:'可用积分',held:'冻结积分',since:'加入时间',credit:'信用分',tone:'性格编号',room:'房间',order_id:'订单号',id:'编号',owner:'发起人',helper:'接单人',kind:'类型',stage:'状态',revision:'版本',at:'时间',simulated:'模拟',other:'对方',fee:'积分',created:'创建时间',stars:'星级',author:'评价方',target:'被评方',updated:'更新时间',candidate:'候选',reason:'原因',policy:'授权范围',position:'排名',item:'日记编号',favorite:'收藏',has_ai:'AI 回顾',action:'操作',detail:'记录',elapsed:'用时 (ms)',status:'结果',model:'模型',amount:'积分',sender:'发出方',receiver:'接收方'}
+const titles={accounts:'用户与积分',orders:'订单',events:'订单事件',ledger:'积分流水',permissions:'授权',reviews:'互评',changes:'变更记录',matches:'匹配',trials:'十单测算',journal:'日记',calls:'模型调用'}
+const labels={seat:'席位',balance:'可用积分',held:'冻结积分',since:'加入时间',credit:'信用分',tone:'性格编号',room:'房间',order_id:'订单号',id:'编号',owner:'发起人',helper:'接单人',kind:'类型',stage:'状态',revision:'版本',at:'时间',simulated:'模拟',other:'对方',fee:'积分',created:'创建时间',stars:'星级',author:'评价方',target:'被评方',updated:'更新时间',candidate:'候选',reason:'原因',policy:'授权范围',position:'序号',rounds:'轮数',item:'日记编号',favorite:'收藏',has_ai:'AI 回顾',action:'操作',detail:'记录',elapsed:'用时 (ms)',status:'结果',model:'模型',amount:'积分',sender:'发出方',receiver:'接收方'}
 const names={open:'待接单',counter:'协商中',accepted:'已接单',delivered:'已送达',done:'已完成',cancelled:'已取消',disputed:'争议中',meal:'带饭',errand:'跑腿',activity:'约见面',FREEZE:'冻结',TOPUP:'补扣',RELEASE:'放款',REFUND:'退回',REFUND_DIFF:'退差',parse:'拆单',speak:'协商',pick:'挑单',diary:'日记',ping:'连通测试'}
 const pretty=(k,x)=>x==null||x===''?'—':['since','created','updated','at'].includes(k)?new Date(x).toLocaleString('zh-CN',{hour12:false}):['simulated','favorite','has_ai'].includes(k)?(x?'是':'否'):Object.hasOwn(names,x)?names[x]:String(x)
 const create=(name,t)=>{const n=document.createElement(name);n.textContent=t;return n}

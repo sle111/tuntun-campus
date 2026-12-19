@@ -118,14 +118,15 @@ function lab(){
  checked.slice().reverse().map((r,i)=>'<details class="labResult" '+(!i?'open':'')+'><summary>'+s(r.task.food)+' · '+r.rounds.length+' 轮 · '+s(r.accepted||'未匹配')+'</summary><p class="sub">'+s(r.task.place)+' · '+s(r.task.time)+' · '+cost(r.task)+'</p>'+
  r.rounds.map((g,j)=>'<h3>第 '+(j+1)+' 轮</h3>'+g.map((p,idx)=>'<div class="person">'+face(p.id,42)+'<span class="grow"><b>'+s(p.name)+' · 第 '+(idx+1)+' 位 · '+p.score+' 分</b><small>'+s(p.reason.replace(/信用\s*\d+/g,'信用档位已核对'))+'</small><span class="fitSub">距离 '+p.parts[0]+'　空闲 '+p.parts[1]+'　意愿 '+p.parts[2]+'　含信用权重</span></span>'+tag(p.reply==='接单'?'符合':p.reply==='婉拒'?'未达标':'已结束',p.reply==='接单'?'':'amber')+'</div>').join('')).join('')+'</details>').join('')
 }
-function runTests(items,replace=false){
+async function runTests(items,replace=false){
  const list=replace?[]:read('runs',[])
  for(const t of items){
  if(list.length>=10)break
  if(!t.food.trim()||!t.place.trim()||Guard12.inspect(t.food+' '+t.place).stop||!Number.isInteger(t.fee)||t.fee<0||t.fee>50)throw Error('请核对需求，只用校园公共地点')
  list.push(rank.simulate(t,{blocked:api.prefs().blocked,credit:api.data().creditScores||{}}))
  }
- keep('runs',list);redraw()
+ const saved=await api.request({op:'list',trialTasks:list.map(r=>r.task)})
+ keep('runs',saved.trials||list);redraw()
 }
 function downloadRuns(){
  const src=read('runs',[]),out={online:liveSummary(),sample:'虚构候选规则测算，非本人接单',stats:rank.stats(src),results:src.map(r=>({task:r.task,rounds:r.rounds.map(g=>rank.redactAll(g)),accepted:r.accepted}))}
@@ -290,7 +291,7 @@ function redraw(){
  const k=document.body.dataset.page
  const page=k==='home'?dashboard():k==='spring-lab'?lab():k==='spring-stars'?board():k==='spring-edit'?form():k==='spring-review'&&task?review():post()
  box.innerHTML=page
- if($('rankForm'))$('rankForm').onsubmit=e=>{e.preventDefault();try{const t=Object.fromEntries(new FormData(e.target));t.fee=Number(t.fee);runTests([t])}catch(err){api.notify(err.message)}}
+ if($('rankForm'))$('rankForm').onsubmit=e=>{e.preventDefault();try{const t=Object.fromEntries(new FormData(e.target));t.fee=Number(t.fee);runTests([t]).catch(err=>api.notify(err.message))}catch(err){api.notify(err.message)}}
  const c=$('spEdit')
  if(c)c.onsubmit=e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(c));for(const k in v)v[k]=v[k].trim();v.fee=Number(v.fee);check(v);task=v;storeTask();to('spring-review')}catch(e){api.notify(e.message)}}
  repaint()
@@ -303,7 +304,8 @@ Spring.page=async(box,k,p,n)=>{
  if(k==='home'||k==='post')keep('last',k)
  const current=$('springMain')
  try{
- const [data]=await Promise.all([api.request({op:'list'}),status()])
+ const [data]=await Promise.all([api.request({op:'list',wantTrials:document.body.dataset.page==='spring-lab'}),status()])
+ if(data.trials)keep('runs',data.trials)
  if(!current.isConnected)return
  api.setState(data);Spring.sync(data,false);redraw()
  }catch(e){if(current.isConnected)current.innerHTML='<p>'+s(e.message)+'</p>'+btn('reload','重试')}
@@ -571,8 +573,8 @@ document.addEventListener('click',async e=>{
  if(k==='draft'){to('spring-review');return}
  if(k==='reload'){location.reload();return}
  if(k==='agent'){await status();return agentPanel()}
- if(k==='clearRuns'){keep('runs',[]);redraw();return}
- if(k==='runSamples')return runTests(demoTasks,true)
+ if(k==='clearRuns'){await runTests([],true);return}
+ if(k==='runSamples')return await runTests(demoTasks,true)
  if(k==='downloadRuns')return downloadRuns()
  if(k==='timeout')return timeoutLab()
  if(k==='dispute')return openDialog('申请人工复核','<label>情况说明<textarea maxlength="80" id="spReason" placeholder="请勿填写个人信息"></textarea></label>'+btn('file','提交复核','btn full'))

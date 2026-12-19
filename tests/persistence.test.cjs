@@ -79,3 +79,19 @@ test('邀请候选、授权变更与模型调用摘要可以核对，日志不�
   assert.ok(!JSON.stringify(s.all('SELECT * FROM calls')).includes('private-input'))
  }finally{s.close()}
 })
+
+test('十单测算来自本席位，跨重启重读，清除测算不修改订单',()=>{
+ let s=open('exam',true)
+ try{
+  const tasks=Array.from({length:10},()=>({food:'牛肉面',place:'东区食堂',time:'12:30',fee:5}))
+  const rows=run(s,1,{op:'list',trialTasks:tasks}).trials
+  assert.equal(rows.length,10)
+  assert.ok(rows.every(x=>x.rounds.every(a=>a.length<=3)))
+  s.close();s=open('exam',true)
+  assert.equal(run(s,1,{op:'list',wantTrials:true}).trials.length,10)
+  assert.equal(run(s,2,{op:'list',wantTrials:true}).trials.length,0)
+  assert.equal(require('../manager.cjs').admin('exam',{table:'trials'}).list.length,10)
+  run(s,1,{op:'list',trialTasks:[]})
+  assert.equal(run(s,1,{op:'list',wantTrials:true}).trials.length,0)
+ }finally{s.close()}
+})

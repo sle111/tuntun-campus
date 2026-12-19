@@ -26,7 +26,7 @@ async function boot(port=initial){
  try{
  const r=await fetch(url+'healthz',{signal:AbortSignal.timeout(900)})
  const running=r.ok?await r.json():null
- if(running?.edition===version&&running?.revision==='campus-sqlite-v2'&&running?.online===useOnline){console.log('已复用运行中的服务，复核码在首次启动窗口中。');show(url);return}
+ if(running?.edition===version&&running?.revision==='campus-sqlite-v2'&&running?.online===useOnline&&running.instance===require('./app/storage.cjs').digest(__dirname)){console.log('已复用运行中的服务，复核码在首次启动窗口中。');show(url);return}
  if(port<initial+8)return boot(port+1)
  throw Error('端口冲突')
  }catch(e){if(!e.cause&&e.name!=='TimeoutError')throw e}
@@ -41,5 +41,9 @@ async function boot(port=initial){
  })
  server.on('error',e=>{console.error(e.message);process.exitCode=1})
 }
-boot().catch(e=>{console.error(e.message);process.exitCode=1})
+boot().catch(e=>{
+ console.error(e.message)
+ if(e.statusCode===503)console.error('在线模式需要服务端模型。请在本工程运行配置Agent，或另开 00-离线排练.cmd 检查数据库与手动流程。')
+ process.exitCode=1
+})
 
