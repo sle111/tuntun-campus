@@ -1,0 +1,208 @@
+[
+  {
+    "version": "1.0",
+    "msgId": "SQ-m5kijr40-7-1",
+    "taskId": "SQ-m5kijr40-7",
+    "type": "AUTHORIZE",
+    "role": "owner",
+    "from": "owner:D00",
+    "to": "D00",
+    "at": "2025-01-06T04:00:00.000Z",
+    "rev": 0,
+    "payload": {
+      "canteen": "东区食堂",
+      "food": "热干面",
+      "place": "3号楼南门",
+      "dorm": "3号楼",
+      "time": "12:30",
+      "fee": 5,
+      "kind": "meal",
+      "timeMode": "demo"
+    }
+  },
+  {
+    "version": "1.0",
+    "msgId": "SQ-m5kijr40-7-2",
+    "taskId": "SQ-m5kijr40-7",
+    "type": "PUBLISH",
+    "role": "owner",
+    "from": "D00",
+    "to": "square",
+    "at": "2025-01-06T04:00:00.000Z",
+    "rev": 1,
+    "payload": {
+      "canteen": "东区食堂",
+      "food": "热干面",
+      "place": "3号楼南门",
+      "dorm": "3号楼",
+      "time": "12:30",
+      "fee": 5,
+      "kind": "meal"
+    }
+  },
+  {
+    "version": "1.0",
+    "msgId": "SQ-m5kijr40-7-3",
+    "taskId": "SQ-m5kijr40-7",
+    "type": "DECLINE",
+    "role": "candidate",
+    "from": "D01",
+    "to": "D00",
+    "at": "2025-01-06T04:00:00.000Z",
+    "rev": 2,
+    "payload": {}
+  },
+  {
+    "version": "1.0",
+    "msgId": "SQ-m5kijr40-7-4",
+    "taskId": "SQ-m5kijr40-7",
+    "type": "OFFER",
+    "role": "helper",
+    "from": "D02",
+    "to": "D00",
+    "at": "2025-01-06T04:00:00.000Z",
+    "rev": 3,
+    "payload": {
+      "canteen": "东区食堂",
+      "food": "热干面",
+      "place": "3号楼东门",
+      "dorm": "3号楼",
+      "time": "12:30",
+      "fee": 7,
+      "kind": "meal"
+    }
+  },
+  {
+    "version": "1.0",
+    "msgId": "SQ-m5kijr40-7-5",
+    "taskId": "SQ-m5kijr40-7",
+    "type": "SUGGEST",
+    "role": "owner",
+    "from": "D00",
+    "to": "owner:D00",
+    "at": "2025-01-06T04:00:00.000Z",
+    "rev": 4,
+    "payload": {
+      "base": 5,
+      "offer": 7,
+      "fee": 6,
+      "place": "3号楼东门",
+      "time": "12:30",
+      "forOffer": "SQ-m5kijr40-7-4"
+    }
+  },
+  {
+    "version": "1.0",
+    "msgId": "SQ-m5kijr40-7-6",
+    "taskId": "SQ-m5kijr40-7",
+    "type": "COUNTER",
+    "role": "owner",
+    "from": "D00",
+    "to": "D02",
+    "at": "2025-01-06T04:00:00.000Z",
+    "rev": 5,
+    "payload": {
+      "canteen": "东区食堂",
+      "food": "热干面",
+      "place": "3号楼东门",
+      "dorm": "3号楼",
+      "time": "12:30",
+      "fee": 6,
+      "kind": "meal"
+    }
+  },
+  {
+    "version": "1.0",
+    "msgId": "SQ-m5kijr40-7-7",
+    "taskId": "SQ-m5kijr40-7",
+    "type": "OFFER",
+    "role": "helper",
+    "from": "D02",
+    "to": "D00",
+    "at": "2025-01-06T04:00:00.000Z",
+    "rev": 6,
+    "payload": {
+      "canteen": "东区食堂",
+      "food": "热干面",
+      "place": "3号楼东门",
+      "dorm": "3号楼",
+      "time": "12:30",
+      "fee": 6,
+      "kind": "meal"
+    }
+  },
+  {
+    "version": "1.0",
+    "msgId": "SQ-m5kijr40-7-8",
+    "taskId": "SQ-m5kijr40-7",
+    "type": "AGREED",
+    "role": "owner",
+    "from": "D00",
+    "to": "D02",
+    "at": "2025-01-06T04:00:00.000Z",
+    "rev": 7,
+    "payload": {
+      "canteen": "东区食堂",
+      "food": "热干面",
+      "place": "3号楼东门",
+      "dorm": "3号楼",
+      "time": "12:30",
+      "fee": 6,
+      "kind": "meal"
+    }
+  },
+  {
+    "version": "1.0",
+    "msgId": "SQ-m5kijr40-7-9",
+    "taskId": "SQ-m5kijr40-7",
+    "type": "ARRIVED",
+    "role": "helper",
+    "from": "D02",
+    "to": "D00",
+    "at": "2025-01-06T04:00:00.000Z",
+    "rev": 8,
+    "payload": {}
+  },
+  {
+    "version": "1.0",
+    "msgId": "SQ-m5kijr40-7-10",
+    "taskId": "SQ-m5kijr40-7",
+    "type": "RECEIVED",
+    "role": "owner",
+    "from": "D00",
+    "to": "D02",
+    "at": "2025-01-06T04:00:00.000Z",
+    "rev": 9,
+    "payload": {}
+  },
+  {
+    "version": "1.0",
+    "msgId": "SQ-m5kijr40-7-11",
+    "taskId": "SQ-m5kijr40-7",
+    "type": "RATED",
+    "role": "owner",
+    "from": "D00",
+    "to": "D02",
+    "at": "2025-01-06T04:00:00.000Z",
+    "rev": 10,
+    "payload": {
+      "target": "D02",
+      "at": "2025-01-06T04:00:00.000Z"
+    }
+  },
+  {
+    "version": "1.0",
+    "msgId": "SQ-m5kijr40-7-12",
+    "taskId": "SQ-m5kijr40-7",
+    "type": "RATED",
+    "role": "helper",
+    "from": "D02",
+    "to": "D00",
+    "at": "2025-01-06T04:00:00.000Z",
+    "rev": 11,
+    "payload": {
+      "target": "D00",
+      "at": "2025-01-06T04:00:00.000Z"
+    }
+  }
+]

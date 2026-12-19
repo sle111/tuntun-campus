@@ -1,0 +1,148 @@
+/* 校园手账 · 「我的」 */
+#auxCredit,#auxWallet,#pvPrivacy{
+  --ax-green:#186347;--ax-soft:#e8f2e7;--ax-black:#3c3228;--ax-edge:#eee4d6;--ax-sub:#7a6c58;
+  color:var(--ax-black);padding:3px 0 20px;
+}
+:is(#auxCredit,#auxWallet,#pvPrivacy) .auxBanner {
+  display:flex;align-items:center;justify-content:space-between;min-height:124px;padding:15px 6% 16px 7%;
+  background:linear-gradient(120deg,#eef5e9,#e0efdf);border-radius:22px 22px 0 0;margin:0;isolation:isolate;position:relative
+}
+:is(#auxCredit,#auxWallet,#pvPrivacy) .auxBanner:before{
+  content:"";height:16px;width:58px;position:absolute;top:-7px;left:calc(50% - 29px);transform:rotate(-5deg);
+  background:repeating-linear-gradient(90deg,#c3dabeae 0 5px,transparent 5px 10px),repeating-linear-gradient(0deg,#a7caa563 0 4px,#e1ebd990 4px 10px);
+}
+:is(#auxCredit,#auxWallet,#pvPrivacy) .auxBanner span{
+  width:36%;max-width:112px;aspect-ratio:130/98;background:url('/campus.png') no-repeat;
+  background-size:415.384615% auto;filter:brightness(1.06) contrast(1.02);mix-blend-mode:multiply
+}
+#auxWallet .auxPurse span{background-position:9.51% 62.34%}
+#auxCredit .auxMedal span{background-position:50% 62.34%;transform:rotate(6deg)}
+#pvPrivacy .auxShield span{background-position:92.68% 48.39%}
+#auxCredit .auxMedal{background:linear-gradient(130deg,#faf3dc,#f9ebcc)}
+#pvPrivacy .auxShield{border-radius:21px}
+:is(#auxWallet,#auxCredit,#pvPrivacy) .auxBanner small{font-size:14px;color:#4c6756}
+#auxCredit .auxMedal small{color:#7d5a31}
+:is(#auxWallet,#auxCredit,#pvPrivacy) .auxBanner strong{display:block;font-size:34px;letter-spacing:.35px;line-height:1.3;color:var(--ax-green);margin-top:4px}
+#auxCredit .auxMedal strong{color:#704a1e}
+#auxCredit .auxMedal em{font-size:14px;font-style:normal}
+#pvPrivacy .auxShield strong{font-size:23px}
+:is(#auxWallet,#auxCredit) .auxNumbers{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;
+  padding:16px 2%;border-radius:0 0 22px 22px;margin:0 0 16px;background:#fffefb;
+  border:1px solid var(--ax-edge);border-top:0;box-shadow:0 6px 16px #6e481405
+}
+:is(#auxWallet,#auxCredit) .auxNumbers>div{display:flex;flex-direction:column;align-items:center;gap:4px}
+:is(#auxWallet,#auxCredit) .auxNumbers>div+div{border-left:1px solid var(--ax-edge)}
+:is(#auxWallet,#auxCredit) .auxNumbers b{font-size:18px;line-height:1.2;color:var(--ax-black)}
+:is(#auxWallet,#auxCredit) .auxNumbers small{font-size:12px;color:var(--ax-sub);order:-1}
+#auxWallet .auxCard,#pvPrivacy .group,#app #auxCredit .sheet11 {
+  color:var(--ax-black);background:#fffefb;border:1px solid var(--ax-edge);border-radius:20px;box-shadow:0 4px 16px #66341004;
+  margin:12px 0 16px;padding:16px 18px
+}
+#auxWallet .auxCard{padding-block:2px}
+#app #auxWallet h2{margin:22px 0 10px}
+#auxWallet .auxItem,#auxWallet summary,#app #auxWallet button.auxLink,#auxChecks summary{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;cursor:pointer;
+  font-size:15px;line-height:1.5;color:var(--ax-black);font-weight:600;min-height:54px;padding:12px 0;border-radius:0
+}
+#auxWallet .auxCard>*+*,#auxChecks details+details{border-top:1px solid var(--ax-edge)}
+#auxWallet .auxCard summary small,#auxChecks summary small{font-weight:400;font-size:13px;margin-left:auto}
+#auxWallet summary::-webkit-details-marker,#auxChecks summary::-webkit-details-marker{display:none}
+#auxWallet summary:after,#auxWallet button.auxLink:after,#auxChecks summary:after{content:"";width:7px;height:7px;border:solid #a89a83;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-right:4px;flex:none}
+#auxWallet details[open]>summary:after,#auxChecks details[open]>summary:after{transform:rotate(135deg)}
+#auxWallet form {padding:4px 0 16px}
+#auxWallet .auxFields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#auxWallet form label{display:block;font-size:13px;line-height:1.6;color:var(--ax-sub)}
+#auxWallet form input,#auxWallet form select,#pvPrivacy select{
+  display:block;border:1px solid #e6ddca;border-radius:13px;background:#fdfaf5;padding:8px 12px;
+  font:500 15px/1.6 N,sans-serif;color:var(--ax-black);min-height:43px;min-width:0;max-width:100%
+}
+#auxWallet form input,#auxWallet form select{margin:6px 0 10px;width:100%}
+#app #auxWallet form button,#pvPrivacy #pvS{
+  color:#fff;background:linear-gradient(#248260,#166e4e);border:0;min-height:44px;padding:9px 12px;
+  border-radius:14px;font-weight:600;width:100%;margin:4px 0 0
+}
+#auxWallet form button:disabled{opacity:.6}
+#auxWallet output:not(:empty){display:block;padding-top:10px;color:var(--ax-green);font-size:13px}
+#auxWallet output[data-error]{color:#a23c17}
+#auxWallet .auxDecision{border-top:1px dashed #decebb;padding-top:12px}
+#auxWallet .auxDecision b{display:block}
+#auxWallet .auxDecision p{font-size:14px;line-height:1.6;margin:10px 0 14px}
+#auxWallet .auxItem small{display:block;font-size:12px;margin-top:4px;font-weight:400;overflow-wrap:anywhere}
+#auxWallet .auxAmount{white-space:nowrap;text-align:right;color:#966021}
+#auxWallet .auxAmount.auxPlus{color:var(--ax-green)}
+#auxWallet .auxEmpty {padding:23px 0;text-align:center;font-size:14px;color:var(--ax-sub)}
+#app #auxCredit .choices {background:#f3eee4;border-radius:16px;padding:4px}
+#app #auxCredit .choices .current{background:#fffefb;color:var(--ax-green)}
+#app #auxCredit .sheet11 .mr {border-bottom:1px solid var(--ax-edge);padding:12px 0;margin:0;font-size:14px;line-height:1.65}
+#app #auxCredit .sheet11 .mr:last-child{border-bottom:0}
+#app #auxCredit:is([data-view=detail],[data-view=audit]) .sheet11 .mr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px}
+#app #auxCredit .sheet11 .mr>br{display:none}
+#app #auxCredit .sheet11 .mr>b+br+small{grid-column:1;grid-row:2;line-height:1.45}
+#app #auxCredit .sheet11 .mr>b+br+small+*{grid-column:2;grid-row:1/3;justify-self:end;text-align:right;font-size:12px;max-width:115px;color:var(--ax-green)}
+#app #auxCredit[data-view=audit] .sheet11 .mr>small:last-child{border-radius:10px;background:#fff4db;color:#905c25;padding:5px 9px}
+#app #auxCredit .sheet11 h4{font-size:15px;margin:16px 0 5px;color:var(--ax-green)}
+#app #auxCredit .sheet11 p{font-size:14px;line-height:1.75;margin:6px 0}
+#app #auxCredit .sheet11 h3{font-size:14px;margin:0 0 4px}
+#app #auxCredit .empty11{padding:10px 0 6px}
+#app #auxCredit .sheet11 a.primary{color:white}
+#pvPrivacy #pvQuestions .pvRow{border-color:var(--ax-edge)}
+#pvPrivacy #pvQuestions .pvRow .pvTry{font-size:15px;color:var(--ax-black)}
+#pvPrivacy #pvQuestions input[role=switch]:checked{background:#217756;border-color:#217756}
+#pvPrivacy #pvCustom{font-size:14px;color:var(--ax-green)}
+#pvPrivacy .pvSecret p{font-size:13px;text-align:left}
+#pvPrivacy #auxCheck{width:100%;background:var(--ax-soft);color:var(--ax-green);font-size:14px;border:0;border-radius:14px;margin-top:13px;padding:11px}
+#pvPrivacy #auxChecks summary{font-size:14px;min-height:44px;padding:10px 2px}
+#pvPrivacy #auxChecks p{margin:0 0 12px}
+#pvPrivacy .group>label.flex{color:var(--ax-black);font-size:15px;font-weight:bold}
+#pvPrivacy #pvX{margin:12px 0}
+@media(max-width:359px){
+  #auxWallet .auxCard,#pvPrivacy .group,#app #auxCredit .sheet11{padding-inline:13px}
+  #auxWallet .auxCard summary small{font-size:12px}
+  #auxWallet .auxItem,#auxWallet summary,#app #auxWallet button.auxLink{font-size:14px;gap:7px}
+  #pvPrivacy #pvQuestions .pvRow .pvTry{font-size:14px}
+}
+
+
+#pvPrivacy .share12{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee6d9;margin:0;font-size:15px}
+#pvPrivacy .share12:last-child{border-bottom:none;padding-bottom:0}
+#pvPrivacy .share12 small{display:block;color:var(--sub);font-size:12px;margin-top:3px}
+#pvPrivacy .share12 select{flex:none;width:109px;font-size:14px;min-height:38px;padding:5px 9px;background:#eff6eb;color:var(--sea);border:1px solid #cddfcf;border-radius:12px}
+#pvPrivacy .share12 select:has(option[value=private]:checked){background:#f8f4ed;color:#796c5c;border-color:#ede5d6}
+#pvPrivacy .info12{margin:14px 0;font-size:14px}#pvPrivacy .info12 b{color:var(--sea);font-size:13px}
+#pvPrivacy .group.pvDecisions{display:flex;flex-direction:column}
+#pvPrivacy .shares12 h2,#pvPrivacy .group h2{font-size:17px}
+#pvPrivacy #pvCustom{padding-bottom:8px}
+#app .trust14{display:inline-block;background:#e7f3e7;color:#1c6a48;font-size:12px;border-radius:7px;line-height:1.8;padding:0 6px;margin:2px}
+#app .roster11 .member{gap:6px;flex-wrap:wrap;padding:12px 9px}
+#app .roster11 .member .stretch{min-width:98px}
+#app .ask12{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px}
+#app .ask12 select{font-size:14px;width:auto;flex:1;min-width:0;padding:7px 10px;border-radius:10px;background:#fffcf6;border:1px solid #e7ddcd}
+#app .mail12{padding:14px 16px;margin:10px 0;border-radius:20px;background:#fffefa;border:1px solid #e7ddcd}
+#app .mail12 h3{font-size:16px;margin:0 0 8px;color:var(--sea)}
+#app .mail12 article{padding:10px 0;border-top:1px solid #f3ebdf;font-size:14px}
+#app .mail12 article>small,#app .mail12 article>p{display:block;color:var(--sea);margin:6px 0 0}
+#app .mail12 .flex{gap:6px;flex-wrap:wrap;padding-top:8px}
+#app .mail12 small{flex:1 1 85px}
+#app .fitTitle{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px;font-size:14px}
+#app .fitTitle a{color:var(--sea);font-size:13px}
+#app .fitOrder{border-radius:20px;background:#e6f1e6;margin:12px 0}
+#app .fitOrder .mealCard{margin:0}
+#app .fitWhy{padding:10px 13px 9px;font-size:12.5px;color:#256241;line-height:1.55}
+body[data-page=square] #app .choices{display:flex;gap:2px}
+body[data-page=square] #app .choices button{white-space:nowrap;padding:10px 2px;flex:1;font-size:13px}
+.spring .rankHint{background:#f1f6eb;border-radius:14px;padding:9px 12px;margin:4px 0 10px}
+.spring .rankHint summary{font-size:13px;color:var(--sea);cursor:pointer}
+.spring .rankHint p{font-size:13px;margin:6px 0;color:#594d41;line-height:1.65}
+.spring .fitSub{display:block;color:var(--sea);font-size:12px;line-height:1.6;margin-top:4px}
+
+
+
+#app .member .ask12{order:5}
+#app .pick14{display:flex;align-items:center;gap:10px;margin:12px 0}
+#app .pick14 select{width:42%;font-size:14px;color:#4f432f;padding:9px 10px;border:1px solid #e5d8c5;border-radius:12px;background:#fffdf9}
+#app .pick14 button{flex:1}
+#app .fitWhy b{font-size:14px;line-height:2}
+#app .roster11 .member .stretch{min-width:90px}
+#pvPrivacy .share12>span{color:var(--ink);font-weight:600}
+#pvPrivacy .share12 small{font-weight:400}

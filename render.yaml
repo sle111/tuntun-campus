@@ -12,3 +12,13 @@ services:
         value: "22"
       - key: HOST
         value: "0.0.0.0"
+      - key: TUNT_ONLINE
+        value: "1"
+      - key: TUNT_PREVIEW_PIN
+        sync: false
+      - key: TUNT_AGENT_URL
+        sync: false
+      - key: TUNT_AGENT_MODEL
+        sync: false
+      - key: TUNT_AGENT_KEY
+        sync: false

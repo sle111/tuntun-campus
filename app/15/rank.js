@@ -15,24 +15,60 @@ function building(place){
  if(/食堂|餐厅/.test(x))return 2
  return null
 }
-function rank(task,{credit={},blocked=[]}={}){
- if(!task||!/^([01]\d|2[0-3]):[0-5]\d$/.test(task.time)||!Number.isInteger(task.fee)||task.fee<0||task.fee>50)return []
+const interestOf=food=>/快递|取件|包裹|代取/.test(food)?'取件':/自习|陪|一起|搭子/.test(food)?'陪伴':/饭|粥|茶|面|奶|水|咖啡|餐|饼|粉|包子/.test(food)?'带饭':'捎物'
+const nearOf=(place,distance)=>distance===null?'距离待核':distance===0?(/\d|[一二三四五六七八九]/.test(place)?'同楼':'同区'):('相距 '+distance+' 栋')
+function score(p,task,{credit={}}={}){
  const [hour,mins]=task.time.split(':').map(Number),b=building(task.place)
- const interest=/快递|取件|包裹|代取/.test(task.food)?'取件':/自习|陪|一起|搭子/.test(task.food)?'陪伴':/饭|粥|茶|面|奶|水|咖啡|餐|饼|粉|包子/.test(task.food)?'带饭':'捎物'
- return profiles.filter(p=>!(Array.isArray(blocked)&&blocked.includes(p.id))&&hour>=p.start&&hour<p.end&&p.min<=task.fee).map(p=>{
-  const distance=b===null?null:Math.abs(b-p.building)
-  const spare=(p.end-hour)*60-mins
-  const creditScore=Number.isFinite(credit?.[p.id])?Math.max(0,Math.min(100,credit[p.id])):p.credit
-  const like=interest===p.interest
-  const willing=Math.min(100,p.willing+(like?16:0)+Math.min(8,task.fee-p.min))
-  const parts=[distance===null?17:Math.max(0,35-distance*5),Math.min(25,5+Math.floor(spare/3)),Math.round(willing/5),Math.round(creditScore/5)]
-  const score=parts.reduce((a,b)=>a+b,0)
-  const near=distance===null?'地点待核':distance===0?'同楼':('相距 '+distance+' 栋')
-  const reason=near+'，'+p.start+'–'+p.end+' 时有空，'+(like?'偏好'+interest+'，':'')+'意愿 '+willing+'，信用 '+creditScore
-  return {...p,credit:creditScore,willing,like,reason,distance,near,parts,score,spare}
- }).sort((a,b)=>b.score-a.score||b.credit-a.credit||a.id.localeCompare(b.id))
+ const distance=b===null||!Number.isFinite(p.building)?null:Math.abs(b-p.building)
+ const spare=(p.availableUntil??p.end*60)-hour*60-mins
+ const points=Math.max(0,Math.min(100,Number.isFinite(credit?.[p.id])?credit[p.id]:Number(p.credit)||0))
+ const interest=interestOf(task.food),like=interest===p.interest
+ const willing=Math.max(0,Math.min(100,(Number(p.willing)||0)+(like?16:0)+Math.max(0,Math.min(8,task.fee-(p.min||0)))))
+ const parts=[distance===null?17:Math.max(0,35-distance*5),Math.max(0,Math.min(25,5+Math.floor(spare/3))),Math.round(willing/5),Math.round(points/5)]
+ const near=nearOf(task.place,distance)
+ const reason=near+'，'+p.start+':00–'+p.end+':00 有空，'+(like?'偏好'+interest+'，':'')+'意愿 '+willing+'，信用 '+points
+ return {credit:points,willing,like,reason,distance,near,parts,score:parts.reduce((a,b)=>a+b,0),spare}
 }
-rank.profiles=profiles;rank.building=building
+function order(candidates,task,{credit={},blocked=[]}={}){
+ if(!Array.isArray(candidates)||!task||!/^([01]\d|2[0-3]):[0-5]\d$/.test(task.time)||!Number.isInteger(task.fee)||task.fee<0||task.fee>50)return []
+ const hour=Number(task.time.split(':')[0])
+ return candidates.filter(p=>p&&typeof p.id==='string'&&!(Array.isArray(blocked)&&blocked.includes(p.id))&&p.enabled!==false&&!(Number(p.today)>=Number(p.maxDaily))&&(p.qualified===true||hour>=p.start&&hour<p.end&&p.min<=task.fee))
+  .map(p=>({...p,...score(p,task,{credit})}))
+  .sort((a,b)=>b.score-a.score||b.credit-a.credit||a.id.localeCompare(b.id))
+}
+function rank(task,cfg){return order(profiles,task,cfg)}
+rank.score=score;rank.order=order
+const snapshot=p=>({name:p.name,id:p.id,score:p.score,parts:p.parts,reason:p.reason,willing:p.willing})
+function simulate(t,cfg){
+ const list=rank(t,cfg),rounds=[]
+ for(let i=0;i<list.length;i+=3){
+  const peers=list.slice(i,i+3)
+  const found=peers.find(p=>p.willing>=p.minAccept)
+  rounds.push(peers.map(p=>({...snapshot(p),threshold:p.minAccept,reply:p===found?'接单':found&&peers.indexOf(p)>peers.indexOf(found)?'已关闭':'婉拒'})))
+  if(found)return {task:t,rounds,accepted:found.name,status:'已接单'}
+ }
+ return {task:t,rounds,accepted:null,status:rounds.length?'无人接单':'无匹配'}
+}
+function stats(rows){
+ const accepted=rows.filter(r=>r.accepted).length
+ const avg=rows.length&&accepted===rows.length?Number((rows.reduce((sum,r)=>sum+r.rounds.length,0)/rows.length).toFixed(1)):null
+ const max=Math.max(0,...rows.flatMap(r=>r.rounds.map(g=>g.length)))
+ const verified=rows.length===10&&rows.every(r=>r.accepted&&r.rounds.length&&r.rounds.every(g=>g.length>0&&g.length<=3))&&avg!==null&&avg<=3
+ return {totalRounds:rows.reduce((sum,r)=>sum+r.rounds.length,0),count:rows.length,accepted,averageRounds:avg,maxAskedPerRound:max,verified}
+}
+rank.simulate=simulate;rank.stats=stats;rank.snapshot=snapshot
+// 对外报告只保留展示字段；信用仅用于内部排序，不随报告导出（14-2）。
+const REPORT_KEYS=['id','name','near','willing','reply','threshold','distance','reason']
+function redact(row){
+ if(!row||typeof row!=='object')return null
+ const out={}
+ for(const k of REPORT_KEYS)if(row[k]!==undefined)out[k]=row[k]
+ if(typeof out.reason==='string')out.reason=out.reason.replace(/信用\s*\d+/g,'信用档位已核对')
+ return out
+}
+function redactAll(rows){return Array.isArray(rows)?rows.map(redact):[]}
+rank.redact=redact;rank.redactAll=redactAll
+rank.profiles=profiles;rank.building=building;rank.interest=interestOf;rank.near=nearOf
 if(typeof module==='object'&&module.exports)module.exports=rank
 else scope.rank=rank
 })(globalThis)

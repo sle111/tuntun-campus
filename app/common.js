@@ -25,7 +25,8 @@
   if(live&&seat?.role===0)links.push(['/ledger','本单账本'])
   if(ledger)links.push(['/live','返回订单'])
   if(path==='/11')links.push(['/room','多人互助 ↗'])
-  if(path==='/13/'&&seat?.role===0)links.push(['/ledger','本单账本'])
+  if(path==='/13/settle.html')links.push(['/#points','积分担保'])
+  if((path==='/13/'||path==='/13/settle.html')&&seat?.role===0)links.push(['/ledger','本单账本'])
   if(!live&&!ledger&&path!=='/11')links.push(['/#mine','我的'])
   for(const [url,text] of links){const a=document.createElement('a');a.href=url;a.textContent=text;bar.append(a)}
   document.body.prepend(bar)

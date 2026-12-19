@@ -84,3 +84,33 @@ small,label{color:var(--sub);font-size:12px}
  #history td:nth-child(4):before{content:"转后余额 "}
  #history td:nth-child(5){font-size:13px;color:var(--sub)}
 }
+
+.patStars{position:absolute;inset:0;pointer-events:none;z-index:2}
+.patStar{position:absolute;top:36%;left:1%;width:17%;opacity:0;animation:floatPat 1s ease-out both;--rise:-15px}
+.patStar:nth-child(2){left:84%;top:56%;width:14%;--rise:16px;animation-delay:.09s}
+.patStar:nth-child(3){left:17%;top:19%;width:10%;--rise:-6px;animation-delay:.16s}
+@keyframes floatPat{0%{transform:scale(.4);opacity:0}24%{opacity:1;transform:translateY(-10px) scale(1.15)}75%{opacity:1}100%{transform:translate(var(--rise),-54px) rotate(13deg) scale(.86);opacity:0}}
+@media(prefers-reduced-motion:reduce){.patStar{opacity:1}}
+
+#petHead #petLine{font:400 14px/1.6 N,sans-serif;color:#372d27;min-height:1.6em;margin:4px 0 10px;overflow-wrap:anywhere}
+#petHead .moods{margin-top:0}
+#petChooser .petGrid button{position:relative;padding:6px 4px}
+#petChooser .petGrid button.sel::after{content:'✓';position:absolute;right:4px;top:4px;border-radius:50%;width:19px;height:19px;font-size:12px;line-height:19px;background:var(--sea);color:#fff}
+#petChooser .switch{display:flex;padding:3px;border-radius:30px;background:#f1ede4;gap:0;margin:0}
+#petChooser .switch button{border:0;white-space:nowrap;display:block;border-radius:20px;padding:4px 10px;background:none;color:#796d62;font-size:12px}
+#petChooser .switch .sel{background:#fff;color:var(--sea);box-shadow:0 1px 5px #49301114}
+#petChooser .wardrobeTop,#petChooser .wardrobeSub{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#petChooser .wardrobeSub small{font-size:11px;color:#796d62}
+#petChooser .wardrobeTop{margin-top:7px}
+#petChooser [data-cancel]{background:none;border:0;padding:0 4px}
+
+#petChooser .wardrobeTop{flex-wrap:wrap;margin-top:0}#petChooser .switch{margin-left:auto}#petChooser .wardrobeTop strong{font-size:17px}
+
+#petHead .petBar{gap:12px;margin:0 0 14px;min-height:50px}
+#petHead .petBar strong:before{display:none}
+#petHead #miniPet{display:grid;place-items:center;flex:none;width:48px;height:48px;padding:0;border-radius:50%;position:relative;background:#fff0d7;border:1px solid #f4dfbd}
+#petHead #miniPet .portrait{width:43px;height:43px}
+#petHead #miniPet:after{content:"";position:absolute;bottom:0;right:-2px;width:6px;height:6px;transform:rotate(45deg);border:solid var(--sea);border-width:0 2px 2px 0}
+#petHead #miniPet[aria-expanded=true]:after{transform:rotate(225deg)}
+#petHead #petStage{margin-bottom:16px}
+#petHead .petAction{padding:6px 22px;border:1px solid #e7d9c5;background:#fffdf8;margin:12px 4px 0;font-size:13px}

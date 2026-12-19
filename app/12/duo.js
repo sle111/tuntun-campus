@@ -66,20 +66,82 @@ const items={
 14:['互评','明细','复核','规则'].map((a,i)=>[a,i,'data-act="tab" data-id="'+i+'"']).concat([['换装',4,'data-style-open']]),
 15:[['匹配',0,'id="dispatch" aria-pressed="true"'],['实测',2,'id="batch"'],['伙伴',4,'id="all"'],['规则',3,'id="rules"'],['换装',1,'data-style-open']]
 }[id]
-by('petHead').innerHTML='<div class="petBar"><strong>'+name+'</strong>'+(id===11&&file?'<small id="link"></small>':'')+'</div><div id="petStage"><button type="button" id="petTouch" aria-label="摸摸小豚"></button><b id="petName"></b><div class="moods">'+moods.map((a,i)=>'<button data-feel="'+i+'">'+a+'</button>').join('')+'</div></div>'
+by('petHead').innerHTML='<div class="petBar"><strong>'+name+'</strong>'+(id===11&&file?'<small id="link"></small>':'')+'</div><div id="petStage"><button type="button" id="petTouch" aria-label="摸摸小豚"></button><b id="petName"></b><p id="petLine" aria-live="polite"></p><div class="moods">'+moods.map((a,i)=>'<button data-feel="'+i+'">'+a+'</button>').join('')+'</div></div>'
 by('petNav').innerHTML='<nav id="'+(hub?'bookBar':'nav')+'">'+items.map(([title,icon,attr],i)=>'<button type="button" '+attr+' class="'+(!i&&[11,13].includes(id)?'active':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[icon]+'"/></svg>'+title+'</button>').join('')+'</nav>'
+// 与 16 双模式版共用摸头反馈。心情只由心情按钮修改。
+function petFeedback(emblem,integrated){
+const voice=['小鳍就位！今天咱们冲哪儿？','慢慢说，我在听呢。','今天的安排，我们逐项核对。']
+const tone=i=>[0,1,2,0,2,1][i]??0
+ const TT={tone}
+ let box={},m=0,pet,button,line
+ const $=name=>name==='touch'?button:line
+function interpret(d){
+ const t=d.desc||''
+ const speech=d.speech||(/简洁|简短|少说|短句|精简/.test(t)?1:/话痨|多聊|多说|多讲|健谈/.test(t)?2:/鼓励|打气|加油/.test(t)?4:/表情|可爱|emoji/i.test(t)?3:0)
+ const social=d.social||(/主动|积极/.test(t)?1:/慢热|害羞|内向/.test(t)?2:/谨慎|小心|稳重/.test(t)?3:/热情|热心|外向/.test(t)?4:0)
+ const noEmoji=/(?:不要|不用|不加|别用|少用|不要用|不带|不发|少发|不喜欢|不要加)(?:任何)?(?:表情|emoji)/i.test(t)
+ return {speech:noEmoji&&speech===3?0:speech,social,soft:/少用感叹号|不用感叹号|不要感叹号|别用感叹号|语气平静/.test(t),address:d.address||t.match(/叫我[「“]?([\u4e00-\u9fa5a-zA-Z0-9]{1,8})/)?.[1]||'',ending:d.ending||t.match(/(?:句尾加|口头禅是)[「“"]([^」”"]{1,12})[」”"]/)?.[1]||''}
+}
+function say(o,line,d=box.personal||{},diary=false){
+ const style=interpret(d),s=o.speech??style.speech
+ if(!diary&&s===1)line=line.split(/(?<=[。！？])/)[0]
+ if(s===2)line+=(diary?['下一页也要写得满满当当！','我还想再翻一遍这一页。','这条记录可以随时回查。']:['还有什么好玩的吗？','你的小事，我也想多听一点。','需要我核对下一项吗？'])[TT.tone(o.i)]
+ if(s===4)line+=(diary?['今天的你也超棒！','今天也辛苦你了。','目标达成，保持这个节奏。']:['加油加油！','我会陪着你的。','一步一步来，进度可控。'])[TT.tone(o.i)]
+ if(style.soft)line=line.replaceAll('！','。')
+ return (style.address&&!diary?style.address+'，':'')+line+(style.ending?' '+style.ending:'')+(s===3?' 🐬':'')
+}
+let pats=0
+
+const responses=[
+ [['好痒呀，再来一下！','小鳍举高，击个掌！','哇！你摸出了一串彩虹泡泡！'],['暖暖的，我再靠近一点。','想把这个拥抱还给你。','不说话也好，我就这样陪你。'],['触摸已收到，心情加一分。','检测到第二次摸头。谢谢你。','今日互动达标，允许超额。']],
+ [['哎呀，脸热热的！','我的耳朵是不是也红啦？','快看别处，我要藏起来了！'],['小声告诉你，我也喜欢你。','再靠近一点就好。','这点小秘密，就留给我们俩。'],['脸颊温度有点高。','原因已定位，是你在摸我。','心率偏快，暂时保密。']],
+ [['抱一下，我马上满电！','低落小怪兽，接招吧！','准备好啦，重新出发！'],['可以再陪我一小会儿吗？','我想挨着你坐一坐。','谢谢你，我已经好些了。'],['状态偏低，正在恢复。','建议暂停五分钟。','陪伴有效，状态回升。']],
+ [['灵感冒泡啦！','要不咱们先试一步？','我去找搭子，你来拍板！'],['我们一起慢慢想吧。','你最在意的是哪一件事呢？','不用急着选，我还在听。'],['先确定最重要的一项。','接着排除冲突时段。','最后核对地点和时长。']],
+ [['呼……梦里也在游泳！','我还可以再扑腾一下！','好吧，明天再冲！'],['晚安呀，梦里见。','给你盖好小被子。','今天辛苦了，安心睡吧。'],['休息模式已开启。','建议减少屏幕使用。','睡眠计划优先，明天继续。']]
+]
+function patLine(){return responses[m][TT.tone(pet.i)][(pats-1)%3]}
+
+function pat(){
+ pats++
+ $('petLine').textContent=say(pet,patLine())
+ const host=$('touch')
+ host.querySelectorAll('.patStars').forEach(el=>el.remove())
+ const group=document.createElement('span')
+ group.className='patStars';group.setAttribute('aria-hidden','true')
+ group.innerHTML=[1,m,0].map(i=>emblem(i).replace('class=spark','class=patStar')).join('')
+ host.append(group)
+ setTimeout(()=>group.remove(),1250)
+}
+
+
+ return {
+  show(host,output,personality,feeling){
+   button=host;line=output;m=feeling;pats=0;pet={i:tone(personality)}
+   if(integrated)try{box=JSON.parse(localStorage.getItem('tt16.v3.local'))||{}}catch{box={}}
+   const hour=new Date().getHours()
+   const hello=hour<7||hour>=22?['夜深啦，明天再冲！','夜深了，记得早点休息。','已进入夜间，建议优先安排明日事项。'][pet.i]:voice[pet.i]
+   line.textContent=say(pet,m?responses[m][pet.i][0]:hello)
+  },
+  pat
+ }
+}
+
+const contact=petFeedback(art16.emblem,true)
 function paint(){
  const nickname=userPet.n
  by('petTouch').innerHTML=art16.portrait({s:look,vector:isVector},m,'large')+art16.emblem(m)
  draw()
  by('petTouch').setAttribute('aria-label','摸摸'+nickname)
  by('petName').textContent=nickname+' ';const subtype=document.createElement('small');subtype.textContent='· '+['元气','温柔','理性','幽默','傲娇','松弛'][userPet.i]+'型';by('petName').append(subtype)
+ contact.show(by('petTouch'),by('petLine'),userPet.i,m)
  by('petHead').querySelectorAll('[data-feel]').forEach((b,j)=>{b.classList.toggle('sel',j===m);b.setAttribute('aria-pressed',String(j===m))})
 }
 paint()
 const dlg=document.createElement('dialog');dlg.id='petChooser';by('petHead').append(dlg)
 function styles(){
- dlg.innerHTML='<div class="flex"><strong>打扮我的小豚</strong><button data-cancel>关闭</button></div><div class="switch">'+['毛绒','矢量'].map((v,i)=>'<button data-art="'+i+'" aria-pressed="'+(Number(isVector)===i)+'" class="'+(Number(isVector)===i?'sel':'')+'">'+v+'</button>').join('')+'</div><div class="petGrid">'+art16.skins.map((v,i)=>'<button class="'+(look===i?'sel':'')+'" data-pet-choice="'+i+'">'+art16.portrait({s:i,vector:isVector})+v+'</button>').join('')+'</div>'
+ dlg.innerHTML='<div class="wardrobeTop"><strong>小豚设定</strong><div class="switch">'+['毛绒','矢量'].map((v,i)=>'<button type="button" data-art="'+i+'" aria-pressed="'+(Number(isVector)===i)+'" class="'+(Number(isVector)===i?'sel':'')+'">'+v+'</button>').join('')+'</div><button type="button" data-cancel>关闭</button></div>'+
+ '<div class="petGrid">'+art16.skins.map((v,i)=>'<button type="button" class="'+(look===i?'sel':'')+'" aria-label="'+v+'" aria-pressed="'+(look===i)+'" data-pet-choice="'+i+'">'+art16.portrait({s:i,vector:isVector})+'</button>').join('')+'</div>'+
+ '<div class="wardrobeSub"><small>'+(isVector?'矢量插画':'毛绒插画 · AI 生成')+'</small><small>0'+(look+1)+' / 09</small></div>'
  if(!dlg.open)dlg.showModal()
  draw()
 }
@@ -87,7 +149,7 @@ by('petHead').addEventListener('click',e=>{
  const target=e.target.closest('button');if(!target)return
  const a=target.dataset
  if(a.feel!=null){m=Number(a.feel);paint()}
- if(target.id==='petTouch'){m=(m+1)%5;paint()}
+ if(target.id==='petTouch')contact.pat()
  if(a.art!=null){isVector=a.art==='1';remember();paint();styles()}
  if(a.petChoice!=null){look=Number(a.petChoice);remember();dlg.close();dlg.replaceChildren();paint()}
  if(a.cancel!=null){dlg.close();dlg.replaceChildren()}

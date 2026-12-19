@@ -67,7 +67,7 @@ async function update(){
  }catch(e){el('stage').textContent='连接中断 · 请刷新'}finally{busy=false}
 }
 el('round').onclick=async()=>{if(!confirm('新建一单？未结清积分将退回。'))return;try{await api('reset',{});location.assign('/live')}catch(e){notify(e.message)}}
-el('sandbox').onclick=()=>window.open('/13/','_blank','noopener')
+el('sandbox').onclick=()=>window.open('/13/settle.html','_blank','noopener')
 el('dump').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot.bank,null,2)]));a.download='互助账本.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
 for(const op of ['apply','issue','pay','refund'])el(op).onclick=async()=>{
  try{

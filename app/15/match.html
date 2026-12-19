@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>豚豚顺路 · 需求匹配</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="duo.css"><script defer src="art.js"></script><script defer src="duo.js"></script>
+<script defer src="rank.js"></script><script defer src="app.js"></script>
+
+</head>
+<body><main class="phone"><div id="petHead"></div><div id="workArea">
+<div id="single">
+<div class="matchHead"><a href="/#errand">‹ 顺路委托</a><button class="bare" id="weights">排序规则</button></div>
+<div class="flex intro"><h2 id="singleTitle">需求匹配</h2><button class="bare" id="progress"></button></div>
+<form id="job" class="write">
+<input id="food" required maxlength="60" aria-label="委托内容" placeholder="填写虚拟求助，不含个人信息" value="带一份热干面">
+<div class="where"><label>碰面地点<input id="place" required maxlength="48" value="3号楼南门"></label><label>最晚时间<input id="time" type="time" required value="12:30"></label></div>
+<div class="flex jobline"><label class="coins">酬谢<input id="fee" type="number" min="0" max="50" required value="5">积分</label><button class="hot fill" id="find">匹配伙伴</button></div>
+</form>
+<div id="result" aria-live="polite"></div>
+<details id="extra"><summary>更多操作</summary><div class="extraRow">
+<button id="all">筛选记录</button><button id="fresh">恢复样例</button>
+<button id="import" hidden>载入互助单</button></div></details>
+</div>
+<div id="trials" hidden>
+<div class="mode15"><button id="liveTab" aria-pressed="true">现场记录</button><button id="simTab" aria-pressed="false">批量模拟</button></div>
+<section id="manual">
+<div class="flex intro"><h2 id="seriesTitle">现场十单</h2><button id="liveSave" class="bare">导出记录</button></div>
+<small class="caption15">虚拟伙伴 · 按现场输入逐单统计</small><div id="liveReport"></div>
+<div class="foot"><button id="continue" class="hot fill">继续匹配</button></div>
+<details id="clearWrap"><summary>记录管理</summary><button id="resetLive">清空本页现场记录</button></details>
+</section>
+<section id="simulation" hidden>
+<div class="flex intro"><h2>虚拟伙伴模拟</h2><button id="save" class="bare" hidden>导出模拟记录</button></div>
+<button id="run" class="hot">运行 10 单</button>
+<div id="report" aria-live="polite"></div>
+<details id="drafts" open><summary>编辑 10 条求助</summary>
+<div id="inputs"></div><button id="samples" class="bare">恢复样例</button></details>
+</section>
+</div>
+</div><div id="petNav"></div></main>
+<dialog id="dlg"><div class="flex"><h2 id="heading"></h2><button id="close" class="bare" aria-label="关闭">×</button></div><div id="modal"></div></dialog>
+<div id="toast" role="status"></div></body></html>

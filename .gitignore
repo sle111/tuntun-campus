@@ -10,3 +10,20 @@ node_modules/
 *.ps1
 *.local.*
 Thumbs.db
+
+agent.local.env
+.env
+
+# Local runtime and recovery files
+data/
+backups/
+*.sqlite*
+*.db
+*.log
+agent.local.env*
+.env*
+*.dpapi
+*.key
+node_modules/
+*.zip
+*.bundle

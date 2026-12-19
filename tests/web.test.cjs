@@ -8,7 +8,7 @@ const online=new Promise(resolve=>server.once('listening',()=>resolve('http://12
 after(()=>server.close())
 test('主页、验收入口、六题、字体与角色素材全部可加载',async()=>{
  const host=await online
- for(const path of ['/','/review','/11','/12','/13','/14','/15','/16','/room','/live','/ledger','/invite']){
+ for(const path of ['/','/review','/11','/12','/13','/14','/15','/15/match.html','/16','/room','/live','/ledger','/invite']){
   const page=await fetch(host+path)
   assert.equal(page.status,200,path)
   const html=await page.text()

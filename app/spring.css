@@ -1,0 +1,570 @@
+:root{--paper:#fffcf6;--g:#207655;--deep:#175b43;--m:#837665;--ink:#382f24;--gold:#b76d20;--l:#ecdfcb;--mint:#e6f2e6;--foot:calc(74px + env(safe-area-inset-bottom));--w:min(100%,448px)}
+.spring *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.spring button,.spring input,.spring textarea,.spring select{font:inherit;color:inherit}
+.spring button{cursor:pointer;padding:0;background:none;border:0;touch-action:manipulation}
+.spring button:active:not(:disabled){transform:scale(.98)}
+.spring button:disabled{cursor:default}
+.spring input,.spring textarea{min-width:0}
+.spring button:focus-visible,.spring a:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+.spring h1,.spring h2,.spring h3,.spring p{margin:0}
+.spring h1{font-size:19px;letter-spacing:.5px;color:var(--deep)}
+.spring h2{font-size:17px}
+.spring h3{font-size:15px}
+.spring a{text-decoration:none;color:inherit}
+.spring small,.spring .sub{font-size:12px;color:var(--m)}
+.spring b,.spring strong,.spring h1,.spring h2,.spring h3{font-weight:700}
+.spring .i,.spring .icon{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;vertical-align:middle}
+.spring .s{width:15px;height:15px}
+.spring .brandArt{width:28px;height:28px}
+.spring .row,.spring .bar,.spring .title,.spring .balance,.spring .link,.spring .btn,.spring .light,.spring .tag,.spring .rail,.spring .choices,.spring .person,.spring .heading,.spring .stamp,.spring .auth,.spring .stars,.spring .seg{display:flex;align-items:center;gap:8px}
+.spring .bar,.spring .heading,.spring .between{justify-content:space-between}
+.spring .bar{height:60px}
+.spring .title{gap:7px}
+.spring .link{font-size:13px;font-weight:500;color:var(--deep);gap:3px;padding:6px 0}
+.spring .back{height:38px;color:var(--deep);display:grid;place-items:center}
+.spring .back svg{width:22px;height:22px}
+.spring .balance{font-size:13px;color:#86623b;gap:5px;font-weight:600}
+.spring .balance i,.spring .gold{color:#e79f20}
+.spring .balance i{width:18px;height:18px;border-radius:50%;background:#ffbf39;display:grid;place-items:center;color:#fff}
+.spring .balance svg{width:13px;height:13px;fill:currentColor}
+.spring .hero{border:1px solid #f3dfbf;background:radial-gradient(ellipse at 22% 0,#fffaf0,#ffefd8);border-radius:24px;height:205px;position:relative;isolation:isolate;overflow:hidden;padding:18px}
+.spring .hero h2{font-size:23px;letter-spacing:.2px;margin:6px 0 2px}
+.spring .hero p{font-size:13px;color:#866a50}
+.spring .hero .stamp{color:#857060;font-size:12px;gap:5px}
+.spring .campusArt{width:100%;height:129px;position:absolute;bottom:-3px;left:0;transform:scaleX(-1);z-index:-1}
+.spring .avatar{display:inline-flex;position:relative;width:var(--sz,44px);height:var(--sz,44px);flex:none;border-radius:50%;background:var(--tint,#ffeed7);align-items:center;justify-content:center;isolation:isolate}
+.spring .avatar canvas{display:block;width:90%;height:90%;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse closest-side,black 82%,transparent 102%)}
+.spring .avatar .badge{position:absolute;bottom:-1px;right:-1px;color:#efa61a;background:#fff9ed;border-radius:50%;line-height:1;border:2px solid var(--paper);padding:1px}
+.spring .badge svg,.spring .gold .i,.spring .star.on .i{fill:currentColor}
+.spring #pet{position:absolute;bottom:5px;right:4%;width:43%;max-width:173px;aspect-ratio:1;display:grid;place-items:center}
+.spring #pet canvas{width:100%;height:100%;mask-image:radial-gradient(ellipse closest-side,#000 82%,transparent 103%)}
+.spring #pet .twinkle{position:absolute;right:6px;top:10%;width:24px;color:#f5ac38;fill:currentColor;transform:rotate(12deg)}
+.spring .talkbox{position:relative;margin:13px 0 0;background:white;padding:12px 13px;border-radius:19px;border:1px solid #e3d9c9;box-shadow:0 4px 10px #72501506}
+.spring .talkbox:focus-within{border-color:#82aa91}
+.spring .talkbox textarea{width:100%;background:none;display:block;border:0;outline:none;padding:0;resize:none;line-height:1.6;font-size:16px;height:56px}
+.spring textarea::placeholder{color:#9d9285}
+.spring .choices{gap:6px}
+.spring .choices button,.spring .seg button{color:#786858;font-size:12px;padding:5px 10px;border-radius:10px;background:#f7f3ec;white-space:nowrap}
+.spring .choices button.sel{color:var(--deep);background:var(--mint)}
+.spring .btn,.spring .light{justify-content:center;border-radius:15px;font-size:15px;font-weight:bold;min-height:48px;padding:10px 12px;gap:6px}
+.spring .btn{background:var(--g);color:white;flex:1}
+.spring .btn:disabled{opacity:.55}
+.spring .light{background:#fff;color:var(--deep);border:1px solid #dcded1}
+.spring .btn.mini{min-height:36px;font-size:13px;padding:7px 13px;flex:none;border-radius:12px}
+.spring .full{width:100%}
+.spring .heading{margin:15px 0 6px;min-height:30px}
+.spring .heading .link{color:#847567}
+.spring .card{border-radius:18px;background:white;border:1px solid var(--l);padding:14px 15px}
+.spring .card.tight{padding-block:0}
+.spring .card+.card{margin-top:12px}
+.spring .tag{display:inline-flex;white-space:nowrap;background:var(--mint);color:var(--deep);padding:3px 8px;font-size:12px;line-height:1.5;border-radius:9px;gap:4px;font-weight:500}
+.spring .tag.amber{background:#fff0cf;color:#96570d}
+.spring .tag.amber .i{fill:#f0a72a;stroke:#e5a22d;width:14px;height:14px}
+.spring .person{width:100%;text-align:left;gap:11px;padding:12px 0}
+.spring .person+.person,.spring .card.tight>div+div{border-top:1px solid #f2eadf}
+.spring .person .grow{display:grid;gap:3px}
+.spring .grow{flex:1;min-width:0}
+.spring .person .sub{font-size:13px}
+.spring .right{margin-left:auto}
+.spring .chev{width:16px;color:#b1a18e}
+.spring .lightBg{background:#fff6e2;border-color:#f4e0bb}
+.spring .tile{padding:13px 14px;width:100%;text-align:left;display:flex;align-items:center;gap:12px}
+.spring .pip{width:36px;height:36px;border-radius:13px;background:#f5e4ce;color:#a25e2a;display:grid;place-items:center;flex:none}
+.spring .pip .i{width:21px;height:21px}
+.spring .pip.mint{color:var(--deep);background:#e3f1e6}
+.spring .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spring .tiles .card{margin:0}
+.spring .tiles small{display:block;margin-top:2px}
+.spring .amt{font-size:14px;font-weight:bold;color:#bc652a;white-space:nowrap}
+.spring .label{font-size:13px;color:var(--m)}
+.spring .line{height:1px;background:var(--l);margin:13px 0}
+.spring .soft{color:var(--m)}
+.spring .route{position:relative;display:grid;align-items:center;grid-template-columns:13px auto 1fr;gap:9px;font-size:14px}
+.spring .route+.route{margin-top:10px}
+.spring .pin{width:9px;height:9px;border-radius:50%;border:2px solid #22865f;position:relative;margin-left:2px}
+.spring .pin.to{border-color:#dc8e41}
+.spring .pin.from:after{content:"";position:absolute;left:2px;top:10px;height:15px;border-left:1px dashed #b8a082}
+.spring .route small{font-size:13px}
+.spring .route b{font-weight:500}
+.spring .ticket{background:linear-gradient(118deg,#fffaed,#fff0d8);border-color:#f1ddb9;padding:15px 17px}
+.spring .ticket .line{border-top:1px dashed #e7ceaa;background:none;margin:12px 0}
+.spring .ticket h2{font-size:19px}
+.spring .ticket .row b{font-size:15px}
+.spring .ticket .i,.spring .micro .i{color:#a67a46}
+.spring .toggle{display:flex;width:100%;text-align:left;align-items:center;justify-content:space-between;gap:8px}
+.spring .switch{width:42px;height:25px;display:block;border-radius:15px;background:#cbbfae;position:relative;flex:none}
+.spring .switch:after{position:absolute;content:"";width:19px;height:19px;border-radius:50%;background:white;top:3px;left:3px;box-shadow:0 1px 3px #604e341a}
+.spring .switch.on{background:var(--g)}
+.spring .switch.on:after{left:auto;right:3px}
+.spring .star{flex:none;color:#a79983;padding:10px 4px}
+.spring .star.on{color:#efa51e}
+.spring .star .i{width:22px;height:22px}
+.spring .auth{align-items:flex-start;margin:16px 0;color:#706759;font-size:13px;gap:8px;cursor:pointer}
+.spring .auth input{accent-color:var(--g);width:18px;height:18px;flex:none;margin:2px 0 0}
+.spring .center{text-align:center}
+.spring .hint{font-size:12px;color:#84776a;text-align:center;margin-top:9px}
+.spring .stamp .i{width:15px;height:15px}
+.spring .pad{padding:15px 0}
+.spring .stack{display:flex;flex-direction:column;gap:12px}
+.spring .stack .card{margin:0}
+.spring .cap{font-size:13px;color:var(--deep);font-weight:bold}
+.spring #main.chat{height:100dvh;display:flex;flex-direction:column;min-height:0;padding:0 0 var(--foot);overflow:hidden}
+.spring .chat>.bar{margin:0 18px;flex:none;height:54px}
+.spring .micro{margin:0 16px;padding:11px 14px;border-radius:16px;background:#fff2dc;color:#624833;text-align:left;flex:none;display:block}
+.spring .micro b{font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.spring .micro .row{font-size:13px;gap:7px}
+.spring .micro small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8b6e50;margin-top:3px}
+.spring .micro .amt{font-size:13px}
+.spring .rail{font-size:12px;justify-content:center;gap:7px;padding:13px 6px;flex:none;border-bottom:1px solid #f4ecdf;color:#a5998b}
+.spring .rail b{font-weight:500}
+.spring .rail i{width:15px;height:1px;background:#dbcdbb}
+.spring .rail .live{color:var(--g);font-weight:bold}
+.spring .rail .passed{color:#69917c}
+.spring .rail .live:before{display:inline-block;content:"";width:6px;height:6px;background:var(--g);vertical-align:middle;border-radius:50%;margin-right:4px}
+.spring .thread{min-height:0;overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#ebdfcf transparent;padding:0 14px 14px;overscroll-behavior:contain}
+.spring .section{margin:16px 0 13px;display:flex;justify-content:center;align-items:center;gap:9px;font-size:12px;color:#8b785e}
+.spring .section:after,.spring .section:before{content:"";width:22px;height:1px;background:#e7dcca}
+.spring .speech{display:flex;align-items:flex-start;gap:8px;margin:12px 0}
+.spring .speech>.avatar{margin-top:5px}
+.spring .speech .name{font-size:12px;color:#74695c;line-height:1.6;display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.spring .speech .name b{color:#6b5e50}
+.spring .speech .text{max-width:77%}
+.spring .speech .bubble{padding:10px 13px;background:#fff;border:1px solid #ebdfd3;border-radius:4px 16px 16px 16px;font-size:14px;line-height:1.65;white-space:pre-wrap;width:fit-content}
+.spring .speech.own{flex-direction:row-reverse}
+.spring .own .name{justify-content:flex-end}
+.spring .own .name b{color:var(--deep)}
+.spring .own .bubble{background:#e2f2e4;color:#214c39;border-color:#d7ebdb;border-radius:16px 4px 16px 16px;margin-left:auto}
+.spring .footchat{flex:none;box-shadow:0 -7px 17px #664c2305;border-top:1px solid var(--l);padding:12px 18px 14px;background:#fffdfb}
+.spring .footchat .btn,.spring .footchat .light{font-size:14px;min-height:43px;padding:9px 12px}
+.spring .footchat .row+.row{margin-top:10px}
+.spring .footchat .btn{flex:auto}
+.spring .footchat .light{font-weight:500}
+.spring .status{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--deep)}
+.spring .status .i{width:16px}
+.spring .typing{display:inline-block;width:6px;height:6px;border-radius:5px;background:var(--g);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.spring .amtChange{font-size:18px;letter-spacing:.5px;color:var(--deep)}
+.spring .amtChange del{font-size:14px;color:#968776;font-weight:400}
+.spring .scrolllist{padding:3px 0;max-height:50dvh;overflow:auto}
+.spring .form label{display:block;font-size:13px;color:var(--m);margin:10px auto;flex:1}
+.spring .form input{display:block;font-size:16px;padding:10px 11px;background:#fff;border-radius:12px;border:1px solid #e8d9c6;outline-color:#8fb9a0;margin-top:4px;min-width:0;width:100%;height:44px}
+.spring .form .row label{min-width:0;margin:0 auto 6px}
+.spring .form .error{font-size:13px;color:#b94825}
+.spring .fact{padding:10px 0;border-bottom:1px solid var(--l);font-size:14px}
+.spring .fact b{max-width:70%;text-align:right}
+.spring .form .btn{margin-top:12px}
+.spring #toast{position:fixed;z-index:10;bottom:calc(var(--foot) + 15px);left:50%;transform:translateX(-50%);border-radius:14px;background:#284638;color:white;max-width:94%;width:max-content;padding:10px 15px;font-size:13px}
+.spring .success{text-align:center;padding:18px 0}
+.spring .success h2{font-size:22px;margin-top:10px}
+.spring .success .row{justify-content:center}
+.spring .stars{justify-content:center;gap:14px}
+.spring .stars .star .i{width:31px;height:31px}
+@media (max-width:360px){.spring .talkbox{padding-inline:9px}
+.spring .choices button{padding-inline:7px}
+.spring .btn.mini{font-size:12px;padding-inline:9px}
+.spring .tiles .tile{padding-inline:8px;gap:6px}
+.spring .rail{gap:5px;font-size:11px}
+.spring .thread{padding-inline:11px}
+.spring .footchat{padding-inline:12px}
+.spring .footchat .btn,.spring .footchat .light{padding-inline:8px}
+.spring .hero{height:201px}
+.spring .hero h2{font-size:21px}
+.spring .hero .stamp{font-size:11px}}
+@media (max-height:670px){.spring .chat>.bar{height:44px}
+.spring .rail{padding:8px}
+.spring .footchat{padding-block:8px}
+.spring .speech .bubble{padding:7px 11px}
+.spring .micro{padding:7px 12px}}
+@media (min-width:760px){}
+.spring .hero .campusArt{height:auto;width:83%;right:auto;bottom:-5px;left:0;overflow:visible}
+.spring .hero:before{content:"";position:absolute;left:0;bottom:0;width:100%;height:20px;background:#abce86;z-index:-2}
+.spring .hero .campusArt{width:100%;height:132px;bottom:-10px;mask-image:linear-gradient(to left,black 47%,transparent 72%)}
+.spring .hero .stamp{font-size:12px}
+.spring .hero .petname{position:absolute;top:11px;right:17px;color:#966842;font-size:12px}
+.spring .hero p{width:58%}
+.spring #routeBack:empty{display:none}
+.spring #routeBack{flex:none;padding:6px 0 0}
+.spring .trail{width:calc(100% - 30px);margin:auto;display:flex;align-items:center;justify-content:space-between;background:#fff3da;border:1px solid #f5e5bf;border-radius:12px;gap:5px;padding:7px 10px;font-size:12px;color:#885918}
+.spring .trail .i:first-child{fill:#ffb32e;color:#ed9c1b;width:16px}
+.spring .thread .section{margin:12px 0 8px}
+.spring .thread .speech{margin:10px 0}
+.spring .thread .bubble{padding:9px 12px}
+.spring .section .tag{font-size:12px}
+.spring .speech .text{max-width:80%}
+.spring .name small{color:var(--m)}
+.spring .speech.own .bubble strong{color:var(--deep)}
+@media (max-width:355px){.spring .hero .campusArt{bottom:-3px}
+.spring .hero p{font-size:12px}
+.spring .hero .petname{display:none}}
+@media (max-height:680px){.spring .chat .bar{height:40px}
+.spring .chat .micro{padding:6px 12px}
+.spring .rail{padding:6px}
+.spring .footchat .row+.row{margin-top:6px}
+.spring .thread .speech .bubble{font-size:13px}
+.spring .chat .avatar{width:33px;height:33px}}
+.spring .sky{margin:0 -20px;position:relative;height:calc(var(--full)*.554 + 58px);isolation:isolate;background:linear-gradient(#fffcf6,#ffefda 45%);overflow:hidden}
+.spring .sky .bar{position:relative;height:58px;margin:0 20px;z-index:3}
+.spring .cut{display:inline-block;flex:none;background-image:url(/campus.png);background-size:calc(54000% / var(--cw)) auto;background-position:calc(var(--x) * 100% / (540 - var(--cw))) calc(var(--y) * 100% / (1137.5 - var(--ch)));width:var(--size,42px);aspect-ratio:var(--cw)/var(--ch);background-repeat:no-repeat;mix-blend-mode:multiply;vertical-align:middle}
+.spring .cut.logo{--x:23;--y:15;--cw:59;--ch:42;--size:32px}
+.spring .cut.coin{--x:389;--y:20;--cw:35;--ch:36;--size:18px}
+.spring .cut.book{--x:386;--y:650;--cw:115;--ch:93}
+.spring .cut.map{--x:213;--y:493;--cw:116;--ch:106}
+.spring .cut.rice{--x:45;--y:498;--cw:116;--ch:105}
+.spring .cut.medal{--x:216;--y:652;--cw:104;--ch:92}
+.spring .cut.noodle{--x:19;--y:854;--cw:87;--ch:81}
+.spring .cut.drum{--x:16;--y:947;--cw:92;--ch:78}
+.spring .balance{display:flex;background:#ffffffad;border:1px solid #fff;border-radius:40px;padding:5px 10px;box-shadow:0 2px 10px #a8722410;font-weight:600;font-size:13px;color:#735128}
+.spring .scenery{position:absolute;inset:58px 0 0;background-image:url(/campus.png);background-size:105.26% auto;background-position:50% 9.55%;mask-image:linear-gradient(transparent,black 10%,black 95%,transparent);z-index:-1}
+.spring .wash{position:absolute;top:calc(58px + var(--full)*.062);left:-8px;width:calc(var(--full)*.622);height:calc(var(--full)*.234);background:linear-gradient(156deg,#ffedda 12%,#fff6e8 86%);filter:blur(5px);border-radius:9% 20% 16% 10%;pointer-events:none}
+.spring .wash:after{content:"";position:absolute;width:73%;height:63%;left:0;bottom:-48%;background:linear-gradient(#fff6e8,#fff7e8);border-radius:8%}
+.spring .salute{position:absolute;left:6.3%;top:calc(58px + var(--full)*.091);color:#403123;pointer-events:none}
+.spring .salute h2{font-size:clamp(23px,6.9vw,31px);letter-spacing:.8px;line-height:1.36;font-weight:800}
+.spring .salute p{font-size:clamp(13px,3.7vw,16px);margin-top:5px;color:#695540;line-height:1.6;max-width:48vw}
+.spring .swoop{display:block;transform:rotate(-2deg);margin-top:-2px}
+.spring .sky #pet{width:43%;height:74%;max-width:none;right:1%;bottom:3%;position:absolute}
+.spring .ask{border-radius:22px;position:relative;background:#fffefa;border:1px solid #fff;padding:15px 15px 13px;box-shadow:0 1px 3px #55390812,0 8px 24px #573a0f0d;outline:1px solid #ecdfca99;margin-top:8px}
+.spring .sky+.ask,.spring .relive{margin-top:-17px;z-index:2;position:relative}
+.spring .ask:focus-within{outline-color:#6aac88}
+.spring .ask textarea{width:100%;border:none;background:transparent;padding:0 1px;line-height:1.65;resize:none;outline:none;display:block;height:55px;font-size:16px}
+.spring .ask>.row{margin-top:8px}
+.spring .quick{display:flex;gap:3px}
+.spring .quick button{padding:5px 5px;white-space:nowrap;display:flex;gap:3px;align-items:center;font-size:13px;color:#74634e;border-radius:10px}
+.spring .quick .cut{--size:20px}
+.spring .quick button.sel{color:var(--deep);font-weight:bold}
+.spring .btn{background:linear-gradient(#268160,#176f4f);color:#fff;border-radius:16px;box-shadow:0 3px 8px #30664515;min-height:49px;letter-spacing:.3px}
+.spring .btn.mini{min-height:38px;border-radius:22px;padding:8px 14px;font-size:13px}
+.spring .btn .i{stroke-width:2}
+.spring .ask .btn.mini .i{transform:rotate(-32deg)}
+.spring .friends{margin:23px 0 16px}
+.spring .heading{margin:21px 0 7px}
+.spring .heading h2{font-size:17px;display:flex;align-items:center;gap:7px}
+.spring .heading .link{font-size:13px;color:#857868}
+.spring .miniStar{display:inline-grid;place-items:center;transform:rotate(-10deg)}
+.spring .miniStar .i{width:19px;height:19px;fill:#ffc44d;stroke:#e89b20;stroke-width:1.4}
+.spring .friends .heading{margin:0 0 6px}
+.spring .favline{display:flex;width:100%;text-align:left;align-items:center;gap:12px;padding:5px 0;min-height:62px}
+.spring .favline .grow{display:grid;gap:4px}
+.spring .favline .grow>b,.spring .favline .grow b{font-size:16px}
+.spring .favline .sub{font-size:13px}
+.spring .favline .times{font-size:12px;color:#98784b;white-space:nowrap}
+.spring .favline>.chev{display:none}
+.spring .avatar{background-color:var(--tint);box-shadow:inset 0 0 0 1px #fff9;position:relative}
+.spring .avatar canvas{width:98%;height:98%}
+.spring .avatar .badge{padding:0 1px 2px;background:var(--paper);border:none;display:grid;place-items:center;width:20px;height:20px;bottom:-1px;right:-1px}
+.spring .badge svg.i{fill:#ffba35;stroke:#f3a222;stroke-width:1.3;width:18px;height:18px}
+.spring .tiles{gap:12px}
+.spring .tiles .tile{min-height:79px;padding:12px;position:relative;border-radius:18px;isolation:isolate;overflow:hidden;border:none}
+.spring .tiles .tile b{font-size:15px;letter-spacing:.3px}
+.spring .tiles small{display:flex;align-items:center;font-size:12px;margin-top:5px;gap:2px}
+.spring .tiles .chev{width:12px}
+.spring .people{background:linear-gradient(120deg,#e9f3e8,#dceee0);color:#265a40}
+.spring .people small{color:#588469}
+.spring .diary{background:linear-gradient(120deg,#fbf2da,#f7e8c6);color:#694c2a}
+.spring .diary small{color:#936d3b}
+.spring .duet{position:absolute;display:flex;right:6%;bottom:10px;width:41%;height:67%;isolation:isolate}
+.spring .duet .avatar{background:transparent;box-shadow:none;position:absolute;width:72%;height:auto;aspect-ratio:1;right:0;top:0}
+.spring .duet .avatar+.avatar{left:0;top:25%}
+.spring .diary .cut{--size:42%;position:absolute;right:5%;transform:rotate(-7deg);bottom:9%}
+.spring .person .cut{--size:46px}
+.spring .person b{font-size:15px}
+.spring .person small{font-size:12.5px}
+.spring .person .amt{font-size:15px}
+.spring header h1{letter-spacing:.1px}
+.spring .bar .link{font-size:13px}
+.spring .back{margin-left:-5px}
+.spring .bar .tag{background:#fff9;color:#887b65;font-size:12px}
+.spring .slip{position:relative;margin:12px 0 0;filter:drop-shadow(0 6px 14px #6245110a)}
+.spring .slip:before{position:absolute;content:"";top:-10px;left:calc(50% - 40px);width:80px;height:22px;z-index:1;transform:rotate(-4deg);opacity:.8;background:repeating-linear-gradient(90deg,#c3dabeae 0 5px,transparent 5px 10px),repeating-linear-gradient(0deg,#a7caa563 0 4px,#e1ebd990 4px 10px);clip-path:polygon(0 0,100% 0,98% 17%,100% 29%,98% 44%,100% 57%,98% 75%,100% 99%,0 100%,2% 82%,0 59%,2% 45%,0 26%,2% 18%)}
+.spring .ticket{padding:0;background:transparent;border:0}
+.spring .tTop,.spring .tNums,.spring .pair{background:#fffefb}
+.spring .tTop{padding:21px 21px 16px;border-radius:20px 20px 0 0}
+.spring .tTop>.row:first-child{justify-content:start;gap:12px;margin-bottom:18px}
+.spring .tTop .cut{--size:60px}
+.spring .tTop h2{line-height:1.4;font-size:21px;margin-top:2px}
+.spring .tTop small{font-size:12px}
+.spring .tTop .link{color:var(--deep);white-space:nowrap}
+.spring .route{font-size:15px;gap:12px}
+.spring .route .pin{width:10px;height:10px}
+.spring .route small{font-size:12px}
+.spring .pin.from:after{height:18px;left:2px}
+.spring .tear{height:20px;background:#fffefb;mask:radial-gradient(10px at left,transparent 97%,#000) left/51% 100% no-repeat,radial-gradient(10px at right,transparent 97%,#000) right/51% 100% no-repeat;display:flex;align-items:center;justify-content:center}
+.spring .tear:after{content:"";width:calc(100% - 36px);border-top:1.5px dashed #dfd4bd}
+.spring .tNums{display:flex;align-items:center;padding:9px 0 18px;border-radius:0 0 19px 19px}
+.spring .slip .tNums{border-radius:0}
+.spring .tNums>div{width:50%;display:grid;place-items:center;gap:3px}
+.spring .tNums>div+div{border-left:1px solid var(--l)}
+.spring .tNums b{font-size:24px;line-height:1.35;display:flex;align-items:center;gap:5px;color:var(--deep)}
+.spring .tNums b em{font-size:13px;font-style:normal;color:var(--m);font-weight:500;margin-top:6px}
+.spring .tNums>div+div b{color:#6b4b23}
+.spring .tNums .coin{--size:22px}
+.spring .pair{border-radius:0 0 20px 20px;padding:17px 20px;border-top:1px solid var(--l)}
+.spring .pairBody{display:flex;align-items:center;gap:14px;margin:16px 0 15px}
+.spring .pairArt{display:flex;position:relative;align-items:center;gap:3px}
+.spring .pathDot{font-weight:bold;letter-spacing:1px;color:#c19048;font-size:15px}
+.spring .pairBody b{font-size:14px}
+.spring .pairBody p{font-size:13px;color:var(--m);line-height:1.55;margin-top:3px}
+.spring .pick{padding-top:12px;border-top:1px solid #f1eade;font-size:14px}
+.spring .pick .row{color:var(--m);font-size:13px}
+.spring .authBox{padding:20px 0 3px;margin:auto 0 0}
+.spring .authBox .auth{font-size:13px;margin:0 3px 12px;line-height:1.65;color:#675f55}
+.spring .auth b{color:var(--deep)}
+.spring .authBox .btn{font-size:16px}
+.spring .micro{isolation:isolate;background:#fffefb;border:1px solid #ffffffc9;display:flex;align-items:center;gap:10px;text-align:left;box-shadow:0 3px 12px #69562908;margin:0 16px;border-radius:18px;padding:10px 12px}
+.spring .micro .cut{--size:45px}
+.spring .micro .row{gap:9px;font-size:13px;color:#7e6c5a}
+.spring .micro .row b{font-size:15px;color:var(--ink)}
+.spring .micro small{margin-top:3px;color:#897b67;font-size:12px}
+.spring .micro .amt{display:flex;align-items:center;color:#845a22;gap:4px}
+.spring .micro .amt .coin{--size:16px}
+.spring .micro .chev{color:#b4a690}
+.spring .chat .thread{padding:0 17px 14px;scrollbar-width:none}
+.spring .thread::-webkit-scrollbar{display:none}
+.spring .thread .section,.spring .section{color:#887e6a;font-size:12px;margin:18px auto 15px;gap:10px}
+.spring .thread .section:before,.spring .thread .section:after,.spring .section:before,.spring .section:after{width:24px;background:#dccfb745}
+.spring .rTitle{color:#9e6315;display:inline-flex;align-items:center;gap:5px;font-weight:500}
+.spring .rTitle svg{fill:#f9b432;stroke:#e8a328}
+.spring .thread .speech,.spring .speech{margin:16px 0;gap:9px}
+.spring .thread .name,.spring .name{align-items:center;gap:7px;font-size:12px;margin-bottom:5px;color:#958872}
+.spring .speech .name b{font-size:13px}
+.spring .speech .name span{color:#928877;font-size:11.5px}
+.spring .own .name b{color:#266c4d}
+.spring .speech .avatar{margin-top:2px;box-shadow:0 0 0 2px #fffef9,0 2px 6px #5f46220d}
+.spring .thread .speech .bubble,.spring .speech .bubble{padding:11px 14px;background:#fffefa;color:#3b3329;line-height:1.62;font-size:15px;border:0;box-shadow:0 2px 5px #66471e07;border-radius:4px 17px 17px 17px}
+.spring .thread .own .bubble,.spring .own .bubble{color:#1e4736;background:#d6eddc;border-radius:17px 4px 17px 17px}
+.spring .speech .text{max-width:calc(100% - 68px)}
+.spring .bubble strong{font-weight:600;color:var(--deep)}
+.spring .thread .speech.joined{margin-top:-9px}
+.spring .joined .avatar{visibility:hidden}
+.spring .joined .name{display:none}
+.spring #routeBack:not(:empty){padding-top:12px}
+.spring .trail{border:0;background:none;padding:0 2px;width:calc(100% - 40px);font-weight:500;color:#925d1e}
+.spring .trail .row{gap:5px}
+.spring .trail .chev{width:13px;color:#a88857}
+.spring .footchat{border-radius:23px 23px 0 0;box-shadow:0 -3px 16px #6c583009;background:#fffefa;border:0;padding:15px 19px 13px}
+.spring .footchat .status{font-size:13px}
+.spring .footchat .link{color:var(--deep)}
+.spring .footchat .link+.link{margin-left:7px}
+.spring .dealTop,.spring .dealNums{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.spring .dealTop span:first-child{font-size:15px;color:#3d3528;font-weight:600}
+.spring .dealTop .soft{font-size:12px}
+.spring .dealNums{justify-content:start;margin:5px 0 12px}
+.spring .dealNums span{color:#908575;font-size:18px;text-decoration:line-through;text-decoration-thickness:1px}
+.spring .dealNums b{font-size:23px;color:var(--deep)}
+.spring .dealNums .i{width:21px;color:#aa9273}
+.spring .dealNums small{margin-left:auto;font-size:13px}
+.spring .footchat .dealBtns .btn{padding:9px;font-size:15px}
+.spring .footchat .dealBtns .light{font-size:14px;padding-inline:15px;border-radius:14px;color:#6b6153;background:#faf6ee;border-color:transparent}
+.spring .footchat .dealBtns .light:nth-child(2){background:#e9f3e9;color:var(--deep)}
+.spring .success h2{font-weight:700;color:var(--deep)}
+.spring .success .avatar{box-shadow:0 0 0 4px white}
+@media (max-width:374px){.spring .sky{margin-inline:-14px}
+.spring .sky .bar{margin-inline:15px}
+.spring .quick button{font-size:12px;padding-inline:3px;gap:2px}
+.spring .quick .cut{--size:16px}
+.spring .ask{padding:13px 11px}
+.spring .btn.mini{padding:6px 10px;font-size:12px}
+.spring .ask textarea{height:53px;font-size:15px}
+.spring .favline{gap:8px}
+.spring .favline .times{font-size:11px}
+.spring .favline .sub{font-size:12px}
+.spring .tile.people .duet{right:1%}
+.spring .tiles .tile{padding-inline:10px}
+.spring .tiles .tile b{font-size:14px}
+.spring .duet .avatar{width:65%}
+.spring .diary .cut{--size:37%}
+.spring .tTop,.spring .pair{padding-inline:15px}
+.spring .pairBody{gap:9px}
+.spring .pairArt .avatar{width:42px;height:42px}
+.spring .micro{margin:0 12px;gap:6px;padding:8px 10px}
+.spring .micro .cut{--size:37px}
+.spring .thread .speech .bubble{font-size:14px;padding:10px 11px}
+.spring .chat .thread{padding-inline:13px}
+.spring .speech .text{max-width:calc(100% - 54px)}
+.spring .speech .avatar{width:39px;height:39px}
+.spring .footchat{padding-inline:13px}
+.spring .footchat .dealBtns .light{padding-inline:11px}
+.spring .footchat .dealBtns .btn{font-size:14px}}
+@media (max-height:710px){.spring .footchat{padding-block:9px}
+.spring .dealNums{margin:1px 0 5px}
+.spring .dealNums b{font-size:19px}
+.spring .thread .speech{margin-block:10px}
+.spring .thread .speech.joined{margin-top:-4px}
+.spring .thread .speech .bubble{padding:8px 12px}
+.spring .thread .section{margin-block:10px}}
+@media (min-width:760px){}
+.spring .cut{filter:brightness(1.06) contrast(1.04);border-radius:19%}
+.spring .cut.book{--x:383;--y:647;--cw:126;--ch:98}
+.spring .cut.map{--x:209;--y:490;--cw:127;--ch:113}
+.spring .wash{top:calc(58px + var(--full)*.056);height:calc(var(--full)*.237);filter:blur(3px)}
+.spring .wash:after{width:73%;bottom:-48%;height:64%;border-radius:0 0 51% 9%/0 0 24% 5%;background:linear-gradient(#fff6e8,#fff7e8)}
+.spring .salute .swoop{width:132px;overflow:hidden}
+.spring .salute .swoop svg{display:block}
+.spring .quick button.sel{background:#eff7eb}
+.spring .quick .cut{--size:21px}
+.spring .friends .heading{margin-bottom:8px}
+.spring .pairBody{margin:21px 0;gap:16px}
+.spring .pairArt{gap:4px}
+.spring .tNums{padding-block:14px 22px}
+.spring .pairBody p{font-size:13px;line-height:1.65}
+.spring .pairBody b{font-size:15px}
+.spring #routeBack:not(:empty)+#feed>.collapsed{display:none}
+.spring #routeBack:not(:empty)+#feed{mask-image:linear-gradient(transparent,#000 13px)}
+.spring .chat .thread{mask-image:linear-gradient(transparent,#000 9px)}
+.spring .rTitle{font-size:13px;letter-spacing:.3px}
+.spring .thread .section{margin-block:19px}
+@media (max-width:374px){.spring .quick .cut{--size:16px}
+.spring .pairArt{gap:1px}
+.spring .pairBody{gap:10px}
+.spring .thread .section{margin-block:12px}}
+.spring .wash:after{height:69%;bottom:-50%;border-radius:4% 4% 19% 16%}
+.spring .salute .swoop{width:135px;mask-image:linear-gradient(90deg,#000 64%,transparent)}
+.spring .pathDot{font-size:0;display:inline-flex;align-items:center;gap:5px}
+.spring .pathDot:before,.spring .pathDot:after,.spring .pathDot i{width:4px;height:4px;border-radius:4px;background:#dda655;content:"";display:block}
+.spring .authBox input{accent-color:#19774d}
+@media (prefers-reduced-motion:no-preference){.spring .pathDot:before,.spring .pathDot:after,.spring .pathDot i{animation:hop 2.25s infinite ease-in-out}
+.spring .pathDot i{animation-delay:.18s}
+.spring .pathDot:after{animation-delay:.36s}
+@keyframes hop{0%,48%,100%{transform:translateY(0);opacity:.58}25%{transform:translateY(-4px);opacity:1}}
+.spring .thread>.speech{animation:slidein .23s ease-out}
+@keyframes slidein{from{transform:translateY(5px);opacity:.45}to{transform:none;opacity:1}}
+.spring button:active{transform:scale(.985)}}body{background:radial-gradient(ellipse at 25% 10%,#fdf4e0,transparent 52%),radial-gradient(ellipse at 90% 80%,#dce9da,transparent 50%),#efece2;--sea:#1d7554;--line:#eee3d2;--pale:#e7f2e5;--sub:#847664}
+body .phone{width:min(100%,448px);padding:10px 20px calc(86px + env(safe-area-inset-bottom));--full:min(100vw,448px);position:relative;isolation:isolate;background:linear-gradient(160deg,#f2f6e9 0,#fffcf6 290px)}
+body[data-page=home] .phone,body[data-page=post] .phone,body[data-page^=spring] .phone{padding-top:0;background:var(--paper)}
+body[data-page=spring-review] .phone,body[data-page=spring-edit] .phone,body[data-page=post] .phone{background:linear-gradient(153deg,#f1f5e9,#fcf7e9 45%,#f8f2e6 76%,#f2edde)}
+body[data-page=home] .phone>header,body[data-page=post] .phone>header,body[data-page^=spring] .phone>header,body.roomPage .phone>header{display:none}
+body .phone>header #title{flex:1;text-align:left;font-size:19px;color:#175b43}#title:before{display:none}
+#springBack{font-size:30px;font-weight:400;line-height:1;padding:0 3px}
+#nav{position:fixed;width:min(100%,448px);height:var(--foot);bottom:0;top:auto;padding:5px 10px calc(9px + env(safe-area-inset-bottom));border-top:1px solid #efe5d8;z-index:35;background:#fffefbf9;align-items:stretch}
+#nav a{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;color:#827669;font-size:11.5px;font-weight:500;line-height:1.45}
+#nav a[aria-current]{color:var(--sea);font-weight:bold}#nav a .icon{width:23px;height:23px;stroke-width:1.75}#nav a[aria-current] .icon{fill:#dceee1}
+#nav a[href="#post"]::before{width:38px;height:38px;flex-basis:38px;margin-top:-10px;background:#1b7d56!important;box-shadow:0 3px 7px #28604f26;border:2px solid #fffcf6}
+.spring .sky h1{font-size:18px;color:#176342;letter-spacing:1px}.spring .sky .title{gap:6px}
+.spring .sky .balance{gap:5px}.spring .sky #pet:has(.portrait){border-radius:50% 42% 18% 45%;height:66%;width:40%;right:4%;bottom:4%;display:grid;place-content:center;background:radial-gradient(ellipse,#ffedc6 60%,#fcecdba6 98%);backdrop-filter:blur(19px)}
+#pet .portrait{width:calc(var(--full)*.42);height:calc(var(--full)*.42)}
+.spring #springRaw{font-family:N,sans-serif;box-shadow:none}
+.spring .person{display:flex;align-items:center;gap:11px;min-height:64px;padding:10px 0;border-bottom:1px solid #f1e8d9;text-align:left;width:100%}.spring .person small{display:block}.spring .person .amt{white-space:nowrap}
+.spring .grow{flex:1;min-width:0}
+.spring .running{margin-top:14px;border-radius:14px;padding:14px;background:#e4f2e7;color:#215f48}
+.spring .postArt{text-align:center;padding:8vh 0 26px}.spring .postArt h2{margin-top:8px}.spring .postTools{margin:16px 5px}
+[data-page=spring-review] #springMain{display:flex;flex-direction:column;min-height:calc(100dvh - var(--foot) - 14px)}
+.spring .alternatives{border-top:1px solid #f3e6d4;padding:12px 0 0;color:#6a5f50;font-size:14px}.spring summary{cursor:pointer}
+.spring .pairArt .map{--size:46px}
+.spring .editSlip{border-radius:19px;padding:22px;background:#fffefa;margin-top:10px;box-shadow:0 6px 25px #9f79210d}
+.spring input:not([type=checkbox]),.spring select,#springPop textarea{box-sizing:border-box;display:block;padding:10px;background:#fffbf5;border:1px solid #ecdfca;border-radius:12px;font-size:15px;width:100%;margin:4px 0 14px;color:var(--ink)}
+.spring label{display:block;color:var(--m);font-size:13px;flex:1;min-width:0}
+.spring .authBox .auth{display:flex;align-items:center;gap:6px}
+.spring .btn{justify-content:center;font-weight:650}.spring .btn:disabled{opacity:.55;cursor:default}
+.spring .full{width:100%;margin-top:0}.spring .favline{border-radius:0}.spring .toggle{text-align:left}
+body.roomPage .phone{padding:0;overflow:hidden;height:100dvh}
+body.roomPage #app{padding:0;margin:0;max-width:none}
+body .spring.chat{height:calc(100dvh - var(--foot));display:flex;flex-direction:column;position:relative;isolation:isolate;background:linear-gradient(#f5f5e9,#faf7ee 40%,#f9f5ec)}
+.spring.chat:before{content:'';position:absolute;bottom:60px;left:0;width:100%;height:calc(var(--full)*.298);background-image:url(/campus.png);background-size:190% auto;background-position:5% 27.05%;z-index:-1;opacity:.32;mask-image:linear-gradient(transparent 3%,black 86%);pointer-events:none}
+.spring.chat>.bar{padding:0 18px;height:56px;flex:none}.spring.chat .thread{padding-inline:16px;flex:1;overflow-y:auto;min-height:0;scrollbar-width:none}.spring.chat .speech{display:flex}.spring.chat .speech.own{flex-direction:row-reverse}
+.spring .writing .bubble{opacity:.8}.spring .writing .name:before{content:'•••';color:var(--sea)}
+.spring #spFeed .section{font-size:12px;color:#886e48;margin:14px auto;text-align:center}
+.spring.chat .emptyTalk{text-align:center;margin-top:12vh}.emptyTalk p{color:var(--m)}
+.spring.chat .footchat{max-height:42dvh;overflow:auto;flex-shrink:0}
+.spring.chat .dealNums small{text-align:right;line-height:1.4}
+.spring.chat .rateLine>*{margin:0}.rateLine #stars11{width:72px;flex:none}.rateLine input{flex:1}.rateLine .btn{min-height:42px}
+#springPop{background:#fffcf6;border-radius:22px;border:0;width:min(92vw,400px);padding:23px;box-shadow:0 12px 70px #37291426;color:var(--ink);max-height:85dvh}
+#springPop::backdrop{background:#2c352f63;backdrop-filter:blur(5px)}.spList{max-height:68dvh;overflow:auto;padding-top:15px}
+#springPop .orderLog{margin:12px 0 18px;font-size:13px;color:#685d4e}#springPop .orderLog p{padding:10px 0;border-bottom:1px solid #f0e6d4}.agentInfo p{margin-bottom:13px}#spPing{display:block;margin:8px 0}
+#app article.mealCard,#app .sheet11,#app .compose11,#app .roster11,.phone .group,.agentNote{border:1px solid #eee4d4;border-radius:20px;padding:15px 17px;box-shadow:0 4px 19px #40291408;background:#fffefa}
+#app article.mealCard .mr:has(.spring) strong{flex:1}
+#app article.mealCard .cut{--size:46px}
+#app .primary,.phone .hot{background:linear-gradient(#268160,#166b4d);color:#fff;border-radius:16px;font-weight:600}
+#app .member .spring button{padding:3px;background:none;color:var(--m)}
+#app .member .stretch{flex:1;min-width:80px}
+#app .member{flex-wrap:nowrap}
+#app .notice11{position:relative;padding-left:74px;text-align:left}#app .notice11 .spring{position:absolute;top:17px;left:14px}
+#app .choices{background:#eeeade;padding:4px}#app .choices button.current{color:#185d41;background:#fffef9;box-shadow:0 2px 5px #7a5e3315}
+#app .empty11{background:transparent;border:0;padding:13vh 0;color:#756e62}
+#app .empty11:before{content:'';display:block;margin:0 auto 12px;width:86px;height:78px;background:url(/campus.png) 49.6% 48% / 454% auto;mix-blend-mode:multiply}
+.phone .group{padding-block:4px}.phone .entry{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 0;width:100%;background:none;border:none;border-radius:0;border-bottom:1px solid #eee7db;font-size:15px;font-weight:500}
+.phone .entry:after{margin-left:auto}.entry .spring .cut{--size:26px}.entry .spring{display:grid;place-items:center;width:33px;height:33px;border-radius:11px;background:#f6f0da}
+#whoami{text-align:center;font-size:13px;color:#756957;margin:-4px 0 18px}.agentNote{margin:14px 0}.agentNote p{font-size:14px;line-height:1.8}
+#msg:not(:empty),#tip:not(:empty){position:fixed;top:auto;bottom:calc(var(--foot) + 18px);z-index:100;left:50%;transform:translateX(-50%);width:max-content;max-width:min(90%,390px);background:#254d3f;color:white;padding:10px 17px;border-radius:20px;font-size:14px;pointer-events:none}
+@media(max-width:374px){body .phone{padding-inline:14px}body.roomPage .phone{padding:0}#app .member .stretch{font-size:13px}#app .mr.member{gap:5px}#app .member .stretch small{font-size:11px}.spring .btn.mini{white-space:nowrap}.spring.chat .dealBtns{gap:5px}.spring.chat .dealBtns .btn{font-size:13px;padding-inline:4px}.spring.chat .dealBtns .light{padding-inline:9px}.spring .dealNums b{font-size:20px}}
+
+#springRaw:is(textarea){display:block;resize:none;min-height:0;height:55px;border:0;font-size:16px;line-height:1.65;padding:0 1px;margin:0;background:none;color:var(--ink);outline:0}
+.spring .person b small{display:inline}
+.spring .cut.wallet{--x:38;--y:650;--cw:132;--ch:100}
+.spring .cut.shield{--x:382;--y:493;--cw:126;--ch:112}
+#app .member .stretch small{font-size:11px}
+#app .member .stretch strong{font-size:15px}
+body[data-page="people"] #app .member button{padding-inline:6px}
+.spring .ask .quick button{font-weight:500}
+.phone .entry>.spring .miniStar{display:grid}
+#app .chat .dealBtns .btn{padding:8px 10px;min-height:44px;font-size:14px}
+#app .chat .btn{background:var(--sea);color:white}
+#app .chat button.link,#app .chat .back{background:none;padding:0;min-height:34px;color:var(--deep);font-size:13px}
+#app .chat .micro{padding:9px 12px;background:#fffefa;min-height:66px;border-radius:17px;color:var(--ink)}
+#app .chat .light{padding:7px 10px;background:#f9f4e9;color:#71593e;min-height:34px}
+#app .chat .rateLine select,#app .chat .rateLine input{margin:0}
+@media(max-width:374px){#springRaw:is(textarea){font-size:15px}}
+#app .chat .marked{display:flex;transform:none;color:#996319}#app .chat .marked svg{fill:#ffbe3f;stroke:#e39827}
+#app .chat .trail{padding:8px 0 0;background:none;font-size:12px;color:#8d652e}
+#app .chat .thread{mask-image:linear-gradient(transparent,#000 15px)}#app .chat .footchat{padding:12px 18px}
+#app .chat .footchat .link svg{width:18px}
+body.roomPage #msg:not(:empty){top:55px;bottom:auto}
+.spring .status{font-size:13px}
+.spring .person b small{font-weight:400}
+.spring #spFeed .name small{font-size:11.5px}
+.spring .ask .quick .cut{--size:20px}
+#app .chat .speech .bubble{font-weight:400;line-height:1.64}
+#app .chat .footchat p{font-size:14px;margin:4px 0 6px;line-height:1.6}
+#app .chat .footchat .rateLine .btn{flex:none;font-size:14px}
+#app .chat .status{color:var(--deep)}#app .chat .status:before{content:'●';margin-right:8px;font-size:12px;color:var(--sea)}
+.spring .labScore{background:linear-gradient(144deg,#e5f4e6,#f9eaca);border-radius:20px;padding:18px;color:var(--deep);margin:4px 0 14px}.spring .labScore strong{font-size:22px;display:block}.spring .labScore p{font-size:14px;margin-bottom:12px}
+.spring #rankForm{padding:16px 18px}.spring .labResult{padding:14px 15px;border:1px solid var(--line);border-radius:16px;background:#fffefa;margin:8px 0}.spring .labResult summary{color:var(--deep);font-weight:600;font-size:15px}.spring .labResult h3{margin:12px 0 2px;color:#897144}
+
+.spring .request11{margin:0 0 12px;padding:12px 16px;border-radius:18px;background:#e6f2e4;color:#21563e;font-size:14px}
+.spring .request11 p{margin:4px 0;line-height:1.55;overflow-wrap:anywhere}
+.spring .request11 b{font-size:12px;color:#49755c}
+/* The integrated tools have a single header and use the main navigation. */
+body .phone:has(#campusMount){padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom))}
+body .phone:has(#campusMount)>header{display:none}
+body .phone #app:has(#campusMount){margin:0;padding:0;max-width:none}
+#campusTail{padding:0 19px}
+#campusTail:empty{display:none}
+#campusTail .notice11{padding-left:16px}
+#campusNotice{position:fixed;z-index:95;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(400px,92%);background:#fffdf6;color:#184932;text-align:left;box-shadow:0 6px 32px #183d282b;border:1px solid #d1e3c9;border-radius:20px;padding:14px 18px;font-weight:600}
+#campusNotice small{display:block;color:#806948;margin-top:4px;font-weight:400}
+
+.spring .talkLink{display:flex;align-items:center;gap:7px;background:none;width:100%;border:none;font-size:14px;color:var(--deep);padding:10px 5px;font-weight:600}
+.spring .talkLink span{margin-left:auto;display:flex;align-items:center;font-size:13px;font-weight:400}
+.spring .talkLink svg{width:17px;height:17px}
+.spring .prefsTalk label{display:grid;gap:6px;color:#736854;font-size:13px;flex:auto;min-width:0}
+.spring .prefsTalk h3{font-size:16px;margin:17px 0 10px}
+.spring .talkGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.spring .prefsTalk :is(input,select){width:100%;box-sizing:border-box;border:1px solid #e6e4d8;border-radius:12px;background:#faf8ef;font:inherit;color:#374c3a;padding:9px;font-size:15px;min-height:42px}
+.spring .terms11{font-size:13px;color:#66604e;background:#f2f6e9;padding:0 12px 7px;border-radius:16px;margin:10px 0}
+.spring .terms11 .link{font-size:12px;margin-top:5px}
+.spring .talkCard{font-size:14px;color:#34563d}
+.spring .talkCard .link{font-size:13px}
+.spring .quote11{display:grid;grid-template-columns:1fr 1.15fr 1.45fr;gap:6px;background:#f3f6ec;border-radius:15px;padding:10px 12px;margin:9px 0 11px}
+.spring .quote11 :is(small,strong,del){display:block;overflow-wrap:anywhere;line-height:1.5}
+.spring .quote11 small,.spring .quote11 del{font-size:12px;color:#736f63}
+.spring .quote11 strong{font-size:15px}
+.spring .talkCard .dealBtns{justify-content:space-between}
+@media(max-height:720px){.spring .quote11{padding:6px 9px;margin:5px 0}.spring .quote11 strong{font-size:14px}}
+
+#springPop.spring:has(.prefsTalk){max-height:93dvh;padding:18px}
+#springPop .spList:has(.prefsTalk){max-height:calc(93dvh - 86px);padding-top:8px}
+.spring .prefsTalk h3{margin:12px 0 6px}
+.spring .prefsTalk .sub{margin:10px 0}
+.spring .prefsTalk .btn.full{position:sticky;bottom:0;z-index:1}
+#app .campus .talkNotice11 p{margin:10px 0 14px;font-size:14px}
+
+#campusMount .talkNotice11{padding:15px 16px;margin:0 0 12px}#campusMount .talkNotice11 p{margin:10px 0 14px;font-size:14px}
+#journal .meetList16{margin:8px 0 14px;padding:12px 15px;background:#f1f6e9;border-radius:18px;color:#224b3d}
+#journal .meetList16 .flex{display:flex;align-items:center;justify-content:space-between}
+#journal .meetList16 .hot{padding:8px 16px;font-size:14px;border-radius:22px}
+#journal .meetList16 .jEntry{margin:9px 0 0}
+.spring .meetForm{display:grid;gap:14px;min-width:0;padding-bottom:8px}
+.spring .meetForm .row{justify-content:space-between}
+.spring .meetForm output{color:#943b25}
+.spring .meetNote{border-radius:15px;background:#f5f2ea;max-width:92%;padding:9px 13px;font-size:15px;line-height:1.65}
+.spring .meetNote.mine{justify-self:end;background:#e1f1df}
+.spring .meetNote small{color:#5f7257}
+

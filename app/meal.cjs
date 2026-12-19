@@ -6,7 +6,7 @@ function createEngine(B=bridge.createBridge()){
 let state
 function reset(){
  B.reset(state)
- state={id:randomUUID(),rev:0,stage:0,task:null,proposal:null,chosen:0,ratings:{},events:[],slots:[],invited:[],pool:[],refused:[],round:0}
+ state={id:randomUUID(),rev:0,stage:0,task:null,proposal:null,chosen:0,ratings:{},events:[],slots:[],invited:[],pool:[],refused:[],declined:[],round:0,target:null,seat:1}
 }
 reset()
 function ensure(ok,text='进度已变化，请刷新后重试'){if(!ok)throw Error(text)}
@@ -40,23 +40,34 @@ const agents=roster.map(profile=>({
  }
 }))
 const agent=id=>agents[Number(id.slice(1))],who=id=>agent(id).profile.name
+function pickTarget(x){
+ const target=x.target??null
+ ensure(target===null||roster.slice(1).some(r=>r.id===target),'请选择有效伙伴')
+ const seat=x.seat??1
+ ensure(!target||seat===1||seat===2,'请选择接单席位')
+ return {target,seat:target?seat:1}
+}
+function identity(s,role){
+ if(!role)return 'D00'
+ return s.target?(s.seat===role?s.slots[0]:undefined):s.slots[role-1]
+}
 function invite(){
  const s=state
  s.slots=s.pool.slice(s.round*2,s.round*2+2);s.refused=[];s.roundStart=s.events.length;B.contact(s);for(const id of s.slots)agent(id).receive("D00","ASK",s.task)
- log('ROUND','D00','owner:D00',{round:s.round+1,ids:s.slots},'20 位伙伴已预筛，'+s.pool.length+' 位合适。'+(s.slots.length?'正在问'+s.slots.map(who).join('、')+'。':'请调整时间或积分。'))
+ log('ROUND','D00','owner:D00',{round:s.round+1,ids:s.slots},s.target?'仅邀请 '+who(s.target)+'，请伙伴 '+(s.seat===1?'A':'B')+' 确认。':'20 位伙伴已预筛，'+s.pool.length+' 位合适。'+(s.slots.length?'正在问'+s.slots.map(who).join('、')+'。':'请调整时间或积分。'))
  for(const id of s.slots)log('INVITE','D00','owner:'+id,s.task)
 }
 function view(role){
  B.expire(state)
- const s=state,id=role?s.slots[role-1]:'D00'
- const members=s.slots.map(id=>agent(id).profile)
+ const s=state,id=identity(s,role)
+ const members=role?(id?[agent(id).profile]:[]):s.slots.map(id=>agent(id).profile)
  // 候选更换席位后，仅向伙伴返回当前轮本人的消息，避免跨席泄露旧提议。
  const latestInvite=s.roundStart??0
- return {caseNote:!!B.bank.caseNote,rank:role?[]:(s.rank||[]).filter(p=>s.slots.includes(p.id)).map(({id,reason})=>({id,reason})),id:s.id,rev:s.rev,stage:s.stage,task:role&&(!id||s.stage<2||s.chosen&&id!==s.chosen)?null:s.task,proposal:role&&s.chosen!==id?null:s.proposal,chosen:s.chosen,ratings:role&&s.chosen!==id?{}:s.ratings,refused:s.refused,round:s.round,more:s.pool.length>(s.round+1)*2,members,role,me:id?agent(id).profile:null,helper:s.chosen?agent(s.chosen).profile:null,example,roster:role?[]:roster,
+ return {caseNote:!!B.bank.caseNote,rank:role?[]:(s.rank||[]).filter(p=>s.slots.includes(p.id)).map(({id,reason})=>({id,reason})),id:s.id,rev:s.rev,stage:s.stage,task:role&&(!id||s.stage<2||s.chosen&&id!==s.chosen)?null:s.task,proposal:role&&s.chosen!==id?null:s.proposal,target:role&&!id?null:s.target,seat:role&&!id?null:s.seat,declined:role?[]:s.declined,chosen:role&&s.chosen!==id?0:s.chosen,ratings:role&&s.chosen!==id?{}:s.ratings,refused:role?s.refused.filter(k=>k===id):s.refused,round:s.round,more:s.pool.length>(s.round+1)*2,members,role,me:id?agent(id).profile:null,helper:s.chosen&&(!role||s.chosen===id)?agent(s.chosen).profile:null,example,roster:role?[]:roster.map(p=>B.buildingAllowed()?p:{...p,building:null}),
  events:role&&!id?[]:role?s.events.slice(latestInvite).filter(e=>[id,'owner:'+id].includes(e.to)||[id,'owner:'+id].includes(e.from)):s.events}
 }
 function act(role,x){
- const s=state,k=x.action,id=role?s.slots[role-1]:'D00'
+ const s=state,k=x.action,id=identity(s,role)
  B.guard(s,k,id,x);ensure(x.id===s.id&&x.rev===s.rev)
  const owner='owner:'+id
  if(k==='parse'){
@@ -66,9 +77,10 @@ function act(role,x){
  }else if(k==='ask'){
   ensure(!role&&s.stage===1)
   const t=card(x.card)
-  B.begin(s,t);s.task=t
+  const {target,seat}=pickTarget(x)
+  B.begin(s,t,target);s.task=t
   log('AUTHORIZE',owner,id,s.task,'小禾同意见面、公开交接点与积分冻结。')
-  s.round=0;invite();s.stage=2
+  s.target=target;s.seat=seat;s.round=0;invite();s.stage=2
  }else if(k==='edit'||k==='next'){
   ensure(!role&&s.stage===2)
   if(k==='next')ensure(s.pool.length>(s.round+1)*2)
@@ -76,7 +88,7 @@ function act(role,x){
   if(k==='edit'){B.refund(s,'修改前退回');s.stage=1;s.slots=[]}else{s.round++;invite()}
  }else if(k==='offer'||k==='pass'){
   ensure(role&&id&&s.stage===2&&!s.refused.includes(id))
-  if(k==='pass'){s.refused.push(id);log('DECLINE',owner,'D00',{},who(id)+' 暂不方便。')}
+  if(k==='pass'){s.refused.push(id);if(!s.declined.includes(id))s.declined.push(id);log('DECLINE',owner,'D00',{},who(id)+' 暂不方便。')}
   else{
    const t=card(x.card)
    ensure(t.food===s.task.food,'不能替发起人更换餐品')

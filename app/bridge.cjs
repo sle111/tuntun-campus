@@ -31,13 +31,14 @@ function expire(s){
  }
 }
 function safe(t){
+ check(!/(?:楼|栋|寝室|宿舍|公寓)[\s-]*\d{3,4}|(?:室|寝室|宿舍|房间)\s*\d+/u.test(t.place+t.food),'请只填写公共交接点')
  check(!/(?:\d[ -]?){7}|宿舍号|手机号|课表|房间号|寝室号|\d{3,4}室|微信号/.test(t.place+t.food),'请只填虚拟资料和公共交接点')
  check(prefs.building||!/(楼|栋|宿舍|寝室|公寓)/.test(t.place+t.food),'楼栋分享已关闭，请改用公共地点')
 }
-function begin(s,t){
+function begin(s,t,target){
  safe(t)
- const list=rank(t,prefs).filter(p=>(visits.get(p.id)||[]).filter(t=>Date.now()-t<60000).length<prefs.limit)
- check(list.length,'暂无合适人选，请调整时段、积分或授权')
+ const list=rank(t,prefs).filter(p=>(!target||target===p.id)&&(visits.get(p.id)||[]).filter(t=>Date.now()-t<60000).length<prefs.limit)
+ check(list.length,target?'该伙伴当前不可接单，请更换伙伴或调整时段、积分与授权':'暂无合适人选，请调整时段、积分或授权')
  adjust(s,t);bank.status='待接单';bank.deadline=Date.now()+bank.seconds*1000
  s.rank=list;s.pool=list.map(p=>p.id)
 }
@@ -86,6 +87,6 @@ function reset(s){
  if(s){check(!bank.caseNote,'请先完成复核');refund(s,'重置撤单退回')}
  bank.status='待发布'
 }
-return {begin,admin,reset,expire,contact,guard,adjust,safe,refund,settle,bank,used}
+return {begin,admin,reset,expire,contact,guard,adjust,safe,refund,settle,bank,used,buildingAllowed:()=>prefs.building}
 }
 module.exports={...createBridge(),createBridge}
