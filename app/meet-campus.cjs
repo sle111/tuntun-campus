@@ -7,7 +7,12 @@ const places=['图书馆','外语楼','体育馆','操场','一食堂','学生�
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 function attach(db,snap,data,now=Date.now()){
  let room=rooms.get(db)
- if(!room){room={state:TT.create(),ids:new Map()};rooms.set(db,room)}
+ if(!room){
+  const state=db.meetState||TT.create()
+  if(db.durable)db.meetState=state
+  room={state,ids:new Map(Object.keys(state.profiles).map(id=>[id,db.seats[id]]))}
+  rooms.set(db,room)
+ }
  const {state,ids}=room,me=snap.me
  for(const [id,seat] of ids)if(db.seats[id]!==seat){
    state.items=state.items.filter(x=>!x.people.includes(id))

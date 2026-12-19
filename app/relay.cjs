@@ -8,7 +8,7 @@ function describe(e){
  const p=e.payload||{}
  return [types[e.type],p.time,p.place,p.fee!=null?p.fee+'积分':''].filter(Boolean).join(' · ')
 }
-function create(agent){
+function create(agent,persist){
  const caches=new WeakMap(),voices=new WeakMap()
  const signature=(o,e)=>o.id+':'+e.id
  function register(db,snap,settings){
@@ -18,13 +18,14 @@ function create(agent){
  }
  function person(db,snap){
   snap.people.forEach(p=>{
-   const voice=voices.get(db.seats[p.id])
+   const profile=db.seats[p.id]?.voice
+   const voice=voices.get(db.seats[p.id])||(profile&&{tone:tones[profile.i]||tones[0],skin:profile.s})
    if(voice){p.tone=voice.tone;p.skin=voice.skin}
   })
   return snap
  }
  async function turn(db,token,body){
-  if(!caches.has(db))caches.set(db,new Map())
+  if(!caches.has(db))caches.set(db,new Map(Object.entries(db.messages||{}).map(([id,value])=>[id,{value}])))
   const cache=caches.get(db)
   const view=square.run(db,token,{op:'list'})
   const o=view.orders.find(x=>x.id===body.id)
@@ -48,6 +49,7 @@ function create(agent){
    const events=past.map(e=>describe(e))
    if(before?.value)events.splice(events.length-1,0,'上一句（仅供参考）'+before.value)
    const r=await agent.run({kind:'speak',role:current.from===o.owner?'owner':'helper',tone:current.payload?.tone||voices.get(db.seats[current.from])?.tone||'温柔',task:task(['BID','DRAFT'].includes(current.type)?{...o,...current.payload}:o),events})
+   if(persist)persist(db,key,r.text)
    item.value=r.text
   }
   cache.set(key,item)

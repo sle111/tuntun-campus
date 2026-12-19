@@ -177,7 +177,7 @@
     check(typeof token==='string'&&/^[\da-f]{32}$/i.test(token),'广场身份无效，请重新进入')
     // 先清理旧身份及相关私单，再回收对应虚拟编号。
     for(const [id,p] of Object.entries(db.seats)){
-      if(now-p.seen<idle&&now-p.since<life)continue
+      if(db.durable||now-p.seen<idle&&now-p.since<life)continue
       delete db.seats[id]
       if(db.daily)delete db.daily[id]
       db.orders=db.orders.filter(o=>{

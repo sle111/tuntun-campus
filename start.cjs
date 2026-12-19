@@ -24,7 +24,7 @@ async function boot(port=initial){
  try{
  const r=await fetch(url+'healthz',{signal:AbortSignal.timeout(900)})
  const running=r.ok?await r.json():null
- if(running?.edition===version&&running?.revision==='campus-preview-3'&&running?.online===useOnline){console.log('已复用运行中的服务，复核码在首次启动窗口中。');show(url);return}
+ if(running?.edition===version&&running?.revision==='campus-sqlite-v2'&&running?.online===useOnline){console.log('已复用运行中的服务，复核码在首次启动窗口中。');show(url);return}
  if(port<initial+8)return boot(port+1)
  throw Error('端口冲突')
  }catch(e){if(!e.cause&&e.name!=='TimeoutError')throw e}
@@ -34,7 +34,7 @@ async function boot(port=initial){
  const server=require('./app/public.cjs')
  server.once('listening',()=>{
   if(!custom&&(!edition.id||edition.id===13))console.log('本次人工复核码（仅交给复核人） '+process.env.TUNT_REVIEW_KEY)
-  console.log('关闭本窗口将停止服务，演示订单和积分为本次运行数据。')
+  console.log('关闭本窗口将停止服务，订单和积分保存在本工程 data 目录的 SQLite 数据库。')
   show(url)
  })
  server.on('error',e=>{console.error(e.message);process.exitCode=1})

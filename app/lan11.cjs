@@ -36,7 +36,7 @@ function gate(pin,publicRoom=false){
  }
 }
 async function start(){
- process.env.TUNT_ONLINE='1'
+ process.env.TUNT_SCENE='lan';process.env.TUNT_ONLINE='1'
  delete process.env.SAIG_LOCAL_RULES
  await require('./online.cjs').create().run({kind:'ping'})
  console.log('已实测模型连接，进入后会使用比赛额度。')
@@ -58,7 +58,7 @@ async function start(){
  server.once('listening',()=>{
   console.log('电脑和手机请打开同一地址  http://'+process.env.HOST+':'+server.address().port+'/')
   console.log('本次入场码  '+pin)
-  console.log('请保持本窗口运行。关闭后本次订单和入场码失效。')
+  console.log('请保持本窗口运行。关闭后入场码失效，订单保存在本机 SQLite。')
  })
  server.on('error',e=>console.error(e.message))
 }

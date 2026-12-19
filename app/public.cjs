@@ -1,5 +1,6 @@
 'use strict'
-const MealSquare=require('./square.js'),squareDB=MealSquare.create(process.env.TUNT_REVIEW_KEY?{reviewKey:process.env.TUNT_REVIEW_KEY}:{})
+const MealSquare=require('./square.js')
+const storage=require('./storage.cjs'),business=require('./business.cjs')
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib')
 const folder=__dirname
 const exam15=process.env.SAIG_EXAM15==='isolated'&&process.env.HOST==='127.0.0.1'
@@ -12,7 +13,14 @@ if(hosted){
  const lan=require('./lan11.cjs'),gate=lan.gate(pin,true)
  lan.check=(req,res)=>req.url==='/healthz'||gate(req,res)
 }
-const agentService=online?require('./online.cjs').create():require('./agent.cjs'),relay=require('./relay.cjs').create(agentService)
+const adapter=online?require('./online.cjs').create():require('./agent.cjs')
+const mode=exam15?'exam':hosted?'hosted':process.env.TUNT_SCENE||(online?'local':'practice')
+const store=storage.open(mode,true),agentService=store.observe(adapter)
+const roomNames=new WeakMap()
+const relay=require('./relay.cjs').create(agentService,(db,key,value)=>{
+ const name=roomNames.get(db)
+ store.change(name,d=>{(d.messages??={})[key]=value})
+})
 const mime={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',woff2:'font/woff2',png:'image/png'}
 const pages={'/':'home.html','/review':'review.html','/11':'index.html','/room':'room.html','/ledger':'hub.html','/live':'meal.html','/invite':'room.html'}
 const assets=new Set('home.js home.css requests.css square.js requests.js base.css duo.css duo.js art.js sans.woff2 qrcode.js common.js common.css room.js live.js hub.js meal.js'.split(' '))
@@ -27,18 +35,14 @@ const quota=(key,max)=>{
 }
 const quotaTimer=setInterval(()=>{for(const [k,r] of rates)if(r.until<Date.now())rates.delete(k)},60000).unref()
 const desks=new Map()
-function dbFor(req){
+function nameFor(req){
  const id=req.headers['x-campus-desk']
- if(!id)return squareDB
+ if(!id)return 'main'
  if(!/^[a-f0-9]{32}$/.test(id))throw Error('无效演示席')
- const now=Date.now()
- for(const [k,v] of desks)if(now-v.touched>2*3600000)desks.delete(k)
- if(!desks.has(id)){
-   if(desks.size>=30)throw Error('演示席已满')
-   desks.set(id,{data:MealSquare.create({reviewKey:process.env.TUNT_REVIEW_KEY||''})})
- }
- const room=desks.get(id);room.touched=now
- return room.data
+ const name=storage.digest('desk:'+id)
+ if(!desks.has(name)&&desks.size>=30)throw Error('演示席已满')
+ desks.set(name,Date.now())
+ return name
 }
 const server=http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff')
@@ -55,7 +59,7 @@ const server=http.createServer(async(req,res)=>{
   const access=require('./lan11.cjs').check
   if(access&&!(await access(req,res)))return
   const url=req.url.split('?')[0],method=req.method
-  if(url==='/healthz')return send(200,{ok:true,meal11:true,spring:true,edition:'spring-campus16'+edition.id,revision:'campus-preview-3',online})
+  if(url==='/healthz')return send(200,{ok:true,meal11:true,spring:true,edition:'spring-campus16'+edition.id,revision:'campus-sqlite-v2',online,database:'SQLite'})
   if(url==='/favicon.ico')return send(204,null)
   if(!url.startsWith('/api/')){
    const redirects={'/review':'/desk.html','/room':'/desk.html','/live':'/#post','/invite':'/desk.html','/ledger':'/#points','/15/match.html':'/#spring-lab','/13/settle.html':'/#points'}
@@ -78,7 +82,8 @@ const server=http.createServer(async(req,res)=>{
    const ext=file.split('.').at(-1),type=mime[ext]
    if(!type)return fail(404,'找不到页面')
    const full=path.join(folder,file),stat=await fs.promises.stat(full)
-   const tag='"'+stat.size+'-'+Math.floor(stat.mtimeMs)+((online?'-online-5':'-local-4')+(exam15?'-exam':''))+'"'
+   const tagPrefix=['desk.js','seats.js'].includes(file)?store.generation:''
+   const tag='"'+tagPrefix+stat.size+'-'+Math.floor(stat.mtimeMs)+((online?'-online-5':'-local-4')+(exam15?'-exam':''))+'"'
    if(ext!=='html'){
     res.setHeader('ETag',tag)
     res.setHeader('Cache-Control',/woff2/.test(file)?'public,max-age=86400':'no-cache')
@@ -90,6 +95,7 @@ const server=http.createServer(async(req,res)=>{
    if(gz&&compressed.get(file)?.tag===tag)return send(200,compressed.get(file).data,type)
    let data=online&&file==='art.js'?Buffer.from('const sheet=new Image();sheet.src="/preview-pets.webp"'):await fs.promises.readFile(full)
    if(online&&ext==='css')data=Buffer.from(data.toString().replace(/@font-face\s*\{[^}]*sans\.woff2[^}]*\}/g,''))
+   if(file==='seats.js'||file==='desk.js')data=Buffer.from('window.campusGeneration='+JSON.stringify(store.generation)+';\n'+data.toString())
    if(online&&file==='seats.js')data=Buffer.from('window.tuntOnline=true;\n'+data.toString())
    if(exam15&&file==='seats.js')data=Buffer.from('window.exam15=true;\n'+data.toString())
    if(ext==='html'&&!['home.html','room.html','review.html','desk.html'].includes(file)){
@@ -126,28 +132,33 @@ const server=http.createServer(async(req,res)=>{
     if(url==='/api/agent'&&!['parse','ping','pick','diary'].includes(data.kind))return fail(400,'请从订单进入协商')
    }
    if(url==='/api/turn'&&post){
-   try{return send(200,await relay.turn(dbFor(req),req.headers['x-meal-seat'],data))}
+   try{
+    const name=nameFor(req),key=storage.identity(req.headers['x-meal-seat'])
+    const db=store.room(name)
+    if(!Object.values(db.seats).some(s=>s.key===key))return fail(403,'请先进入当前场次')
+    roomNames.set(db,name)
+    return send(200,await relay.turn(db,key,data))
+   }
    catch(e){return fail(e.statusCode||400,e.name==='AgentError'?e.message:'无法读取协商')}
   }
   if(url==='/api/agent'&&post){
    if(!quota('agent:'+ip,35))return fail(429,'请稍后再试')
-   try{return send(200,await agentService.run(data))}
+   try{
+    const {journalId,...input}=data
+    const r=await agentService.run(input)
+    if(input.kind==='diary'&&journalId)business.saveDiary(store,nameFor(req),req.headers['x-meal-seat'],journalId,r.text)
+    return send(200,r)
+   }
    catch(e){return fail(e.statusCode||503,e.name==='AgentError'?e.message:'Agent 暂未连接')}
   }
   if(url==='/api/square'&&req.method==='POST'){
     const key=req.headers['x-meal-seat']
     if(!quota('square:'+ip,data.op==='list'?2500:850))return fail(429,'请稍后重试')
     try{
-     const db=dbFor(req)
-     const fresh=exam15&&data.op==='list'&&!Object.values(db.seats).some(s=>s.key===key)
-     if(fresh)MealSquare.run(db,key,{op:'settings',start:0,end:24,min:1,maxDaily:15,building:3,enabled:true,distance:6,interest:'带饭',willing:90})
-     const result=MealSquare.run(db,key,data)
-     if(exam15&&!db.orders.some(o=>!o.seed))result.preflight=MealSquare.preflight(db)
-     if(data.op==='list')require('./meet-campus.cjs').attach(db,result,data)
-     relay.register(db,result,data.voice)
-     return send(200,relay.person(db,result))
+     const result=business.act(store,nameFor(req),key,data,relay,exam15)
+     return send(200,result)
     }
-    catch(err){return send(400,{error:err.constructor===Error?err.message:'请求未完成，请重试'})}
+    catch(err){return fail(err.code?503:400,err.code?'数据写入未完成，请重试':err.message)}
    }
   const rooms=require('./rooms.cjs')
   if(url==='/api/create'&&post){
@@ -178,11 +189,11 @@ const server=http.createServer(async(req,res)=>{
 module.exports=server
 const expiryTimer=setInterval(()=>{
  const now=Date.now()
- MealSquare.expire(squareDB,now)
- for(const [id,r] of desks){
-   MealSquare.expire(r.data,now)
-   if(now-r.touched>7200000)desks.delete(id)
+ for(const name of ['main',...desks.keys()]){
+  try{store.change(name,d=>{MealSquare.expire(d,now)})}
+  catch{console.warn('到期检查未完成，保留上次提交的数据')}
+  if(name!=='main'&&now-desks.get(name)>7200000){desks.delete(name);store.release(name)}
  }
 },5000).unref()
-server.once('close',()=>{clearInterval(expiryTimer);clearInterval(quotaTimer)})
+server.once('close',()=>{clearInterval(expiryTimer);clearInterval(quotaTimer);store.close()})
 server.listen(Number(process.env.PORT||8431),process.env.HOST||'127.0.0.1',()=>console.log('豚豚校园互助 http://'+(process.env.HOST||'127.0.0.1')+':'+server.address().port))

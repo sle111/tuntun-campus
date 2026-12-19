@@ -55,7 +55,7 @@ const to=k=>{if(location.hash==='#'+k) redraw();else location.hash=k}
 const wrap=html=>'<div class="spring">'+html+'</div>'
 const redo=()=>{if($('springMain'))redraw();else api.show()}
 async function agent(payload){
- const r=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(99000)})
+ const r=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json',...deskHeader,'X-Meal-Seat':spSession.getItem('meal11.session.v1')||''},body:JSON.stringify(payload),signal:AbortSignal.timeout(99000)})
  const d=await r.json()
  if(!r.ok)throw Error(d.error||'Agent 暂未连接')
  return d
@@ -464,13 +464,13 @@ function agentPanel(){
 Spring.diary=(el,r)=>{
  const target=document.createElement('div');target.className='agentNote'
  const key=(window.tuntOnline?'ai.story.':'story.')+r.id+'.'+r.pet.i
- const prev=read(key,'')
+ const prev=read(key,'')||window.journalCache?.[r.id]?.text||''
  target.innerHTML='<b>'+s(r.pet.n)+(window.tuntOnline?'的 AI 回顾':'的回顾')+'</b><p>'+s(prev)+'</p><button type="button" class="bare">'+(prev?'重新整理':'用 Agent 整理')+'</button>'
  const b=target.querySelector('button')
  b.onclick=async()=>{
  b.disabled=true;b.textContent='整理中…'
  try{
- const d=await agent({kind:'diary',tone:tones[r.pet.i],role:r.actor||'owner',task:{food:r.title,pickup:'',place:r.place,time:r.time,fee:r.fee,kind:r.kind},events:r.log.map(x=>x.text).filter(x=>x&&!/评级|信用|星级|评价|评语/.test(x)).slice(-24)})
+ const d=await agent({kind:'diary',journalId:r.id,tone:tones[r.pet.i],role:r.actor||'owner',task:{food:r.title,pickup:'',place:r.place,time:r.time,fee:r.fee,kind:r.kind},events:r.log.map(x=>x.text).filter(x=>x&&!/评级|信用|星级|评价|评语/.test(x)).slice(-24)})
  keep(key,d.text);target.querySelector('p').textContent=d.text;b.textContent='重新整理'
  }catch(e){b.textContent='重新整理';target.querySelector('p').textContent='AI 整理失败，请重试';api.notify(e.message)}finally{b.disabled=false}
  }

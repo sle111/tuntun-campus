@@ -22,7 +22,7 @@ function qr(url){
 function guarded(pin,marker,ip){
  // Only this child process serves the temporary public demonstration.
  process.env.PORT='0';process.env.HOST=ip||'127.0.0.1';process.env.TRUST_PROXY=ip?'0':'1'
- process.env.TUNT_ONLINE='1';delete process.env.SAIG_LOCAL_RULES
+ process.env.TUNT_SCENE=ip?'wifi':'public';process.env.TUNT_ONLINE='1';delete process.env.SAIG_LOCAL_RULES
  delete process.env.TUNT_REVIEW_KEY
  const lan=require('./lan11.cjs'),unlock=lan.gate(pin,!ip)
  lan.check=async(req,res)=>{

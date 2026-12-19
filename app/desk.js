@@ -2,10 +2,10 @@ const nav=document.querySelector('nav'),area=document.querySelector('section')
 const labels=['发起人','伙伴一','伙伴二']
 async function start(){
  const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
- const desk=sessionStorage.getItem('campus.desk.id')||random()
- sessionStorage.setItem('campus.desk.id',desk)
+ const desk=sessionStorage.getItem((window.campusGeneration||'demo')+'.campus.desk.id')||random()
+ sessionStorage.setItem((window.campusGeneration||'demo')+'.campus.desk.id',desk)
  for(const [i,name] of labels.entries()){
- const key='campus.desk.'+(i+1)+'.meal11.session.v1'
+ const key=(window.campusGeneration||'demo')+'.campus.desk.'+(i+1)+'.meal11.session.v1'
  const token=sessionStorage.getItem(key)||random()
  sessionStorage.setItem(key,token)
  const res=await fetch('/api/square',{method:'POST',headers:{'Content-Type':'application/json','X-Campus-Desk':desk,'X-Meal-Seat':token},body:JSON.stringify({op:'list'})})

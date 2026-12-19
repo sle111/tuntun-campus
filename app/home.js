@@ -109,7 +109,7 @@ async function loadHomeSquare(){
  try{
   let seat=spSession.getItem('meal11.session.v1')
   if(!seat){const a=new Uint8Array(16);crypto.getRandomValues(a);seat=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');spSession.setItem('meal11.session.v1',seat)}
-  const r=await fetch('/api/square',{method:'POST',headers:{'Content-Type':'application/json','X-Meal-Seat':seat},body:JSON.stringify({op:'list'})})
+  const r=await fetch('/api/square',{method:'POST',headers:{'Content-Type':'application/json',...deskHeader,'X-Meal-Seat':seat},body:JSON.stringify({op:'list'})})
   if(!r.ok)throw Error()
   const d=await r.json();if(!feed.isConnected)return
   const people=d.people||[],mine=people.find(p=>p.id===d.me)
@@ -257,6 +257,10 @@ function saveBook(key,data){
  catch{tip('本机空间不足，日记暂存于当前页面');return false}
 }
 window.captureJournal=s=>{
+ if(s.journal){
+  window.journalCache=s.journal
+  if(!spLocal.getItem('campus.talkStars'))saveBook('campus.talkStars',Object.keys(s.journal).filter(k=>s.journal[k].star))
+ }
  const stored=volatileBook.length?volatileBook:localBook(),byId=new Map(stored.map(r=>[r.id,r]))
  const pets=new Map(localBook('campus.talkPets'))
  let touched=false,changed=false
@@ -510,7 +514,7 @@ function drawJournal(){
   }
   if(d.step){const m=new Date(ui.month+'-01T12:00:00');m.setMonth(m.getMonth()+Number(d.step));ui.month=dateKey(m).slice(0,7);ui.day=''}
   else if(d.day)ui.day=ui.day===d.day?'':d.day
-  else if(a==='star'){const set=new Set(localBook('campus.talkStars'));r.star?set.delete(r.id):set.add(r.id);saveBook('campus.talkStars',[...set])}
+  else if(a==='star'){const set=new Set(localBook('campus.talkStars'));r.star?set.delete(r.id):set.add(r.id);saveBook('campus.talkStars',[...set]);window.auxiliary?.sync(tip)}
   else if(a==='stars')ui.stars=!ui.stars
   else if(a==='week'||a==='day')ui.week=a==='week'
   else if(a==='all')Object.assign(ui,{day:'',query:'',tag:'',stars:false})

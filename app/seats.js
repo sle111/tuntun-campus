@@ -1,12 +1,12 @@
 // Each pane on the local presentation desk owns its own order session and preferences.
 const seatIndex = window!==top ? Number(new URL(location.href).searchParams.get('pane')) : 0
-const deskHeader=seatIndex&&sessionStorage.getItem('campus.desk.id')?{'X-Campus-Desk':sessionStorage.getItem('campus.desk.id')}:{}
+const deskHeader=seatIndex&&sessionStorage.getItem((window.campusGeneration||'demo')+'.campus.desk.id')?{'X-Campus-Desk':sessionStorage.getItem((window.campusGeneration||'demo')+'.campus.desk.id')}:{}
 function seatStorage(store,ix) {
- if (![1,2,3].includes(ix)) return store
- const key=k=>'campus.desk.'+ix+'.'+k
+ const scope=(window.campusGeneration||'demo')+'.'+(ix?'campus.desk.'+ix+'.':'')
+ const key=k=>scope+k
  return {getItem:k=>store.getItem(key(k)),setItem:(k,v)=>store.setItem(key(k),v),removeItem:k=>store.removeItem(key(k))}
 }
-const spSession=seatStorage(sessionStorage,seatIndex),spLocal=seatStorage(localStorage,seatIndex)
+const spSession=seatStorage(sessionStorage,seatIndex),spLocal=seatStorage(sessionStorage,seatIndex)
 if(seatIndex&&seatIndex<=3&& !spLocal.getItem('tunt.profile')){
  spLocal.setItem('tunt.profile',JSON.stringify([{n:'小满',s:3,i:1},{n:'桃桃',s:1,i:0},{n:'团团',s:0,i:2}][seatIndex-1]))
 }
